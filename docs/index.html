@@ -195,6 +195,13 @@ body {
 .pm-item-title { font-weight: var(--cds-font-weight-medium); min-width: 0; overflow-wrap: anywhere; }
 .pm-item-sub { grid-column: 1 / -1; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
 .pm-item-val { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.pm-h-row .pm-recap-chg, .pm-recap-chg { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pm-recap p { margin: 0; line-height: 1.55; }
+.pm-recap ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; }
+.pm-seg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.pm-seg::-webkit-scrollbar { display: none; }
+.pm-seg button { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 0; background: var(--color-bg); color: var(--color-fg-muted); white-space: nowrap; cursor: pointer; }
+.pm-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 .pm-empty { margin: 0; color: var(--color-fg-muted); line-height: 1.55; }
 .pm-empty b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 
@@ -357,6 +364,11 @@ body {
       </button>
     </div>
 
+    <div class="pm-card pm-recap" id="recap">
+      <div class="pm-h-row"><h2 class="pm-h">Last 24 hours</h2><span class="pm-recap-chg" data-draw="rc-chg" data-source="recap" data-field="change" data-row="0">—</span></div>
+      <ul data-draw="rc-lines" data-source="recap_lines"></ul>
+    </div>
+
     <div class="pm-card" id="today">
       <h2 class="pm-h">Today</h2>
       <div class="pm-status">
@@ -365,6 +377,12 @@ body {
         <div class="pm-status-row"><span class="pm-status-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
           <p><strong>Sports</strong><span data-draw="s-sports" data-source="sports_summary">—</span></p></div>
       </div>
+    </div>
+
+    <div class="pm-card" id="scorecard">
+      <div class="pm-h-row"><h2 class="pm-h">What's working</h2><span>Scorecard</span></div>
+      <p class="pm-sub">Wins and losses are mostly luck early on. The honest test is <b>beat the close</b>: how often the desk got better odds than the final price before the game. Above 50% over many bets means a real edge. A strategy that loses money <i>and</i> gets worse prices after 40 bets is paused for 30 days automatically.</p>
+      <div data-draw="sc" data-source="scorecard paused"></div>
     </div>
 
     <div class="pm-card" id="activity">
@@ -543,6 +561,10 @@ dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summ
 dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
 dash.loader('risk_settings', { description: 'Takes the saved risk dials from desk.json.', fn: ({ answer }) => answer.risk_settings || [] });
 dash.loader('risk_levels', { description: 'Takes what each risk level does from desk.json.', fn: ({ answer }) => answer.risk_levels || [] });
+dash.loader('recap', { description: 'Takes the last-24-hours recap row from desk.json.', fn: ({ answer }) => answer.recap || [] });
+dash.loader('recap_lines', { description: 'Takes the recap sentences from desk.json.', fn: ({ answer }) => ({ columns: ['i', 'text'], rows: answer.recap_lines || [] }) });
+dash.loader('scorecard', { description: 'Takes the strategy scorecard rows from desk.json.', fn: ({ answer }) => ({ columns: ['group', 'name', 'bets', 'won', 'pnl', 'roi', 'win_rate', 'avg_clv', 'beat_close', 'open', 'verdict'], rows: answer.scorecard || [] }) });
+dash.loader('paused', { description: 'Takes the auto-paused strategies from desk.json.', fn: ({ answer }) => ({ columns: ['name', 'until', 'why'], rows: answer.paused || [] }) });
 dash.loader('memes_summary', { description: 'Takes the meme sleeve summary from desk.json.', fn: ({ answer }) => answer.memes_summary || [] });
 dash.loader('memes_positions', { description: 'Takes meme coins currently held from desk.json.', fn: ({ answer }) => ({ columns: ['coin', 'value', 'cost', 'pnl', 'since'], rows: answer.memes_positions || [] }) });
 dash.loader('memes_trades', { description: 'Takes meme sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'coin', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.memes_trades || [] }) });
@@ -708,6 +730,44 @@ dash.calc('totals', {
   });
 
   // ---------------- activity feed
+  fig('rc-chg', 'recap', (el, r) => { el.textContent = susd(r.change); tone(el, r.change); });
+  dash.draw('rc-lines', (el) => {
+    const d = dash.data('recap_lines'); el.replaceChildren();
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    d.data.forEach((r) => el.appendChild(mk('li', null, r.text)));
+  });
+  let scGroup = 'Strategy';
+  dash.draw('sc', (el) => {
+    const d = dash.data('scorecard'), pz = dash.data('paused'); el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const groups = ['Strategy', 'Crypto', 'Sport', 'Sportsbook', 'Risk level'].filter((g) => d.data.some((r) => r.group === g));
+    if (!groups.includes(scGroup)) scGroup = groups[0];
+    const seg = mk('div', 'pm-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Group the scorecard by');
+    const list = mk('div', 'pm-list');
+    const paint = () => {
+      seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === scGroup)));
+      list.replaceChildren();
+      d.data.filter((r) => r.group === scGroup).sort((a, b) => b.bets - a.bets || b.open - a.open).forEach((r) => {
+        const row = mk('div', 'pm-item');
+        const v = markEl(mk('span', 'pm-item-val', r.bets ? susd(r.pnl) : '—'), 'scorecard', 'pnl', 'name=' + encodeURIComponent(r.name));
+        tone(v, r.pnl);
+        const bits = [];
+        if (r.bets) bits.push(r.bets + (r.group === 'Crypto' ? ' sells' : ' bets') + ', ' + r.won + ' won');
+        if (r.roi != null && r.bets) bits.push('return ' + (r.roi > 0 ? '+' : '') + r.roi + '%');
+        if (r.beat_close != null) bits.push('beat the close ' + r.beat_close + '%');
+        if (r.open) bits.push(r.open + ' open');
+        const chip = mk('span', 'pm-chip ' + (/^Working/.test(r.verdict) ? 'is-ok' : /^(Not|Paused)/.test(r.verdict) ? 'is-bad' : /unlucky|lucky/.test(r.verdict) ? 'is-warn' : 'is-mute'), r.verdict);
+        const sub = mk('span', 'pm-item-sub', bits.join(' · ') || 'Waiting for results');
+        sub.prepend(chip, ' ');
+        row.append(mk('span', 'pm-item-title', r.name), v, sub);
+        list.appendChild(row);
+      });
+    };
+    groups.forEach((g) => { const b = mk('button', null, g); b.type = 'button'; b.dataset.g = g; b.addEventListener('click', () => { scGroup = g; paint(); }); seg.appendChild(b); });
+    el.append(seg, list);
+    if (pz.status === 'ok') pz.data.forEach((r) => el.appendChild(mk('p', 'pm-empty', r.name + ' is paused until ' + r.until + '. ' + r.why)));
+    paint();
+  });
   dash.draw('activity', (el) => {
     const t = dash.data('trades'), b = dash.data('sports_bets'), tt = dash.data('trend_trades'), mt = dash.data('memes_trades');
     el.replaceChildren();

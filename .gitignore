@@ -11,3 +11,4 @@ __pycache__/
 # installed skills: only the market-regime skill is used by the daily run
 .claude/skills/*
 !.claude/skills/crypto-regime-analyzer/
+.notify_snap.json

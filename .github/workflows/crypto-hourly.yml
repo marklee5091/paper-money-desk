@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Remember what exists (for phone alerts)
+        run: python tools/run.py tools/notify.py snap
       - name: Crypto breakout desk (stops/targets on hourly prices, entries on daily closes)
         run: python tools/run.py tools/paper.py daily
       - name: Bitcoin trend sleeve
@@ -30,6 +32,10 @@ jobs:
         run: python tools/run.py tools/memes.py daily
       - name: App data
         run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
+      - name: Phone alert
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python tools/run.py tools/notify.py send
       - name: Save results
         run: |
           git config user.name "paper-desk-bot"
@@ -37,3 +43,10 @@ jobs:
           git add -A state reports docs
           git diff --cached --quiet || git commit -m "Crypto hourly check $(date -u +%FT%H:%MZ)"
           git pull --rebase -q && git push
+      - name: Alert if the run failed
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ALERT_HOURS: "2,8,14,20"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python tools/run.py tools/notify.py fail

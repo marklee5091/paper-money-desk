@@ -597,12 +597,19 @@ def cmd_daily(a):
     value_settle(p, log)
     props_settle(p, log)
     parlay_settle(p, log)
+    import scorecard as SC
+    paused = SC.update_pauses(p, now(), log)
+    for name in sorted(paused):
+        log.append(f"{name} is paused until {p['paused'][name]['until'][:10]}: {p['paused'][name]['why']}")
     p["watch"] = {}
-    n = nfl_scan(p, log)
+    n = nfl_scan(p, log) if "Wind under" not in paused else 0
     if key:
-        n += value_scan(p, log, key)
-        n += build_parlays(p, log)
-        n += props_scan(p, log, key)
+        if "Value vs Pinnacle" not in paused:
+            n += value_scan(p, log, key)
+        if "Value parlay" not in paused:
+            n += build_parlays(p, log)
+        if "Prop value" not in paused:
+            n += props_scan(p, log, key)
     else:
         log.append("Value betting on all sports is off: add an ODDS_API_KEY (the .env file locally, or the GitHub secret) to turn it on.")
     if not n:

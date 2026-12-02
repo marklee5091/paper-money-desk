@@ -338,6 +338,64 @@ def sports_and_research():
     return out
 
 
+def _value_at(history, key, cutoff, default):
+    v = default
+    for h in history or []:
+        if h["time"] <= cutoff:
+            v = h[key]
+    return v
+
+
+def scorecard_and_recap(p):
+    import datetime as dt
+    import scorecard as SC
+    s = read_json("state", "sports.json") or {}
+    t = read_json("state", "btc_trend.json") or {}
+    m = read_json("state", "memes.json") or {}
+    bets = s.get("bets", [])
+    out = {"scorecard": SC.crypto_rows(p, t, m) + SC.sports_rows(bets, s.get("paused"))}
+    out["paused"] = [dict(name=k, until=v["until"][:10], why=v["why"]) for k, v in s.get("paused", {}).items()]
+    # recap of the last 24 hours, in plain English
+    now = P.now()
+    cut = (now - dt.timedelta(hours=24)).isoformat()
+    def sports_bank(before=None):
+        return s.get("start", 0) + sum(b["pnl"] for b in bets if b["status"] == "settled" and (before is None or (b.get("settled") or "") <= before))
+    then = (_value_at(p.get("history"), "equity", cut, p["start_cash"]) + _value_at(t.get("history"), "value", cut, t.get("start_cash", 0))
+            + _value_at(m.get("history"), "value", cut, m.get("start_cash", 0)) + sports_bank(cut))
+    total = (p["equity_mark"] + (t["history"][-1]["value"] if t.get("history") else t.get("start_cash", 0))
+             + (m["history"][-1]["value"] if m.get("history") else m.get("start_cash", 0)) + sports_bank())
+    done = [b for b in bets if b["status"] == "settled" and (b.get("settled") or "") > cut and b["result"] != "Void"]
+    won = [b for b in done if b["result"] == "Won"]
+    lost = [b for b in done if b["result"] == "Lost"]
+    new = [b for b in bets if b["placed"] > cut]
+    trades = ([x for x in p.get("closed", []) if x["exit_time"] > cut] + [x for x in p.get("open", []) if x["entry_time"] > cut]
+              + [x for x in t.get("trades", []) + m.get("trades", []) if x["time"] > cut])
+    L = []
+    if done:
+        pnl = sum(b["pnl"] for b in done)
+        line = f"{len(won)} bet{'s' * (len(won) != 1)} won, {len(lost)} lost: {'+' if pnl >= 0 else '-'}${abs(pnl):,.2f}."
+        if won:
+            best = max(won, key=lambda b: b["pnl"])
+            line += f" Best: {best['pick']} (+${best['pnl']:,.2f})."
+        L.append(line)
+    else:
+        L.append("No bets finished in the last 24 hours.")
+    opn = [b for b in bets if b["status"] == "open"]
+    L.append(f"{len(new)} new bet{'s' * (len(new) != 1)} placed; {len(opn)} still riding (${sum(b['stake'] for b in opn):,.2f})." if new
+             else f"No new bets: nothing beat the market by enough. {len(opn)} still riding.")
+    tl = t.get("last", {})
+    btc_line = ("Bitcoin is above its 50-day average, so the trend sleeve holds Bitcoin." if t.get("btc", 0) > 0 else
+                "Bitcoin is below its 50-day average, so the trend and meme sleeves sit in cash." if tl.get("above") is False
+                else "Bitcoin trend sleeve is in cash.")
+    L.append((f"{len(trades)} crypto trade{'s' * (len(trades) != 1)}. " if trades else "No crypto trades. ") + btc_line)
+    for k, v in s.get("paused", {}).items():
+        L.append(f"{k} is paused until {v['until'][:10]}: it was losing and not beating the closing line.")
+    out["recap"] = [dict(change=round(total - then, 2), total=round(total, 2), won=len(won), lost=len(lost), new_bets=len(new),
+                         trades=len(trades), text=" ".join(L), lines=len(L))]
+    out["recap_lines"] = [dict(i=i, text=x) for i, x in enumerate(L)]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(P.ROOT, "dashboard", "desk.json"))
@@ -371,6 +429,7 @@ def main():
         risk_per_trade=r2(p["equity_mark"] * P.RULES["risk_pct"] / 100))]
     out = dict(summary=summary, equity=equity, trades=trades, watchlist=watch, prices=prices, regime=regime)
     out.update(sports_and_research())
+    out.update(scorecard_and_recap(p))
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
