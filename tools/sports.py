@@ -29,6 +29,7 @@ RULES = {
     "bet_window_h": 48,           # only bet once kickoff is within 48h (forecast is reliable)
     "value_edge": 0.04,           # bet when the best Ontario price beats Pinnacle's fair price by 4%+
     "value_max_odds": 3.0,        # skip longshots: worst returns in every sport tested
+    "value_max_edge": 0.10,       # bigger "edges" are almost always stale or mismatched prices
     "value_stake_pct": 1.0,
     "max_daily_risk_pct": 10.0,   # never stake more than 10% of bankroll on one day's bets
     "default_american": -110,
@@ -252,17 +253,31 @@ def value_scan(p, log, key):
                     b["close_fair"] = round(fair[b["pick"]], 4)
             if not (0 < (ko - now()).total_seconds() / 3600 <= 36):
                 continue
+            # Only compare books offering exactly Pinnacle's outcomes (a 3-way "regulation" hockey market
+            # with a Draw is a different bet from Pinnacle's 2-way moneyline) with a sane margin (0-15%).
+            comparable = [bk for bk in ONTARIO_BOOKS if bk in books and set(books[bk]) == set(pin)
+                          and 1.0 <= sum(1 / v for v in books[bk].values() if v > 1) <= 1.15]
+            if any(x.get("odds_event") == ev["id"] for x in p["bets"]):
+                continue  # one bet per game, never both sides
+            best = None
             for outcome, prob in fair.items():
-                offers = [(books[bk][outcome], bk) for bk in ONTARIO_BOOKS if bk in books and outcome in books[bk]]
+                offers = [(books[bk][outcome], bk) for bk in comparable]
                 if not offers:
                     continue
                 price, bk = max(offers)
                 edge = price * prob - 1
+                if edge > RULES["value_max_edge"]:
+                    log.append(f"Ignored {game} {outcome} at {price:.2f} ({BOOK_NAMES.get(bk, bk)}): {edge * 100:.0f}% edge is too big to be real (stale or wrong price).")
+                    continue
                 if edge < RULES["value_edge"] or price > RULES["value_max_odds"]:
                     continue
+                if best is None or edge > best[3]:
+                    best = (outcome, prob, (price, bk), edge)
+            if best is None:
+                continue
+            outcome, prob, (price, bk), edge = best
+            for _ in [0]:
                 bet_id = f"val-{ev['id']}-{outcome}"
-                if any(x["id"] == bet_id for x in p["bets"]):
-                    continue
                 stake = round(bankroll(p) * RULES["value_stake_pct"] / 100, 2)
                 if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
                     log.append(f"Skipped {game} {outcome}: risk limit.")
