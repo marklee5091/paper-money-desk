@@ -294,6 +294,25 @@ def sports_and_research():
                 out["sports_research"].append(dict(market="Soccer", strategy=f"Factor model blended {int(r['w'] * 100)}% with Pinnacle, {r['edge'] * 100:.0f}%+ edge",
                                                    design_bets=r["design_n"], design_roi=r2(r["design_roi"]), test_bets=r["test_n"],
                                                    test_roi=r2(r["test_roi"]), verdict="No edge"))
+    for m in read_json("reports", "backtest", "memes.json") or []:
+        rows.append(dict(strategy="Meme coins: " + m["label"].split(". ", 1)[-1], period="2025-now (unseen)", ret=r2(m["test"]["ret"]),
+                         per_year=None, max_drop=r2(m["test"]["maxdd"]),
+                         note=f"2024: {m['design']['ret']:+.0f}%" + (". Live as the meme sleeve" if m["label"].startswith("D.") else "")))
+    out["crypto_research"] = rows
+    mm = read_json("state", "memes.json")
+    if mm:
+        last = mm.get("last", {})
+        coins = last.get("coins", {})
+        val = mm["cash"] + sum(h["qty"] * coins.get(c, {}).get("price", h["last"]) for c, h in mm["holdings"].items())
+        out["memes_summary"] = [dict(value=r2(val), start=mm["start_cash"], pnl=r2(val - mm["start_cash"]),
+                                     ret=r2((val / mm["start_cash"] - 1) * 100), held=len(mm["holdings"]), cash=r2(mm["cash"]),
+                                     btc_ok="Yes" if last.get("btc_ok") else "No", trending=len(last.get("trending", [])),
+                                     eligible=last.get("eligible", 0))]
+        out["memes_positions"] = [dict(coin=c, value=r2(h["qty"] * coins.get(c, {}).get("price", h["last"])), cost=r2(h["cost"]),
+                                       pnl=r2(h["qty"] * coins.get(c, {}).get("price", h["last"]) - h["cost"]), since=h["since"][:10])
+                                  for c, h in mm["holdings"].items()]
+        out["memes_trades"] = [dict(id=f"meme-{i}", time=t["time"][:16].replace("T", " "), coin=t["coin"], side=t["side"],
+                                    price=t["price"], value=r2(t["value"]), pnl=r2(t.get("pnl")), why=t["why"]) for i, t in enumerate(mm["trades"])]
     import risk as RISK
     cfg = RISK.load()
     out["risk_settings"] = [dict(kind=k, on="Yes" if cfg[k]["on"] else "No", level=cfg[k]["level"], effective=RISK.level(k)) for k in ("crypto", "sports")]

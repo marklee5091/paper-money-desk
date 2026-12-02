@@ -35,6 +35,9 @@ jobs:
       - name: Bitcoin trend sleeve
         run: python tools/run.py tools/btc_trend.py daily
 
+      - name: Meme coin sleeve
+        run: python tools/run.py tools/memes.py daily
+
       - name: Sports paper desk
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

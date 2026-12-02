@@ -26,7 +26,7 @@
 .pm-bad { color: var(--color-bad) !important; }
 .pm-warn { color: var(--color-warn) !important; }
 
-.pm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.pm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-md); }
 .pm-tile { font: inherit; color: inherit; text-align: left; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: var(--cds-pad-lg); display: grid; gap: 6px; cursor: pointer; min-width: 0; }
 .pm-tile:hover { border-color: var(--color-fg-muted); }
 .pm-tile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
@@ -156,6 +156,7 @@
 .pm-tile-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pm-tile-ico.is-c { background: var(--brand-soft); color: var(--brand); }
 .pm-tile-ico.is-t { background: var(--warn-soft); color: var(--color-warn); }
+.pm-tile-ico.is-m { background: var(--bad-soft); color: var(--color-bad); }
 .pm-tile-ico.is-s { background: color-mix(in srgb, var(--brand-2) 14%, transparent); color: var(--brand-2); }
 .pm-status-ico { background: var(--brand-soft); border: 0; color: var(--brand); border-radius: 10px; }
 .pm-chip { border: 0; font-weight: 600; padding: 5px 11px; }
@@ -208,6 +209,12 @@
         <span class="pm-tile-val" data-draw="t-trend" data-source="trend_summary" data-field="value" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-trend-chg" data-source="trend_summary" data-field="pnl" data-row="0">—</span>
       </button>
+      <button type="button" class="pm-tile" data-go="crypto" id="tile-memes">
+        <span class="pm-tile-ico is-m" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>
+        <span class="pm-tile-name">Meme coins</span>
+        <span class="pm-tile-val" data-draw="t-memes" data-source="memes_summary" data-field="value" data-row="0">—</span>
+        <span class="pm-tile-chg" data-draw="t-memes-chg" data-source="memes_summary" data-field="pnl" data-row="0">—</span>
+      </button>
       <button type="button" class="pm-tile" data-go="sports" id="tile-sports">
         <span class="pm-tile-ico is-s" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span>
         <span class="pm-tile-name">Sports bets</span>
@@ -228,7 +235,7 @@
 
     <div class="pm-card" id="activity">
       <div class="pm-h-row"><h2 class="pm-h">Recent activity</h2><span>Trades and bets</span></div>
-      <div class="pm-list" data-draw="activity" data-source="trades sports_bets trend_trades"></div>
+      <div class="pm-list" data-draw="activity" data-source="trades sports_bets trend_trades memes_trades"></div>
     </div>
   </section>
 
@@ -254,6 +261,17 @@
         <div class="pm-stat"><span>50-day avg</span><span data-draw="tr-avg" data-source="trend_summary" data-field="avg50" data-row="0">—</span></div>
       </div>
       <div class="pm-list" data-draw="tr-trades" data-source="trend_trades"></div>
+    </div>
+
+    <div class="pm-card" id="memes">
+      <div class="pm-h-row"><h2 class="pm-h">Meme coin sleeve</h2><span class="pm-chip" data-draw="mm-chip" data-source="memes_summary" data-field="held" data-row="0">—</span></div>
+      <p class="pm-sub">18 meme coins on Kraken. Holds a coin while it's above its 20-day average and Bitcoin is above its 50-day; cash otherwise. Separate $500. Highest risk on the desk.</p>
+      <div class="pm-stats">
+        <div class="pm-stat"><span>Value</span><span data-draw="mm-val" data-source="memes_summary" data-field="value" data-row="0">—</span></div>
+        <div class="pm-stat"><span>Trending</span><span data-draw="mm-trend" data-source="memes_summary" data-field="trending" data-row="0">—</span></div>
+        <div class="pm-stat"><span>Cash</span><span data-draw="mm-cash" data-source="memes_summary" data-field="cash" data-row="0">—</span></div>
+      </div>
+      <div class="pm-list" data-draw="mm-list" data-source="memes_positions memes_trades"></div>
     </div>
 
     <div class="pm-card" id="crypto-chart">
@@ -349,6 +367,7 @@
         <li>No buying while the whole market is risk-off.</li>
         <li>Each trade risks 1% of the account (0.5% in a neutral market). The stop limits the loss, the target is twice the risk, and trades close after 14 days.</li>
         <li>Pauses after losing 2% in a day, 5% in a week, or 8% in a month.</li>
+        <li>Meme coin sleeve: 18 meme coins, each held while above its 20-day average and only while Bitcoin is above its 50-day. Tested: +103% in 2024, -22% from 2025 on (just holding memes lost 89%). Highest risk on the desk.</li>
         <li>Bitcoin trend sleeve: holds Bitcoin while it closes above its 50-day average, cash below. From 2024 on it made +69% against +35% for just holding, with smaller drops. No shorting: the inverse-Bitcoin test added risk for little gain.</li>
       </ul>
     </div>
@@ -389,17 +408,20 @@ dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summ
 dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
 dash.loader('risk_settings', { description: 'Takes the saved risk dials from desk.json.', fn: ({ answer }) => answer.risk_settings || [] });
 dash.loader('risk_levels', { description: 'Takes what each risk level does from desk.json.', fn: ({ answer }) => answer.risk_levels || [] });
+dash.loader('memes_summary', { description: 'Takes the meme sleeve summary from desk.json.', fn: ({ answer }) => answer.memes_summary || [] });
+dash.loader('memes_positions', { description: 'Takes meme coins currently held from desk.json.', fn: ({ answer }) => ({ columns: ['coin', 'value', 'cost', 'pnl', 'since'], rows: answer.memes_positions || [] }) });
+dash.loader('memes_trades', { description: 'Takes meme sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'coin', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.memes_trades || [] }) });
 dash.loader('crypto_research', { description: 'Takes the crypto backtest and strategy research table from desk.json.', fn: ({ answer }) => answer.crypto_research || [] });
 
 dash.calc('totals', {
-  inputs: ['summary', 'sports_summary', 'trend_summary'],
+  inputs: ['summary', 'sports_summary', 'trend_summary', 'memes_summary'],
   title: 'Total paper money',
   description: 'Crypto account value plus sports bankroll, and the change from what both started with.',
-  fn: (crypto, sports, trend) => {
-    const c = crypto[0], s = sports[0], t = trend[0];
+  fn: (crypto, sports, trend, memes) => {
+    const c = crypto[0], s = sports[0], t = trend[0], m = memes[0];
     if (!c) return [];
-    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0);
-    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0);
+    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0) + (m ? m.value : 0);
+    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0) + (m ? m.start : 0);
     return [{ total: Math.round(total * 100) / 100, start, pnl: Math.round((total - start) * 100) / 100 }];
   },
 });
@@ -480,6 +502,32 @@ dash.calc('totals', {
       el.appendChild(row);
     });
   });
+  fig('t-memes', 'memes_summary', (el, r) => { el.textContent = usd(r.value); });
+  fig('t-memes-chg', 'memes_summary', (el, r) => { el.textContent = susd(r.pnl) + ' · ' + (r.held ? r.held + ' held' : 'Cash'); tone(el, r.pnl); });
+  fig('mm-chip', 'memes_summary', (el, r) => { el.textContent = r.held ? 'Holding ' + r.held : 'In cash'; el.className = 'pm-chip ' + (r.held ? 'is-ok' : 'is-mute'); });
+  fig('mm-val', 'memes_summary', (el, r) => { el.textContent = usd(r.value); tone(el, r.pnl); });
+  fig('mm-trend', 'memes_summary', (el, r) => { el.textContent = r.trending + ' of ' + r.eligible; });
+  fig('mm-cash', 'memes_summary', (el, r) => { el.textContent = usd(r.cash); });
+  dash.draw('mm-list', (el) => {
+    const ps = dash.data('memes_positions'), tr = dash.data('memes_trades'), sm = first('memes_summary'); el.replaceChildren();
+    if (ps.status !== 'ok' || tr.status !== 'ok') { el.textContent = '—'; return; }
+    ps.data.forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = markEl(mk('span', 'pm-item-val', susd(r.pnl)), 'memes_positions', 'pnl', 'coin=' + encodeURIComponent(r.coin)); tone(v, r.pnl);
+      row.append(mk('span', 'pm-item-title', r.coin + ' · ' + usd(r.value)), v, mk('span', 'pm-item-sub', 'Holding since ' + r.since + ', cost ' + usd(r.cost)));
+      el.appendChild(row);
+    });
+    tr.data.slice().reverse().slice(0, 6).forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', r.side === 'Sell' && r.pnl != null ? susd(r.pnl) : r.side);
+      if (r.side === 'Sell' && r.pnl != null) { tone(v, r.pnl); markEl(v, 'memes_trades', 'pnl', 'id=' + encodeURIComponent(r.id)); }
+      row.append(mk('span', 'pm-item-title', (r.side === 'Buy' ? 'Bought ' : 'Sold ') + r.coin), v, mk('span', 'pm-item-sub', when(r.time) + ' · ' + r.why));
+      el.appendChild(row);
+    });
+    if (!ps.data.length && !tr.data.length) el.appendChild(mk('p', 'pm-empty', sm && sm.btc_ok === 'No'
+      ? `In cash: Bitcoin is below its 50-day average, when meme coins usually fall hardest. ${sm.trending} of ${sm.eligible} coins are trending up and ready.`
+      : 'No meme trades yet. It buys trending coins the morning after they qualify.'));
+  });
   fig('t-sports', 'sports_summary', (el, r) => { el.textContent = usd(r.bankroll); });
   fig('t-sports-chg', 'sports_summary', (el, r) => { el.textContent = susd(r.pnl) + (r.roi == null ? '' : ' (' + pct(r.roi, 1) + ')'); tone(el, r.pnl); });
   fig('c-equity', 'summary', (el, r) => { el.textContent = usd(r.equity); });
@@ -511,9 +559,11 @@ dash.calc('totals', {
     const r = first('summary'); if (!r) { el.textContent = '—'; return; }
     const t = first('trend_summary');
     const trend = t ? (t.holding === 'Bitcoin' ? ' Bitcoin trend sleeve: holding Bitcoin.' : ' Bitcoin trend sleeve: in cash until Bitcoin closes above ' + price(t.avg50) + '.') : '';
+    const mm = first('memes_summary');
+    const meme = mm ? (mm.held ? ` Meme coins: holding ${mm.held}.` : ' Meme coins: in cash.') : '';
     el.textContent = (r.open_trades > 0 ? `${r.open_trades} open breakout trade${r.open_trades > 1 ? 's' : ''}.`
       : r.regime_zone === 'RISK_OFF' ? 'Breakouts: holding cash, the market is risk-off.'
-      : 'Breakouts: watching, no coin has triggered yet.') + trend;
+      : 'Breakouts: watching, no coin has triggered yet.') + trend + meme;
   });
   dash.draw('s-sports', (el) => {
     const r = first('sports_summary'); const w = dash.data('sports_watch');
@@ -524,13 +574,14 @@ dash.calc('totals', {
 
   // ---------------- activity feed
   dash.draw('activity', (el) => {
-    const t = dash.data('trades'), b = dash.data('sports_bets'), tt = dash.data('trend_trades');
+    const t = dash.data('trades'), b = dash.data('sports_bets'), tt = dash.data('trend_trades'), mt = dash.data('memes_trades');
     el.replaceChildren();
     if (t.status !== 'ok' || b.status !== 'ok') { el.textContent = '—'; return; }
     const items = [];
     t.data.forEach((r) => items.push({ at: r.status === 'Open' ? r.entry_time : r.exit_time, title: (r.status === 'Open' ? 'Bought ' : 'Sold ') + r.symbol, sub: r.status === 'Open' ? r.why : r.result, v: r.pnl, src: 'trades', key: r.id }));
     b.data.forEach((r) => items.push({ at: r.status === 'Open' ? r.kickoff : r.settled, title: r.game + ': ' + r.pick, sub: r.status === 'Open' ? 'Open · ' + usd(r.stake) + ' at ' + d3.format('.2f')(r.odds) : r.result + ' · ' + (r.note || ''), v: r.status === 'Open' ? null : r.pnl, src: 'sports_bets', key: r.id }));
     if (tt.status === 'ok') tt.data.forEach((r) => items.push({ at: r.time, title: (r.side === 'Buy' ? 'Bought' : 'Sold') + ' Bitcoin (trend)', sub: r.why, v: r.side === 'Sell' ? r.pnl : null, src: 'trend_trades', key: r.id }));
+    if (mt.status === 'ok') mt.data.forEach((r) => items.push({ at: r.time, title: (r.side === 'Buy' ? 'Bought ' : 'Sold ') + r.coin + ' (meme)', sub: r.why, v: r.side === 'Sell' ? r.pnl : null, src: 'memes_trades', key: r.id }));
     items.sort((a, c) => (a.at < c.at ? 1 : -1));
     if (!items.length) { el.appendChild(mk('p', 'pm-empty', 'Nothing yet. Trades and bets show up here as soon as the desk makes them.')); return; }
     items.slice(0, 8).forEach((i) => {
