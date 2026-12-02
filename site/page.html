@@ -124,52 +124,100 @@
 .pm-save { font: inherit; font-weight: var(--cds-font-weight-medium); width: 100%; min-height: 48px; border-radius: 14px; border: 0; background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
 .pm-save:disabled { opacity: .45; cursor: default; }
 .pm-save:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
+
+/* ---- Edgewise look ---- */
+.pm { gap: var(--cds-gap-lg); }
+.pm-brand { gap: 10px; }
+.pm-brand b { display: block; font-family: var(--font-anthropic-serif); font-weight: 700; font-size: 21px; letter-spacing: -.01em; line-height: 1.1; }
+.pm-brand small { display: block; font-size: 11.5px; color: var(--color-fg-muted); font-weight: 500; }
+.pm-logo { width: 36px; height: 36px; flex: none; border-radius: 10px; }
+.pm-top { padding: 2px 2px 0; }
+.pm-tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 20; border-radius: 0; border: 0; border-top: 1px solid var(--color-border-line);
+  background: color-mix(in srgb, var(--color-panel) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  grid-template-columns: repeat(4, 1fr); gap: 0;
+  padding: 6px max(10px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 600px) { .pm-tabs { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: 14px; border: 1px solid var(--color-border-line); border-radius: 20px; box-shadow: var(--cds-shadow-popover); padding-bottom: 6px; } }
+.pm-tab { font-size: 11.5px; min-height: 52px; border-radius: 12px; gap: 3px; font-weight: 500; }
+.pm-tab svg { width: 22px; height: 22px; }
+.pm-tab.is-on { background: var(--brand-soft); color: var(--brand); box-shadow: none; font-weight: 600; }
+.pm-hero-card { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 22px; padding: 22px 20px; box-shadow: 0 10px 28px rgba(14, 138, 120, .25); }
+.pm-hero-card .pm-label, .pm-hero-card .pm-sub, .pm-hero-card .pm-sub b, .pm-hero-card .pm-chg { color: rgba(255,255,255,.92) !important; }
+.pm-hero-card .pm-updated { font-size: var(--cds-font-size-caption); opacity: .8; }
+.pm-big { font-family: var(--font-anthropic-serif); font-weight: 600; letter-spacing: -.02em; }
+.pm-label { font-weight: 600; letter-spacing: .02em; text-transform: uppercase; font-size: 11.5px; }
+.pm-title { margin: 2px 0 0; font-family: var(--font-anthropic-serif); font-size: 26px; font-weight: 600; }
+.pm-card, .pm-tile, .pm-stat { border-radius: var(--cds-radius); box-shadow: var(--shadow-card); }
+.pm-card { gap: var(--cds-gap-md); }
+.pm-h { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 18px; }
+.pm-tile { gap: 4px; }
+.pm-tile-name { font-size: 12.5px; font-weight: 600; color: var(--color-fg-muted); }
+.pm-tile-val { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 24px; }
+.pm-tile-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 4px; }
+.pm-tile-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pm-tile-ico.is-c { background: var(--brand-soft); color: var(--brand); }
+.pm-tile-ico.is-t { background: var(--warn-soft); color: var(--color-warn); }
+.pm-tile-ico.is-s { background: color-mix(in srgb, var(--brand-2) 14%, transparent); color: var(--brand-2); }
+.pm-status-ico { background: var(--brand-soft); border: 0; color: var(--brand); border-radius: 10px; }
+.pm-chip { border: 0; font-weight: 600; padding: 5px 11px; }
+.pm-chip.is-ok { background: var(--ok-soft); }
+.pm-chip.is-warn { background: var(--warn-soft); }
+.pm-chip.is-bad { background: var(--bad-soft); }
+.pm-chip.is-mute { background: var(--color-bg); }
+.pm-item { padding: 13px 0; }
+.pm-item-title { font-weight: 600; }
+.pm-stat span:last-child { font-family: var(--font-anthropic-serif); font-weight: 600; }
+.pm-switch input:checked + i { background: var(--brand); }
+.pm-range { accent-color: var(--brand); }
+.pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
+.pm-coin summary { min-height: 52px; }
+.pm-foot { padding-bottom: 8px; }
 @media print { .pm-tabs { display: none; } .pm-panel[hidden] { display: grid !important; } }
 </style>
 
 <div class="pm">
   <header class="pm-top" id="top">
-    <div class="pm-brand"><span class="pm-mark" aria-hidden="true">$</span>Paper Money Desk</div>
-    <span class="pm-badge">Fake money</span>
+    <div class="pm-brand"><svg class="pm-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ew-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e8a78"/><stop offset="1" stop-color="#1f6fd1"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#ew-g)"/><polyline points="7,21 13,15 17,18 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.6" fill="#fff"/></svg><span><b>Edgewise</b><small>Practice mode · paper money</small></span></div>
   </header>
 
   <nav class="pm-tabs" role="tablist" aria-label="Sections">
     <button type="button" class="pm-tab is-on" role="tab" id="tab-home" aria-controls="home" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button type="button" class="pm-tab" role="tab" id="tab-crypto" aria-controls="crypto" aria-selected="false" tabindex="-1" data-tab="crypto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Crypto</button>
     <button type="button" class="pm-tab" role="tab" id="tab-sports" aria-controls="sports" aria-selected="false" tabindex="-1" data-tab="sports"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Sports</button>
-    <button type="button" class="pm-tab" role="tab" id="tab-risk" aria-controls="risk" aria-selected="false" tabindex="-1" data-tab="risk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>Risk</button>
-    <button type="button" class="pm-tab" role="tab" id="tab-info" aria-controls="info" aria-selected="false" tabindex="-1" data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-risk" aria-controls="risk" aria-selected="false" tabindex="-1" data-tab="risk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
   </nav>
 
   <!-- HOME -->
   <section class="pm-panel" id="home" data-tab-panel="home" role="tabpanel" aria-labelledby="tab-home">
-    <div class="pm-hero">
+    <div class="pm-hero pm-hero-card">
       <span class="pm-label">Total paper money</span>
       <span class="pm-big" data-draw="h-total" data-source="totals" data-field="total" data-row="0">—</span>
       <p class="pm-sub"><span class="pm-chg" data-draw="h-pnl" data-source="totals" data-field="pnl" data-row="0">—</span> since starting with <b data-draw="h-start" data-source="totals" data-field="start" data-row="0">—</b></p>
-      <p class="pm-sub" style="font-size: var(--cds-font-size-caption)">Updated <span data-draw="h-asof" data-source="summary" data-field="as_of" data-row="0">—</span></p>
+      <p class="pm-sub pm-updated">Updated <span data-draw="h-asof" data-source="summary" data-field="as_of" data-row="0">—</span></p>
     </div>
 
     <div class="pm-tiles">
       <button type="button" class="pm-tile" data-go="crypto" id="tile-crypto">
-        <span class="pm-tile-name"><span>Crypto breakouts</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-ico is-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 3 7-7"/></svg></span>
+        <span class="pm-tile-name">Crypto breakouts</span>
         <span class="pm-tile-val" data-draw="t-crypto" data-source="summary" data-field="equity" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-crypto-chg" data-source="summary" data-field="total_pnl" data-row="0">—</span>
       </button>
       <button type="button" class="pm-tile" data-go="crypto" id="tile-trend">
-        <span class="pm-tile-name"><span>Bitcoin trend</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-ico is-t" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7h5a3 3 0 0 1 0 6H9zM9 13h6a3 3 0 0 1 0 6H9zM9 5v16M12 5v2M12 19v2"/></svg></span>
+        <span class="pm-tile-name">Bitcoin trend</span>
         <span class="pm-tile-val" data-draw="t-trend" data-source="trend_summary" data-field="value" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-trend-chg" data-source="trend_summary" data-field="pnl" data-row="0">—</span>
       </button>
       <button type="button" class="pm-tile" data-go="sports" id="tile-sports">
-        <span class="pm-tile-name"><span>Sports</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-ico is-s" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span>
+        <span class="pm-tile-name">Sports bets</span>
         <span class="pm-tile-val" data-draw="t-sports" data-source="sports_summary" data-field="bankroll" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-sports-chg" data-source="sports_summary" data-field="pnl" data-row="0">—</span>
       </button>
     </div>
 
     <div class="pm-card" id="today">
-      <h2 class="pm-h">What the desk is doing</h2>
+      <h2 class="pm-h">Today</h2>
       <div class="pm-status">
         <div class="pm-status-row"><span class="pm-status-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
           <p><strong>Crypto</strong><span data-draw="s-crypto" data-source="summary">—</span></p></div>
@@ -187,7 +235,7 @@
   <!-- CRYPTO -->
   <section class="pm-panel" id="crypto" data-tab-panel="crypto" role="tabpanel" aria-labelledby="tab-crypto" hidden>
     <div class="pm-hero">
-      <span class="pm-label">Crypto breakout account</span>
+      <span class="pm-label">Crypto · breakout account</span>
       <span class="pm-big" data-draw="c-equity" data-source="summary" data-field="equity" data-row="0">—</span>
       <p class="pm-sub"><span class="pm-chg" data-draw="c-pnl" data-source="summary" data-field="total_pnl" data-row="0">—</span> (<span data-draw="c-ret" data-source="summary" data-field="return_pct" data-row="0">—</span>) · Bitcoin held: <b data-draw="c-btc" data-source="summary" data-field="btc_hold_pct" data-row="0">—</b></p>
     </div>
@@ -239,7 +287,7 @@
   <!-- SPORTS -->
   <section class="pm-panel" id="sports" data-tab-panel="sports" role="tabpanel" aria-labelledby="tab-sports" hidden>
     <div class="pm-hero">
-      <span class="pm-label">Sports bankroll</span>
+      <span class="pm-label">Sports · bankroll</span>
       <span class="pm-big" data-draw="p-bank" data-source="sports_summary" data-field="bankroll" data-row="0">—</span>
       <p class="pm-sub"><span class="pm-chg" data-draw="p-pnl" data-source="sports_summary" data-field="pnl" data-row="0">—</span> since starting with <b data-draw="p-start" data-source="sports_summary" data-field="start" data-row="0">—</b></p>
     </div>
@@ -280,7 +328,8 @@
   <!-- RISK -->
   <section class="pm-panel" id="risk" data-tab-panel="risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
     <div class="pm-hero">
-      <span class="pm-label">Risk settings</span>
+      <span class="pm-label">Settings</span>
+      <h2 class="pm-title">Risk dials</h2>
       <p class="pm-sub">Turn a dial on and pick 1 to 10. Off, or 5, uses the researched rules. Higher means bigger bets and looser filters, which means bigger swings both ways. A higher level doesn't create an edge.</p>
     </div>
     <div data-draw="risk-ui" data-source="risk_settings risk_levels"></div>
@@ -289,7 +338,7 @@
   </section>
 
   <!-- INFO -->
-  <section class="pm-panel" id="info" data-tab-panel="info" role="tabpanel" aria-labelledby="tab-info" hidden>
+  <section class="pm-panel" id="info" data-tab-panel="risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
     <div class="pm-card">
       <h2 class="pm-h">How it works</h2>
       <ul class="pm-info">
@@ -393,7 +442,8 @@ dash.calc('totals', {
   });
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
   const start = (location.hash || '').replace('#', '');
-  if (['home', 'crypto', 'sports', 'risk', 'info'].includes(start)) show(start);
+  if (['home', 'crypto', 'sports', 'risk'].includes(start)) show(start);
+  else if (start === 'info' || start === 'settings') show('risk');
   window.addEventListener('beforeprint', () => document.querySelectorAll('[data-tab-panel]').forEach((p) => { p.hidden = false; }));
   window.addEventListener('afterprint', () => show(document.querySelector('[data-tab].is-on')?.dataset.tab || 'home'));
 

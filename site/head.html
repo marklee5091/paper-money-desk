@@ -3,66 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Paper Money Desk</title>
-<meta name="description" content="Fake-money crypto trades and sports bets, updated every morning.">
+<title>Edgewise</title>
+<meta name="description" content="Edgewise: practice crypto trades and sports bets that only happen when the odds or the trend are on your side.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Money Desk">
+<meta name="apple-mobile-web-app-title" content="Edgewise">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1620" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Tokens the app page expects (same names as the Claude dashboard runtime), light + dark. */
+/* Edgewise: teal brand (edge / good), amber (caution), coral (loss) on a cool blue-grey; deep navy in dark mode.
+   Token names match the Claude dashboard runtime so the same page runs in both places. */
 :root {
   color-scheme: light;
-  --color-bg: #f6f7f9; --color-panel: #ffffff; --color-fg: #14171c; --color-fg-muted: #5f6672;
-  --color-border-line: #e3e6eb; --color-ok: #15803d; --color-warn: #b45309; --color-bad: #c2410c;
-  --c0: #2f5bd3; --c1: #c27a12; --c2: #0f8a63;
-  --cds-chart-grid: #eceef2; --cds-chart-axis: #c9ced6; --cds-chart-reference: #8a919c; --cds-chart-muted: #b8bec7;
-  --cds-text-secondary: #5f6672; --cds-surface-popover: #ffffff; --cds-border: 1px solid #e3e6eb;
-  --cds-shadow-popover: 0 6px 20px rgba(20, 23, 28, .12);
+  --brand: #0e8a78; --brand-2: #1f6fd1; --brand-soft: #e1f3ef; --brand-ink: #ffffff;
+  --color-bg: #f2f6f9; --color-panel: #ffffff; --color-fg: #10222f; --color-fg-muted: #5a6b79;
+  --color-border-line: #e1e8ee; --color-ok: #0f9466; --color-warn: #c47a0b; --color-bad: #d6493c;
+  --ok-soft: #e2f5ec; --warn-soft: #fbf0dc; --bad-soft: #fbe6e3;
+  --c0: #0e8a78; --c1: #e09a2c; --c2: #3a76d8;
+  --cds-chart-grid: #e9eef3; --cds-chart-axis: #c8d2db; --cds-chart-reference: #8796a3; --cds-chart-muted: #b9c5cf;
+  --cds-text-secondary: #5a6b79; --cds-surface-popover: #ffffff; --cds-border: 1px solid #e1e8ee;
+  --cds-shadow-popover: 0 8px 24px rgba(16, 34, 47, .14);
+  --shadow-card: 0 1px 2px rgba(16, 34, 47, .05), 0 4px 14px rgba(16, 34, 47, .05);
   --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-anthropic-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-anthropic-serif: "Outfit", "Inter", system-ui, sans-serif;
   --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 17px; --cds-font-size-title: 28px;
   --cds-font-weight-medium: 600;
-  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 28px;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 24px;
   --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-pad-xl: 24px;
-  --cds-radius: 12px;
+  --cds-radius: 16px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: #0f1115; --color-panel: #171a20; --color-fg: #eef0f3; --color-fg-muted: #9aa1ad;
-    --color-border-line: #272b33; --color-ok: #4ade80; --color-warn: #fbbf24; --color-bad: #fb923c;
-    --c0: #7ea2ff; --c1: #f0b44c; --c2: #3ccf9a;
-    --cds-chart-grid: #22262d; --cds-chart-axis: #3a3f49; --cds-chart-reference: #7c838f; --cds-chart-muted: #4b515c;
-    --cds-text-secondary: #9aa1ad; --cds-surface-popover: #1e222a; --cds-border: 1px solid #2c313a;
-    --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, .5);
+    --brand: #2cc3a9; --brand-2: #4b8ff0; --brand-soft: #12332f; --brand-ink: #06231e;
+    --color-bg: #0b1620; --color-panel: #13222e; --color-fg: #e8f0f5; --color-fg-muted: #94a6b4;
+    --color-border-line: #1f3241; --color-ok: #3dd68c; --color-warn: #f2b649; --color-bad: #f27766;
+    --ok-soft: #10302a; --warn-soft: #33270f; --bad-soft: #3a1c1a;
+    --c0: #2cc3a9; --c1: #f2b649; --c2: #6ea2ff;
+    --cds-chart-grid: #1b2c39; --cds-chart-axis: #2e4352; --cds-chart-reference: #7e92a1; --cds-chart-muted: #3b5060;
+    --cds-text-secondary: #94a6b4; --cds-surface-popover: #182a37; --cds-border: 1px solid #26394a;
+    --cds-shadow-popover: 0 10px 28px rgba(0, 0, 0, .5); --shadow-card: none;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0f1115; --color-panel: #171a20; --color-fg: #eef0f3; --color-fg-muted: #9aa1ad;
-  --color-border-line: #272b33; --color-ok: #4ade80; --color-warn: #fbbf24; --color-bad: #fb923c;
-  --c0: #7ea2ff; --c1: #f0b44c; --c2: #3ccf9a;
-  --cds-chart-grid: #22262d; --cds-chart-axis: #3a3f49; --cds-chart-reference: #7c838f; --cds-chart-muted: #4b515c;
-  --cds-text-secondary: #9aa1ad; --cds-surface-popover: #1e222a; --cds-border: 1px solid #2c313a;
-  --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, .5);
+  --brand: #2cc3a9; --brand-2: #4b8ff0; --brand-soft: #12332f; --brand-ink: #06231e;
+  --color-bg: #0b1620; --color-panel: #13222e; --color-fg: #e8f0f5; --color-fg-muted: #94a6b4;
+  --color-border-line: #1f3241; --color-ok: #3dd68c; --color-warn: #f2b649; --color-bad: #f27766;
+  --ok-soft: #10302a; --warn-soft: #33270f; --bad-soft: #3a1c1a;
+  --c0: #2cc3a9; --c1: #f2b649; --c2: #6ea2ff;
+  --cds-chart-grid: #1b2c39; --cds-chart-axis: #2e4352; --cds-chart-reference: #7e92a1; --cds-chart-muted: #3b5060;
+  --cds-text-secondary: #94a6b4; --cds-surface-popover: #182a37; --cds-border: 1px solid #26394a;
+  --cds-shadow-popover: 0 10px 28px rgba(0, 0, 0, .5); --shadow-card: none;
 }
 html { -webkit-text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 body {
   margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans);
-  padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.site-error { max-width: 560px; margin: 24px auto; padding: 16px; border-radius: 12px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg-muted); }
+.site-error { max-width: 560px; margin: 24px auto; padding: 16px; border-radius: 16px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg-muted); }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>

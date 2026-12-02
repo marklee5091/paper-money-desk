@@ -1,12 +1,12 @@
 {
- "name": "Paper Money Desk",
- "short_name": "Money Desk",
+ "name": "Edgewise",
+ "short_name": "Edgewise",
  "start_url": ".",
  "scope": ".",
  "display": "standalone",
- "background_color": "#0f1115",
- "theme_color": "#14171c",
- "description": "Fake-money crypto trades and sports bets, updated every morning.",
+ "background_color": "#0b1620",
+ "theme_color": "#0e8a78",
+ "description": "Practice crypto trades and sports bets that only happen when the odds or the trend are on your side.",
  "icons": [
   {
    "src": "icon-192.png",

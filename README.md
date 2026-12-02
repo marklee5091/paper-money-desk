@@ -1,4 +1,4 @@
-# Paper Money Desk
+# Edgewise (paper money desk)
 
 Fake-money crypto trading and sports betting, run once a day, with a phone app to follow it.
 Nothing here connects to an exchange or sportsbook account, and nothing can spend real money.
