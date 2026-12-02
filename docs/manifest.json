@@ -1,12 +1,12 @@
 {
- "name": "Edgewise",
- "short_name": "Edgewise",
+ "name": "Sharpline",
+ "short_name": "Sharpline",
  "start_url": ".",
  "scope": ".",
  "display": "standalone",
  "background_color": "#0b1620",
  "theme_color": "#0e8a78",
- "description": "Practice crypto trades and sports bets that only happen when the odds or the trend are on your side.",
+ "description": "Practice sports bets and crypto trades that only happen when the price is on your side.",
  "icons": [
   {
    "src": "icon-192.png",

@@ -65,7 +65,7 @@ def main():
     page = "\n".join(l for l in page.splitlines() if not l.startswith('<meta name="dash-'))
     swaps = {
         "Every morning at 9:00 your PC checks the markets, settles results and places new paper trades and bets.":
-            "Every morning Edgewise runs in the cloud. It checks the markets, settles results and places new paper trades and bets. Your PC doesn't need to be on.",
+            "Every morning Sharpline runs in the cloud. It checks the markets, settles results and places new paper trades and bets. Your PC doesn't need to be on.",
         "Get a free key at the-odds-api.com and add the line ODDS_API_KEY=your-key to the file .env in your trading folder.":
             "It turns on once an odds key from the-odds-api.com is added to the project's GitHub secrets.",
     }
@@ -80,9 +80,9 @@ def main():
     open(os.path.join(DOCS, "icon.svg"), "w", encoding="utf-8").write(svg)
     for s in (180, 192, 512):
         png(s, os.path.join(DOCS, f"icon-{s}.png"))
-    json.dump({"name": "Edgewise", "short_name": "Edgewise", "start_url": ".", "scope": ".",
+    json.dump({"name": "Sharpline", "short_name": "Sharpline", "start_url": ".", "scope": ".",
                "display": "standalone", "background_color": "#0b1620", "theme_color": "#0e8a78",
-               "description": "Practice crypto trades and sports bets that only happen when the odds or the trend are on your side.",
+               "description": "Practice sports bets and crypto trades that only happen when the price is on your side.",
                "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                          {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]},
               open(os.path.join(DOCS, "manifest.json"), "w"), indent=1)

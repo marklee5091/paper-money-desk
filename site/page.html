@@ -125,7 +125,7 @@
 .pm-save:disabled { opacity: .45; cursor: default; }
 .pm-save:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
 
-/* ---- Edgewise look ---- */
+/* ---- Sharpline look ---- */
 .pm { gap: var(--cds-gap-lg); }
 .pm-brand { gap: 10px; }
 .pm-brand b { display: block; font-family: var(--font-anthropic-serif); font-weight: 700; font-size: 21px; letter-spacing: -.01em; line-height: 1.1; }
@@ -176,7 +176,7 @@
 
 <div class="pm">
   <header class="pm-top" id="top">
-    <div class="pm-brand"><svg class="pm-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ew-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e8a78"/><stop offset="1" stop-color="#1f6fd1"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#ew-g)"/><polyline points="7,21 13,15 17,18 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.6" fill="#fff"/></svg><span><b>Edgewise</b><small>Practice mode · paper money</small></span></div>
+    <div class="pm-brand"><svg class="pm-logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ew-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e8a78"/><stop offset="1" stop-color="#1f6fd1"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#ew-g)"/><polyline points="7,21 13,15 17,18 24,10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="2.6" fill="#fff"/></svg><span><b>Sharpline</b><small>Practice mode · paper money</small></span></div>
   </header>
 
   <nav class="pm-tabs" role="tablist" aria-label="Sections">
@@ -703,7 +703,8 @@ dash.calc('totals', {
       ['trend_alloc_pct', 'Bitcoin trend sleeve invested when on', (v) => v + '%']],
     sports: [['value_stake_pct', 'Value bet stake', (v) => v + '% of bankroll'], ['value_edge', 'Minimum edge vs Pinnacle', (v) => d3.format('.1f')(v * 100) + '%'],
       ['value_max_odds', 'Longest odds allowed', (v) => d3.format('.1f')(v)], ['wind_stake_pct', 'NFL wind bet stake', (v) => v + '%'],
-      ['wind_mph', 'Wind needed for an Under', (v) => v + ' mph'], ['max_daily_risk_pct', 'Max bankroll riding at once', (v) => v + '%']],
+      ['wind_mph', 'Wind needed for an Under', (v) => v + ' mph'], ['max_daily_risk_pct', 'Max bankroll riding at once', (v) => v + '%'],
+      ['parlay_max_legs', 'Parlays (same book, value legs only)', (v) => v ? 'Up to ' + v + ' legs' : 'Off'], ['parlay_stake_pct', 'Parlay stake', (v) => v ? v + '%' : '—'], ['parlay_max_odds', 'Longest parlay odds', (v) => v ? d3.format('.0f')(v) : '—']],
   };
   const saveBtn = document.getElementById('risk-save');
   const savedRisk = () => { const r = dash.data('risk_settings'); const o = {}; if (r.status === 'ok') r.data.forEach((x) => { o[x.kind] = { on: x.on === 'Yes', level: x.level }; }); return o; };

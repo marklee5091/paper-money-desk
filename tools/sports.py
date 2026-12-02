@@ -350,6 +350,74 @@ def value_settle(p, log):
         log.append(f"SETTLED {b['game']} {b['pick']}: {b['result']} ({b['pnl']:+.2f})")
 
 
+# ---------------------------------------------------------------- parlays of value legs (same book, different games)
+def build_parlays(p, log):
+    """Combine today's open value bets into parlays. Only legs at the SAME sportsbook (a parlay can't mix
+    books), from different games, each with its own edge vs Pinnacle. Edges multiply: 2 legs at +4% = ~+8%."""
+    max_legs, stake_pct = int(RULES.get("parlay_max_legs", 0)), RULES.get("parlay_stake_pct", 0)
+    if max_legs < 2 or stake_pct <= 0:
+        return 0
+    today = now().strftime("%Y-%m-%d")
+    legs = [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Value vs Pinnacle"
+            and b["placed"][:10] == today and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) > now()]
+    used = {lid for x in p["bets"] if x.get("strategy") == "Value parlay" for lid in x.get("legs", [])}
+    by_book = {}
+    for b in legs:
+        if b["id"] not in used:
+            by_book.setdefault(b["book"], []).append(b)
+    placed = 0
+    for book, bl in by_book.items():
+        uniq = {}
+        for b in sorted(bl, key=lambda x: -x["fair_prob"]):  # most likely legs first
+            uniq.setdefault(b["odds_event"], b)  # one leg per game
+        pick, odds, prob = [], 1.0, 1.0
+        for b in uniq.values():
+            if len(pick) < max_legs and odds * b["odds_decimal"] <= RULES.get("parlay_max_odds", 15):
+                pick.append(b); odds *= b["odds_decimal"]; prob *= b["fair_prob"]
+        if len(pick) < 2:
+            continue
+        edge = odds * prob - 1
+        stake = round(bankroll(p) * stake_pct / 100, 2)
+        if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
+            log.append(f"Skipped {book} parlay: risk limit.")
+            continue
+        names = " + ".join(f"{b['pick']}" for b in pick)
+        p["bets"].append(dict(
+            id=f"par-{today}-{book}-{len(pick)}-{pick[0]['odds_event'][:8]}", sport="Parlay", strategy="Value parlay",
+            legs=[b["id"] for b in pick], game=f"{len(pick)}-leg parlay", kickoff=max(b["kickoff"] for b in pick),
+            pick=names, line=None, closing_line=None, odds_american=None, odds_decimal=round(odds, 3), book=book,
+            stake=stake, placed=now().isoformat(), risk_level=RULES.get("_level", 5), status="open", result="", pnl=0.0,
+            fair_prob=round(prob, 4), close_fair=round(prob, 4),
+            why=f"{len(pick)} value legs at {book}, each paying more than Pinnacle's fair price: " +
+                "; ".join(f"{b['pick']} ({b['game']}) {b['odds_decimal']:.2f}" for b in pick) +
+                f". Combined edge {edge * 100:.1f}%. Wins only if every leg wins."))
+        placed += 1
+        log.append(f"PAPER PARLAY: {book} {names} at {odds:.2f}, ${stake:.2f}, edge {edge * 100:.1f}%")
+    return placed
+
+
+def parlay_settle(p, log):
+    idx = {b["id"]: b for b in p["bets"] + p.get("voided", [])}
+    for par in [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Value parlay"]:
+        legs = [idx.get(lid) for lid in par["legs"]]
+        if any(l is None or l["status"] == "void" for l in legs):
+            par["status"], par["result"], par["pnl"] = "settled", "Void", 0.0
+            par["result_note"] = "A leg was voided"
+            log.append(f"VOID parlay {par['pick']}: a leg was voided.")
+            continue
+        if any(l["status"] == "settled" and l["result"] == "Lost" for l in legs):
+            settle(par, False, False, "A leg lost")
+        elif all(l["status"] == "settled" for l in legs):
+            settle(par, True, False, "Every leg won")
+        else:
+            continue
+        cf = 1.0
+        for l in legs:
+            cf *= l.get("close_fair", l["fair_prob"])
+        par["clv"] = round(par["odds_decimal"] * cf - 1, 4)
+        log.append(f"SETTLED parlay {par['pick']}: {par['result']} ({par['pnl']:+.2f})")
+
+
 # ---------------------------------------------------------------- reporting
 def summary(p):
     st = [b for b in p["bets"] if b["status"] == "settled"]
@@ -390,10 +458,12 @@ def cmd_daily(a):
     nfl_settle(p, log)
     key = env_key("ODDS_API_KEY")
     value_settle(p, log)
+    parlay_settle(p, log)
     p["watch"] = {}
     n = nfl_scan(p, log)
     if key:
         n += value_scan(p, log, key)
+        n += build_parlays(p, log)
     else:
         log.append("Value betting on all sports is off: add an ODDS_API_KEY (the .env file locally, or the GitHub secret) to turn it on.")
     if not n:
