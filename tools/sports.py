@@ -29,7 +29,9 @@ RULES = {
     "bet_window_h": 48,           # only bet once kickoff is within 48h (forecast is reliable)
     "value_edge": 0.04,           # bet when the best Ontario price beats Pinnacle's fair price by 4%+
     "value_max_odds": 6.0,        # value bets at 3.0-6.0 made money in both periods; longer odds were a coin flip
-    "min_credits": 40,            # stop calling the odds service when this few monthly credits remain
+    "min_credits": 40,
+    "props_min_credits": 2000,    # player props only run on a paid odds plan (free plan has 500/month)
+    "props_max_events": 8,        # games per run; each costs ~4 credits (one per prop market)            # stop calling the odds service when this few monthly credits remain
     "value_max_edge": 0.10,       # bigger "edges" are almost always stale or mismatched prices
     "value_stake_pct": 1.0,
     "max_daily_risk_pct": 10.0,   # never stake more than 10% of bankroll on one day's bets
@@ -418,6 +420,141 @@ def parlay_settle(p, log):
         log.append(f"SETTLED parlay {par['pick']}: {par['result']} ({par['pnl']:+.2f})")
 
 
+# ---------------------------------------------------------------- player props vs Pinnacle (NBA; needs a paid odds plan)
+PROP_SPORTS = {"basketball_nba": ("NBA", "basketball/nba")}
+PROP_MARKETS = {  # odds-service market -> (label, ESPN box-score column)
+    "player_points": ("points", "PTS"), "player_rebounds": ("rebounds", "REB"),
+    "player_assists": ("assists", "AST"), "player_threes": ("threes made", "3PT"),
+}
+
+
+def props_scan(p, log, key):
+    left = p.get("odds_credits_left")
+    if not (left and str(left).isdigit() and int(left) >= RULES["props_min_credits"]):
+        log.append(f"Player props are off: they need a paid odds plan ({left} credits left; props switch on above {RULES['props_min_credits']}).")
+        return 0
+    placed = 0
+    for sport, (label, _) in PROP_SPORTS.items():
+        try:
+            events, _ = odds_get(f"sports/{sport}/events", key)  # listing events costs no credits
+        except Exception as ex:
+            log.append(f"{label} events failed: {ex}")
+            continue
+        soon = [e for e in events if 0 < (dt.datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00")) - now()).total_seconds() / 3600 <= 12]
+        for ev in soon[:RULES["props_max_events"]]:
+            try:
+                data, remaining = odds_get(f"sports/{sport}/events/{ev['id']}/odds", key, markets=",".join(PROP_MARKETS),
+                                           oddsFormat="decimal", bookmakers=",".join(["pinnacle"] + ONTARIO_BOOKS))
+            except Exception as ex:
+                log.append(f"{label} props failed for {ev.get('home_team')}: {ex}")
+                continue
+            p["odds_credits_left"] = remaining
+            # book -> (market, player, point) -> {"Over": price, "Under": price}
+            lines = {}
+            for bk in data.get("bookmakers", []):
+                for m in bk.get("markets", []):
+                    for o in m.get("outcomes", []):
+                        if o.get("description") and o.get("point") is not None and o.get("name") in ("Over", "Under"):
+                            lines.setdefault(bk["key"], {}).setdefault((m["key"], o["description"], o["point"]), {})[o["name"]] = o["price"]
+            pin = lines.get("pinnacle", {})
+            game = f"{ev['away_team']} @ {ev['home_team']}"
+            for (mkt, player, point), pp in pin.items():
+                if len(pp) != 2:
+                    continue
+                fair = fair_probs(pp)
+                best = None
+                for side, prob in fair.items():
+                    for bk in ONTARIO_BOOKS:
+                        price = lines.get(bk, {}).get((mkt, player, point), {}).get(side)
+                        if not price:
+                            continue
+                        edge = price * prob - 1
+                        if RULES["value_edge"] <= edge <= RULES["value_max_edge"] and price <= RULES["value_max_odds"]:
+                            if best is None or edge > best[3]:
+                                best = (side, prob, (price, bk), edge)
+                if not best:
+                    continue
+                side, prob, (price, bk), edge = best
+                bet_id = f"prop-{ev['id']}-{mkt}-{player}"
+                if any(x["id"] == bet_id for x in p["bets"]):
+                    continue
+                stake = round(bankroll(p) * RULES["value_stake_pct"] / 100, 2)
+                if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
+                    log.append("Skipped further props: risk limit.")
+                    return placed
+                stat_label, col = PROP_MARKETS[mkt]
+                name = BOOK_NAMES.get(bk, bk)
+                p["bets"].append(dict(
+                    id=bet_id, sport=f"{label} prop", strategy="Prop value", odds_event=ev["id"], sport_key=sport,
+                    home=ev["home_team"], away=ev["away_team"], game=game, kickoff=ev["commence_time"],
+                    pick=f"{player} {side} {point} {stat_label}", player=player, side=side, point=point, stat_col=col,
+                    line=None, closing_line=None, odds_american=None, odds_decimal=price, book=name, stake=stake,
+                    placed=now().isoformat(), risk_level=RULES.get("_level", 5), status="open", result="", pnl=0.0,
+                    fair_prob=round(prob, 4), close_fair=round(prob, 4),
+                    why=f"{name} pays {price:.2f} on {player} {side.lower()} {point} {stat_label}; Pinnacle's fair price on the same line is "
+                        f"{1 / prob:.2f} ({prob * 100:.0f}% chance), a {edge * 100:.1f}% edge."))
+                placed += 1
+                log.append(f"PAPER PROP: {game} {player} {side} {point} {stat_label} at {price:.2f} ({name}), ${stake:.2f}, edge {edge * 100:.1f}%")
+    return placed
+
+
+def _box_value(summary, player, col):
+    """Player's stat from an ESPN box score; None if not found, 'DNP' if listed without stats."""
+    want = _norm(player)
+    for team in summary.get("boxscore", {}).get("players", []):
+        for block in team.get("statistics", []):
+            labels = block.get("labels") or block.get("names") or []
+            if col not in labels:
+                continue
+            i = labels.index(col)
+            for a in block.get("athletes", []):
+                nm = _norm(a.get("athlete", {}).get("displayName", ""))
+                if nm and (nm == want or nm in want or want in nm):
+                    st = a.get("stats") or []
+                    if a.get("didNotPlay") or not st:
+                        return "DNP"
+                    v = st[i]
+                    return float(str(v).split("-")[0]) if v not in ("", "--") else "DNP"
+    return None
+
+
+def props_settle(p, log):
+    pending = [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Prop value"
+               and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) < now() - dt.timedelta(hours=3)]
+    for b in pending:
+        path = PROP_SPORTS[b["sport_key"]][1]
+        ko = dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00"))
+        espn_id = None
+        for d in sorted({(ko - dt.timedelta(hours=8)).strftime("%Y%m%d"), ko.strftime("%Y%m%d")}):
+            try:
+                evs = get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d}").get("events", [])
+            except Exception:
+                evs = []
+            for e in evs:
+                names = [_norm(c["team"].get("displayName", "")) for c in e["competitions"][0]["competitors"]]
+                if any(n and (n in _norm(b["home"]) or _norm(b["home"]) in n) for n in names) and \
+                   any(n and (n in _norm(b["away"]) or _norm(b["away"]) in n) for n in names):
+                    if e["competitions"][0]["status"]["type"].get("completed"):
+                        espn_id = e["id"]
+                    break
+            if espn_id:
+                break
+        if not espn_id:
+            continue
+        val = _box_value(get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/summary?event={espn_id}"), b["player"], b["stat_col"])
+        if val is None:
+            continue
+        if val == "DNP":
+            b["status"], b["result"], b["pnl"], b["settled"] = "settled", "Void", 0.0, now().isoformat()
+            b["result_note"] = "Player did not play"
+            log.append(f"VOID prop {b['pick']}: player did not play.")
+            continue
+        won = val > b["point"] if b["side"] == "Over" else val < b["point"]
+        settle(b, won, val == b["point"], f"{b['player']} had {val:g}")
+        b["clv"] = round(b["odds_decimal"] * b.get("close_fair", b["fair_prob"]) - 1, 4)
+        log.append(f"SETTLED prop {b['pick']}: {b['result']} ({b['pnl']:+.2f})")
+
+
 # ---------------------------------------------------------------- reporting
 def summary(p):
     st = [b for b in p["bets"] if b["status"] == "settled"]
@@ -458,12 +595,14 @@ def cmd_daily(a):
     nfl_settle(p, log)
     key = env_key("ODDS_API_KEY")
     value_settle(p, log)
+    props_settle(p, log)
     parlay_settle(p, log)
     p["watch"] = {}
     n = nfl_scan(p, log)
     if key:
         n += value_scan(p, log, key)
         n += build_parlays(p, log)
+        n += props_scan(p, log, key)
     else:
         log.append("Value betting on all sports is off: add an ODDS_API_KEY (the .env file locally, or the GitHub secret) to turn it on.")
     if not n:
