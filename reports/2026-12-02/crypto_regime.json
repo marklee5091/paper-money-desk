@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "as_of": "2026-12-02T16:58:24.289567+00:00",
+    "universe_size": 20
+  },
+  "components": {
+    "btc_trend": {
+      "score": 45,
+      "signal": "STACK INTACT, PRICE BELOW (deep pullback / early break); 200DMA falling; 50/200DMA within 1.5% (cross watch)",
+      "data_available": true,
+      "price": 59609.51,
+      "ma50": 71948.67,
+      "ma200": 71319.64,
+      "ma200_rising": false,
+      "ma200_direction": "falling"
+    },
+    "alt_breadth": {
+      "score": 10,
+      "signal": "5% of 19 tracked alts above 200DMA (5% above 50DMA)",
+      "data_available": true,
+      "pct_above_200dma": 5.3,
+      "pct_above_50dma": 5.3,
+      "universe_size": 19,
+      "skipped": []
+    },
+    "dominance": {
+      "score": 50,
+      "signal": "NO DATA: Need >= 31 daily dominance points",
+      "data_available": false
+    },
+    "funding": {
+      "score": 75,
+      "signal": "NEUTRAL (funding near baseline); avg 0.0036%/8h (~3.9% annualized) across 9 perps",
+      "data_available": true,
+      "avg_funding_8h": 3.579666666666667e-05,
+      "annualized_pct": 3.92,
+      "n_symbols": 9
+    },
+    "drawdown_vol": {
+      "score": 25,
+      "signal": "Drawdown 38.5% from 1y high; volatility elevated (top third of 1y range)",
+      "data_available": true,
+      "drawdown_pct": 38.48,
+      "realized_vol_30d": 0.4612,
+      "vol_percentile_1y": 0.77
+    },
+    "momentum_thrust": {
+      "score": 35,
+      "signal": "WASHOUT (contrarian: near-total negative momentum): 0% of 20 coins positive over 30d",
+      "data_available": true,
+      "pct_positive_30d": 0.0,
+      "universe_size": 20
+    }
+  },
+  "composite": {
+    "score": 37.4,
+    "zone": "RISK_OFF",
+    "guidance": "Defensive market conditions observed; review existing risk controls",
+    "effective_weights": {
+      "btc_trend": 0.2941,
+      "alt_breadth": 0.2353,
+      "funding": 0.1765,
+      "drawdown_vol": 0.1765,
+      "momentum_thrust": 0.1176
+    },
+    "components_available": 5,
+    "components_total": 6,
+    "available_weight": 0.85
+  }
+}

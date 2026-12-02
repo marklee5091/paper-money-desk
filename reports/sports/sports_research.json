@@ -1,0 +1,384 @@
+{
+ "nfl": {
+  "Home underdogs, against the spread": {
+   "design_n": 849,
+   "design_roi": -1.7810750072572292,
+   "test_n": 1117,
+   "test_roi": -3.2661450432014614
+  },
+  "Road underdogs, against the spread": {
+   "design_n": 1685,
+   "design_roi": 2.470626912261019,
+   "test_n": 1818,
+   "test_roi": 0.3481511219128885
+  },
+  "Underdogs of 7+ points, against the spread": {
+   "design_n": 823,
+   "design_roi": -0.3745363993883631,
+   "test_n": 836,
+   "test_roi": -2.8840242036492754
+  },
+  "Divisional underdogs, against the spread": {
+   "design_n": 901,
+   "design_roi": 1.6188457688649243,
+   "test_n": 1034,
+   "test_roi": 0.08089450726125272
+  },
+  "Team with 3+ more rest days, against the spread": {
+   "design_n": 530,
+   "design_roi": -1.2044735981696575,
+   "test_n": 655,
+   "test_roi": 0.05790900818135612
+  },
+  "Under when wind is 15+ mph": {
+   "design_n": 252,
+   "design_roi": 10.052344095832886,
+   "test_n": 204,
+   "test_roi": 8.036688659931771
+  },
+  "Under when it's 32F or colder": {
+   "design_n": 145,
+   "design_roi": -20.607239110423066,
+   "test_n": 133,
+   "test_roi": -1.181835843803861
+  },
+  "Over in domes": {
+   "design_n": 620,
+   "design_roi": 3.485625047261151,
+   "test_n": 849,
+   "test_roi": -1.042534837144359
+  },
+  "Moneyline underdogs +250 or longer": {
+   "design_n": 849,
+   "design_roi": -6.070671378091872,
+   "test_n": 846,
+   "test_roi": -12.442080378250592
+  },
+  "Moneyline favourites -300 or shorter": {
+   "design_n": 775,
+   "design_roi": -1.2499302169405935,
+   "test_n": 819,
+   "test_roi": -1.3421396951293014
+  },
+  "Playoff underdogs, against the spread": {
+   "design_n": 107,
+   "design_roi": 8.235572303222465,
+   "test_n": 122,
+   "test_roi": 8.173938534703465
+  }
+ },
+ "soccer": [
+  {
+   "book": "bet365 (in Ontario)",
+   "edge": 0.0,
+   "design_n": 7465,
+   "design_roi": -0.45,
+   "design_clv": 1.06,
+   "test_n": 3181,
+   "test_roi": 1.05,
+   "test_clv": 0.29
+  },
+  {
+   "book": "bet365 (in Ontario)",
+   "edge": 2.0,
+   "design_n": 3291,
+   "design_roi": 4.21,
+   "design_clv": 2.65,
+   "test_n": 1337,
+   "test_roi": -0.23,
+   "test_clv": 0.97
+  },
+  {
+   "book": "bet365 (in Ontario)",
+   "edge": 4.0,
+   "design_n": 1554,
+   "design_roi": 7.7,
+   "design_clv": 4.42,
+   "test_n": 626,
+   "test_roi": 1.99,
+   "test_clv": 1.77
+  },
+  {
+   "book": "bet365 (in Ontario)",
+   "edge": 6.0,
+   "design_n": 822,
+   "design_roi": 14.04,
+   "design_clv": 5.94,
+   "test_n": 339,
+   "test_roi": -1.51,
+   "test_clv": 2.34
+  },
+  {
+   "book": "bet365 (in Ontario)",
+   "edge": 8.0,
+   "design_n": 449,
+   "design_roi": 19.06,
+   "design_clv": 8.43,
+   "test_n": 209,
+   "test_roi": -3.12,
+   "test_clv": 2.73
+  },
+  {
+   "book": "Best price, all books",
+   "edge": 0.0,
+   "design_n": 26143,
+   "design_roi": 1.26,
+   "design_clv": 1.79,
+   "test_n": 19429,
+   "test_roi": -2.57,
+   "test_clv": 1.75
+  },
+  {
+   "book": "Best price, all books",
+   "edge": 2.0,
+   "design_n": 9428,
+   "design_roi": 1.68,
+   "design_clv": 3.69,
+   "test_n": 7314,
+   "test_roi": -5.0,
+   "test_clv": 3.51
+  },
+  {
+   "book": "Best price, all books",
+   "edge": 4.0,
+   "design_n": 3798,
+   "design_roi": 2.71,
+   "design_clv": 5.9,
+   "test_n": 3343,
+   "test_roi": -8.45,
+   "test_clv": 5.67
+  },
+  {
+   "book": "Best price, all books",
+   "edge": 6.0,
+   "design_n": 1765,
+   "design_roi": 9.59,
+   "design_clv": 8.29,
+   "test_n": 1881,
+   "test_roi": -12.75,
+   "test_clv": 7.52
+  },
+  {
+   "book": "Best price, all books",
+   "edge": 8.0,
+   "design_n": 968,
+   "design_roi": 18.65,
+   "design_clv": 10.73,
+   "test_n": 1208,
+   "test_roi": -16.02,
+   "test_clv": 9.53
+  }
+ ],
+ "extra": {
+  "bet365 closing": [
+   {
+    "edge": 0.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 430,
+    "test_roi": -1.31,
+    "design_clv": null,
+    "test_clv": 6.12
+   },
+   {
+    "edge": 2.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 293,
+    "test_roi": 3.96,
+    "design_clv": null,
+    "test_clv": 8.58
+   },
+   {
+    "edge": 4.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 203,
+    "test_roi": 9.4,
+    "design_clv": null,
+    "test_clv": 11.14
+   },
+   {
+    "edge": 6.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 152,
+    "test_roi": -1.08,
+    "design_clv": null,
+    "test_clv": 13.23
+   }
+  ],
+  "Best closing price, all books": [
+   {
+    "edge": 0.0,
+    "design_n": 38064,
+    "design_roi": 2.85,
+    "test_n": 24218,
+    "test_roi": 0.36,
+    "design_clv": 4.4,
+    "test_clv": 4.12
+   },
+   {
+    "edge": 2.0,
+    "design_n": 22326,
+    "design_roi": 3.42,
+    "test_n": 13100,
+    "test_roi": 1.0,
+    "design_clv": 6.87,
+    "test_clv": 6.86
+   },
+   {
+    "edge": 4.0,
+    "design_n": 13606,
+    "design_roi": 5.1,
+    "test_n": 7295,
+    "test_roi": 1.13,
+    "design_clv": 9.4,
+    "test_clv": 10.03
+   },
+   {
+    "edge": 6.0,
+    "design_n": 8617,
+    "design_roi": 7.05,
+    "test_n": 4383,
+    "test_roi": 2.83,
+    "design_clv": 12.0,
+    "test_clv": 13.45
+   }
+  ],
+  "Betfair exchange closing (before commission)": [
+   {
+    "edge": 0.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 6237,
+    "test_roi": -2.29,
+    "design_clv": null,
+    "test_clv": 3.95
+   },
+   {
+    "edge": 2.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 3138,
+    "test_roi": -3.36,
+    "design_clv": null,
+    "test_clv": 7.02
+   },
+   {
+    "edge": 4.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 1846,
+    "test_roi": -1.54,
+    "design_clv": null,
+    "test_clv": 9.93
+   },
+   {
+    "edge": 6.0,
+    "design_n": 0,
+    "design_roi": 0,
+    "test_n": 1196,
+    "test_roi": -4.95,
+    "design_clv": null,
+    "test_clv": 12.67
+   }
+  ]
+ },
+ "tennis": {
+  "bet365": [
+   {
+    "edge": 0.0,
+    "design_n": 2617,
+    "design_roi": -2.82,
+    "test_n": 2446,
+    "test_roi": -4.59,
+    "design_clv": 3.31,
+    "test_clv": 3.17
+   },
+   {
+    "edge": 2.0,
+    "design_n": 1241,
+    "design_roi": -4.19,
+    "test_n": 1151,
+    "test_roi": -6.4,
+    "design_clv": 6.04,
+    "test_clv": 5.78
+   },
+   {
+    "edge": 4.0,
+    "design_n": 639,
+    "design_roi": -7.5,
+    "test_n": 608,
+    "test_roi": -15.33,
+    "design_clv": 8.96,
+    "test_clv": 8.33
+   },
+   {
+    "edge": 6.0,
+    "design_n": 375,
+    "design_roi": -14.58,
+    "test_n": 333,
+    "test_roi": -19.42,
+    "design_clv": 11.79,
+    "test_clv": 11.15
+   },
+   {
+    "edge": 8.0,
+    "design_n": 236,
+    "design_roi": -5.98,
+    "test_n": 200,
+    "test_roi": -14.23,
+    "design_clv": 14.67,
+    "test_clv": 13.97
+   }
+  ],
+  "Best price, all books": [
+   {
+    "edge": 0.0,
+    "design_n": 15730,
+    "design_roi": 1.79,
+    "test_n": 9302,
+    "test_roi": 0.18,
+    "design_clv": 4.62,
+    "test_clv": 4.02
+   },
+   {
+    "edge": 2.0,
+    "design_n": 9309,
+    "design_roi": 2.43,
+    "test_n": 4802,
+    "test_roi": 0.14,
+    "design_clv": 7.18,
+    "test_clv": 6.98
+   },
+   {
+    "edge": 4.0,
+    "design_n": 5705,
+    "design_roi": 2.63,
+    "test_n": 2687,
+    "test_roi": -2.22,
+    "design_clv": 9.88,
+    "test_clv": 10.22
+   },
+   {
+    "edge": 6.0,
+    "design_n": 3611,
+    "design_roi": 1.21,
+    "test_n": 1590,
+    "test_roi": -6.75,
+    "design_clv": 12.75,
+    "test_clv": 13.9
+   },
+   {
+    "edge": 8.0,
+    "design_n": 2380,
+    "design_roi": 1.49,
+    "test_n": 1003,
+    "test_roi": -12.67,
+    "design_clv": 15.78,
+    "test_clv": 18.0
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+# secrets
+.env
+# large or local-only
+data/
+dashboard/
+.agents/
+skills-lock.json
+reports/last_run.log
+__pycache__/
+*.tmp
+# installed skills: only the market-regime skill is used by the daily run
+.claude/skills/*
+!.claude/skills/crypto-regime-analyzer/

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Money Desk</title>
+<meta name="description" content="Fake-money crypto trades and sports bets, updated every morning.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+/* Tokens the app page expects (same names as the Claude dashboard runtime), light + dark. */
+:root {
+  color-scheme: light;
+  --color-bg: #f6f7f9; --color-panel: #ffffff; --color-fg: #14171c; --color-fg-muted: #5f6672;
+  --color-border-line: #e3e6eb; --color-ok: #15803d; --color-warn: #b45309; --color-bad: #c2410c;
+  --c0: #2f5bd3; --c1: #c27a12; --c2: #0f8a63;
+  --cds-chart-grid: #eceef2; --cds-chart-axis: #c9ced6; --cds-chart-reference: #8a919c; --cds-chart-muted: #b8bec7;
+  --cds-text-secondary: #5f6672; --cds-surface-popover: #ffffff; --cds-border: 1px solid #e3e6eb;
+  --cds-shadow-popover: 0 6px 20px rgba(20, 23, 28, .12);
+  --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-anthropic-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 17px; --cds-font-size-title: 28px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-pad-xl: 24px;
+  --cds-radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #0f1115; --color-panel: #171a20; --color-fg: #eef0f3; --color-fg-muted: #9aa1ad;
+    --color-border-line: #272b33; --color-ok: #4ade80; --color-warn: #fbbf24; --color-bad: #fb923c;
+    --c0: #7ea2ff; --c1: #f0b44c; --c2: #3ccf9a;
+    --cds-chart-grid: #22262d; --cds-chart-axis: #3a3f49; --cds-chart-reference: #7c838f; --cds-chart-muted: #4b515c;
+    --cds-text-secondary: #9aa1ad; --cds-surface-popover: #1e222a; --cds-border: 1px solid #2c313a;
+    --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, .5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0f1115; --color-panel: #171a20; --color-fg: #eef0f3; --color-fg-muted: #9aa1ad;
+  --color-border-line: #272b33; --color-ok: #4ade80; --color-warn: #fbbf24; --color-bad: #fb923c;
+  --c0: #7ea2ff; --c1: #f0b44c; --c2: #3ccf9a;
+  --cds-chart-grid: #22262d; --cds-chart-axis: #3a3f49; --cds-chart-reference: #7c838f; --cds-chart-muted: #4b515c;
+  --cds-text-secondary: #9aa1ad; --cds-surface-popover: #1e222a; --cds-border: 1px solid #2c313a;
+  --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, .5);
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans);
+  padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.site-error { max-width: 560px; margin: 24px auto; padding: 16px; border-radius: 12px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg-muted); }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+/* Minimal stand-in for the Claude dashboard runtime: loads desk.json and runs the page's drawings. */
+(function () {
+  const loaders = {}, calcs = {}, draws = {}, onDatas = [], cache = {};
+  let answer = null, err = null;
+  const norm = (v) => (v && !Array.isArray(v) && Array.isArray(v.rows)) ? Object.assign(v.rows.slice(), { columns: v.columns }) : (v || []);
+  function data(id) {
+    if (err) return { status: 'error', data: [], message: err };
+    if (!answer) return { status: 'loading', data: [] };
+    if (!(id in cache)) {
+      try {
+        if (loaders[id]) cache[id] = norm(loaders[id].fn({ answer }));
+        else if (calcs[id]) cache[id] = calcs[id].fn(...calcs[id].inputs.map((i) => data(i).data));
+        else return { status: 'missing', data: [] };
+      } catch (e) { console.error(id, e); return { status: 'error', data: [], message: String(e) }; }
+    }
+    return { status: 'ok', data: cache[id] };
+  }
+  const shown = (el) => !el.closest('[hidden]');
+  function runDraw(name) {
+    const f = draws[name]; if (!f) return;
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      if (!shown(el)) return;
+      try { f(el); } catch (e) { console.error('draw ' + name, e); }
+    });
+  }
+  function renderDraws() { Object.keys(draws).forEach(runDraw); }
+  function renderAll() { onDatas.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); renderDraws(); }
+  window.dash = {
+    loader: (id, o) => { loaders[id] = o; },
+    calc: (id, o) => { calcs[id] = o; },
+    data,
+    draw: (name, f) => { if (f) draws[name] = typeof f === 'function' ? f : (f.update || f.mount); else runDraw(name); },
+    onData: (f) => { onDatas.push(f); },
+    colors: ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--color-warn)'],
+    setLink: (n) => { try { history.replaceState(null, '', '#' + n); } catch (e) { /* ignore */ } },
+    params: () => ({}), setParams: () => {}, resetParams: () => {}, refresh: () => {},
+  };
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAll();
+    fetch('desk.json?v=' + Date.now(), { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((j) => { answer = j; renderAll(); })
+      .catch((e) => {
+        err = 'The data file could not be loaded (' + e.message + '). Pull down to refresh, or check again after the next morning run.';
+        const box = document.createElement('p'); box.className = 'site-error'; box.textContent = err;
+        document.body.prepend(box); renderAll();
+      });
+    // tabs hide/show panels: draw the newly visible ones
+    let last = '';
+    new MutationObserver(() => {
+      const sig = [...document.querySelectorAll('[data-tab-panel]')].map((p) => p.hidden ? 0 : 1).join('');
+      if (sig !== last) { last = sig; requestAnimationFrame(renderDraws); }
+    }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(renderDraws, 150); });
+  });
+})();
+</script>
+</head>
+<body>

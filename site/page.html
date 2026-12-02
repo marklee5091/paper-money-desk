@@ -1,0 +1,602 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+/* Phone-first app: brand bar, 4 tabs, one big number per screen, cards and tap-to-open rows. Centered column on wide screens. */
+.pm { max-width: 560px; margin: 0 auto; display: grid; gap: var(--cds-gap-lg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+.pm * { box-sizing: border-box; }
+.pm-top { display: flex; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
+.pm-brand { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-heading); display: flex; align-items: center; gap: 8px; }
+.pm-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--color-fg); display: inline-grid; place-items: center; color: var(--color-bg); font-size: 12px; font-weight: 700; }
+.pm-badge { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+.pm-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; }
+.pm-tab { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: transparent; border: 0; border-radius: 10px; padding: 10px 4px; min-height: 44px; cursor: pointer; display: grid; justify-items: center; gap: 2px; }
+.pm-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pm-tab.is-on { background: var(--color-bg); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.pm-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+
+.pm-panel { display: grid; gap: var(--cds-gap-lg); min-width: 0; }
+.pm-hero { display: grid; gap: 4px; padding: var(--cds-pad-lg) 2px 0; }
+.pm-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pm-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(40px, 12vw, 56px); line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.pm-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); line-height: 1.5; margin: 0; }
+.pm-sub b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.pm-chg { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.pm-good { color: var(--color-ok) !important; }
+.pm-bad { color: var(--color-bad) !important; }
+.pm-warn { color: var(--color-warn) !important; }
+
+.pm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-md); }
+.pm-tile { font: inherit; color: inherit; text-align: left; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: var(--cds-pad-lg); display: grid; gap: 6px; cursor: pointer; min-width: 0; }
+.pm-tile:hover { border-color: var(--color-fg-muted); }
+.pm-tile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pm-tile-name { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: flex; justify-content: space-between; }
+.pm-tile-val { font-family: var(--font-anthropic-serif); font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pm-tile-chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+
+.pm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+.pm-h { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.pm-h-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--cds-gap-sm); }
+.pm-h-row span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pm-status { display: grid; gap: var(--cds-gap-md); }
+.pm-status-row { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.pm-status-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--color-bg); border: 1px solid var(--color-border-line); font-size: 13px; }
+.pm-status-row p { margin: 0; line-height: 1.5; }
+.pm-status-row strong { display: block; font-weight: var(--cds-font-weight-medium); }
+
+.pm-chip { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pm-chip.is-ok { color: var(--color-ok); }
+.pm-chip.is-warn { color: var(--color-warn); }
+.pm-chip.is-bad { color: var(--color-bad); }
+.pm-chip.is-mute { color: var(--color-fg-muted); }
+
+.pm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--cds-gap-sm); }
+.pm-stat { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; padding: 12px; display: grid; gap: 2px; min-width: 0; }
+.pm-stat span:first-child { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pm-stat span:last-child { font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pm-list { display: grid; gap: 0; }
+.pm-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--color-border-line); align-items: center; }
+.pm-item:last-child { border-bottom: 0; }
+.pm-item-title { font-weight: var(--cds-font-weight-medium); min-width: 0; overflow-wrap: anywhere; }
+.pm-item-sub { grid-column: 1 / -1; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
+.pm-item-val { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.pm-empty { margin: 0; color: var(--color-fg-muted); line-height: 1.55; }
+.pm-empty b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+
+.pm-coin { border-bottom: 1px solid var(--color-border-line); }
+.pm-coin:last-child { border-bottom: 0; }
+.pm-coin summary { list-style: none; display: grid; grid-template-columns: 22px 1fr 64px auto; gap: 10px; align-items: center; padding: 12px 0; cursor: pointer; min-height: 44px; }
+.pm-coin summary::-webkit-details-marker { display: none; }
+.pm-coin summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; border-radius: 6px; }
+.pm-rank { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pm-coin-name { display: grid; min-width: 0; }
+.pm-coin-name b { font-weight: var(--cds-font-weight-medium); }
+.pm-coin-name small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-coin-right { text-align: right; display: grid; font-variant-numeric: tabular-nums; }
+.pm-coin-right small { font-size: var(--cds-font-size-caption); }
+.pm-spark { width: 64px; height: 28px; display: block; }
+.pm-coin-body { padding: 0 0 14px 32px; display: grid; gap: 8px; font-size: var(--cds-font-size-caption); line-height: 1.5; }
+.pm-coin-body ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.pm-coin-body p { margin: 0; color: var(--color-fg-muted); }
+
+.pm-chart { position: relative; width: 100%; min-height: 200px; }
+.pm-chart svg { display: block; width: 100%; overflow: visible; }
+.pm-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.pm-chart .domain { stroke: var(--cds-chart-axis); }
+.pm-chart .tick line { stroke: var(--cds-chart-grid); }
+.pm-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pm-legend i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.pm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.5; white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+.pm-tip strong { display: block; color: var(--cds-text-secondary); font-weight: 400; }
+
+.pm-wind { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--color-border-line); }
+.pm-wind:last-child { border-bottom: 0; }
+.pm-wind-top { display: flex; justify-content: space-between; gap: 8px; }
+.pm-wind-top span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pm-bar { position: relative; height: 8px; border-radius: 4px; background: var(--cds-chart-grid); }
+.pm-bar i { display: block; height: 100%; border-radius: 4px; }
+.pm-bar b { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--color-fg); border-radius: 1px; }
+.pm-wind small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+
+.pm-info { margin: 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.55; }
+.pm-more { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-sm); }
+.pm-more summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); min-height: 32px; display: flex; align-items: center; }
+.pm-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; text-align: center; padding-bottom: var(--cds-pad-lg); }
+@media print { .pm-tabs { display: none; } .pm-panel[hidden] { display: grid !important; } }
+</style>
+
+<div class="pm">
+  <header class="pm-top" id="top">
+    <div class="pm-brand"><span class="pm-mark" aria-hidden="true">$</span>Paper Money Desk</div>
+    <span class="pm-badge">Fake money</span>
+  </header>
+
+  <nav class="pm-tabs" role="tablist" aria-label="Sections">
+    <button type="button" class="pm-tab is-on" role="tab" id="tab-home" aria-controls="home" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-crypto" aria-controls="crypto" aria-selected="false" tabindex="-1" data-tab="crypto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Crypto</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-sports" aria-controls="sports" aria-selected="false" tabindex="-1" data-tab="sports"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Sports</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-info" aria-controls="info" aria-selected="false" tabindex="-1" data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>How it works</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="pm-panel" id="home" data-tab-panel="home" role="tabpanel" aria-labelledby="tab-home">
+    <div class="pm-hero">
+      <span class="pm-label">Total paper money</span>
+      <span class="pm-big" data-draw="h-total" data-source="totals" data-field="total" data-row="0">—</span>
+      <p class="pm-sub"><span class="pm-chg" data-draw="h-pnl" data-source="totals" data-field="pnl" data-row="0">—</span> since starting with <b data-draw="h-start" data-source="totals" data-field="start" data-row="0">—</b></p>
+      <p class="pm-sub" style="font-size: var(--cds-font-size-caption)">Updated <span data-draw="h-asof" data-source="summary" data-field="as_of" data-row="0">—</span></p>
+    </div>
+
+    <div class="pm-tiles">
+      <button type="button" class="pm-tile" data-go="crypto" id="tile-crypto">
+        <span class="pm-tile-name"><span>Crypto</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-val" data-draw="t-crypto" data-source="summary" data-field="equity" data-row="0">—</span>
+        <span class="pm-tile-chg" data-draw="t-crypto-chg" data-source="summary" data-field="total_pnl" data-row="0">—</span>
+      </button>
+      <button type="button" class="pm-tile" data-go="sports" id="tile-sports">
+        <span class="pm-tile-name"><span>Sports</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-val" data-draw="t-sports" data-source="sports_summary" data-field="bankroll" data-row="0">—</span>
+        <span class="pm-tile-chg" data-draw="t-sports-chg" data-source="sports_summary" data-field="pnl" data-row="0">—</span>
+      </button>
+    </div>
+
+    <div class="pm-card" id="today">
+      <h2 class="pm-h">What the desk is doing</h2>
+      <div class="pm-status">
+        <div class="pm-status-row"><span class="pm-status-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>
+          <p><strong>Crypto</strong><span data-draw="s-crypto" data-source="summary">—</span></p></div>
+        <div class="pm-status-row"><span class="pm-status-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></span>
+          <p><strong>Sports</strong><span data-draw="s-sports" data-source="sports_summary sports_watch">—</span></p></div>
+      </div>
+    </div>
+
+    <div class="pm-card" id="activity">
+      <div class="pm-h-row"><h2 class="pm-h">Recent activity</h2><span>Trades and bets</span></div>
+      <div class="pm-list" data-draw="activity" data-source="trades sports_bets"></div>
+    </div>
+  </section>
+
+  <!-- CRYPTO -->
+  <section class="pm-panel" id="crypto" data-tab-panel="crypto" role="tabpanel" aria-labelledby="tab-crypto" hidden>
+    <div class="pm-hero">
+      <span class="pm-label">Crypto account</span>
+      <span class="pm-big" data-draw="c-equity" data-source="summary" data-field="equity" data-row="0">—</span>
+      <p class="pm-sub"><span class="pm-chg" data-draw="c-pnl" data-source="summary" data-field="total_pnl" data-row="0">—</span> (<span data-draw="c-ret" data-source="summary" data-field="return_pct" data-row="0">—</span>) · Bitcoin held: <b data-draw="c-btc" data-source="summary" data-field="btc_hold_pct" data-row="0">—</b></p>
+    </div>
+
+    <div class="pm-card" id="market">
+      <div class="pm-h-row"><h2 class="pm-h">Market</h2><span class="pm-chip" data-draw="c-zone" data-source="summary" data-field="regime_zone" data-row="0">—</span></div>
+      <p class="pm-sub" data-draw="c-zone-text" data-source="summary">—</p>
+    </div>
+
+    <div class="pm-card" id="crypto-chart">
+      <div class="pm-h-row"><h2 class="pm-h">Account vs holding Bitcoin</h2></div>
+      <div class="pm-legend"><span><i data-draw="leg0"></i>Paper account</span><span><i data-draw="leg1"></i>Same money in Bitcoin</span></div>
+      <div class="pm-chart" data-draw="c-chart" data-source="equity summary"></div>
+    </div>
+
+    <div class="pm-stats" id="crypto-stats">
+      <div class="pm-stat"><span>Win rate</span><span data-draw="c-win" data-source="summary" data-field="win_rate" data-row="0">—</span></div>
+      <div class="pm-stat"><span>Trades done</span><span data-draw="c-closed" data-source="summary" data-field="closed_trades" data-row="0">—</span></div>
+      <div class="pm-stat"><span>Cash</span><span data-draw="c-cash" data-source="summary" data-field="cash" data-row="0">—</span></div>
+    </div>
+
+    <div class="pm-card" id="crypto-open">
+      <div class="pm-h-row"><h2 class="pm-h">Open trades</h2><span data-draw="c-open-n" data-source="summary" data-field="open_trades" data-row="0">—</span></div>
+      <div class="pm-list" data-draw="c-open" data-source="trades"></div>
+    </div>
+
+    <div class="pm-card" id="crypto-done">
+      <h2 class="pm-h">Finished trades</h2>
+      <div class="pm-list" data-draw="c-done" data-source="trades"></div>
+    </div>
+
+    <div class="pm-card" id="watch">
+      <div class="pm-h-row"><h2 class="pm-h">Coins on watch</h2><span>Tap a coin for why</span></div>
+      <div data-draw="c-watch" data-source="watchlist prices"></div>
+    </div>
+  </section>
+
+  <!-- SPORTS -->
+  <section class="pm-panel" id="sports" data-tab-panel="sports" role="tabpanel" aria-labelledby="tab-sports" hidden>
+    <div class="pm-hero">
+      <span class="pm-label">Sports bankroll</span>
+      <span class="pm-big" data-draw="p-bank" data-source="sports_summary" data-field="bankroll" data-row="0">—</span>
+      <p class="pm-sub"><span class="pm-chg" data-draw="p-pnl" data-source="sports_summary" data-field="pnl" data-row="0">—</span> since starting with <b data-draw="p-start" data-source="sports_summary" data-field="start" data-row="0">—</b></p>
+    </div>
+
+    <div class="pm-stats" id="sports-stats">
+      <div class="pm-stat"><span>Win rate</span><span data-draw="p-win" data-source="sports_summary" data-field="win_rate" data-row="0">—</span></div>
+      <div class="pm-stat"><span>Return</span><span data-draw="p-roi" data-source="sports_summary" data-field="roi" data-row="0">—</span></div>
+      <div class="pm-stat"><span>Bets done</span><span data-draw="p-settled" data-source="sports_summary" data-field="settled" data-row="0">—</span></div>
+    </div>
+
+    <div class="pm-card" id="sports-chart" data-sbank-card>
+      <h2 class="pm-h">Bankroll over time</h2>
+      <div class="pm-chart" data-draw="p-chart" data-source="sports_bets sports_summary"></div>
+    </div>
+
+    <div class="pm-card" id="sports-open">
+      <div class="pm-h-row"><h2 class="pm-h">Open bets</h2><span data-draw="p-open-n" data-source="sports_summary" data-field="open" data-row="0">—</span></div>
+      <div class="pm-list" data-draw="p-open" data-source="sports_bets"></div>
+    </div>
+
+    <div class="pm-card" id="sports-done">
+      <h2 class="pm-h">Finished bets</h2>
+      <div class="pm-list" data-draw="p-done" data-source="sports_bets"></div>
+    </div>
+
+    <div class="pm-card" id="wind">
+      <div class="pm-h-row"><h2 class="pm-h">NFL wind watch</h2><span>Bet line: 15 mph</span></div>
+      <p class="pm-sub">The desk bets the Under when strong wind is forecast at an open-air stadium within 48 hours of kickoff.</p>
+      <div data-draw="p-wind" data-source="sports_watch"></div>
+    </div>
+
+    <div class="pm-card" id="soccer" data-soccer-off>
+      <h2 class="pm-h">Value bets are off</h2>
+      <p class="pm-sub">This strategy compares NHL, NBA, NFL, MLB and soccer odds at 9 Ontario sportsbooks against Pinnacle's fair price, and it needs live odds to run. Get a free key at the-odds-api.com and add the line ODDS_API_KEY=your-key to the file .env in your trading folder.</p>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section class="pm-panel" id="info" data-tab-panel="info" role="tabpanel" aria-labelledby="tab-info" hidden>
+    <div class="pm-card">
+      <h2 class="pm-h">How it works</h2>
+      <ul class="pm-info">
+        <li>Everything here is paper money. Nothing is bought or bet for real.</li>
+        <li>Every morning at 9:00 your PC checks the markets, settles results and places new paper trades and bets.</li>
+        <li>The desk only uses strategies that made money on years of data they had never seen.</li>
+        <li>Every trade and bet has a reason, and a limit on how much it can lose.</li>
+      </ul>
+    </div>
+    <div class="pm-card">
+      <h2 class="pm-h">Crypto rules</h2>
+      <ul class="pm-info">
+        <li>Buys a coin when it hits a new 20-day high on strong volume while in an uptrend.</li>
+        <li>No buying while the whole market is risk-off.</li>
+        <li>Each trade risks 1% of the account (0.5% in a neutral market). The stop limits the loss, the target is twice the risk, and trades close after 14 days.</li>
+        <li>Pauses after losing 2% in a day, 5% in a week, or 8% in a month.</li>
+      </ul>
+    </div>
+    <div class="pm-card">
+      <h2 class="pm-h">Sports rules</h2>
+      <ul class="pm-info">
+        <li>NFL: bets the Under when 15+ mph wind is forecast at an open-air stadium. It won 55.9% of the time from 2016 to 2025.</li>
+        <li>Value bets: NHL, NBA, NFL, MLB and 5 soccer leagues. Bets when the best Ontario sportsbook pays at least 4% more than Pinnacle's fair price, at odds of 3.0 or shorter. Off until an odds key is added.</li>
+        <li>Value bets are judged by whether they got a better price than the final odds before the game. Over 100+ bets that's the clearest sign of real skill.</li>
+        <li>Tennis and longshots are skipped. Both lost money in testing.</li>
+        <li>2% of the bankroll per NFL wind bet, 1% per value bet, never more than 10% riding at once.</li>
+      </ul>
+    </div>
+    <div class="pm-card" id="research">
+      <h2 class="pm-h">What the research found</h2>
+      <p class="pm-sub">Strategies were tuned on early years, then scored on later years they had never seen.</p>
+      <details class="pm-more"><summary>Crypto strategies tested</summary><div class="pm-list" data-draw="i-crypto" data-source="crypto_research"></div></details>
+      <details class="pm-more"><summary>Sports strategies tested</summary><div class="pm-list" data-draw="i-sports" data-source="sports_research"></div></details>
+    </div>
+    <p class="pm-foot">Not financial advice. Real sportsbooks limit accounts that keep winning. If gambling stops being fun, ConnexOntario is free and confidential: 1-866-531-2600.</p>
+  </section>
+</div>
+
+<script>
+dash.loader('summary', { description: 'Takes the crypto summary row from desk.json, the export of the paper portfolio.', fn: ({ answer }) => answer.summary });
+dash.loader('equity', { description: 'Takes the account value history from desk.json.', fn: ({ answer }) => answer.equity });
+dash.loader('trades', { description: 'Takes open and closed paper trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'symbol', 'status', 'setup', 'why', 'entry_time', 'entry', 'stop', 'target', 'size', 'risk', 'price', 'exit_time', 'exit', 'result', 'pnl', 'r_multiple'], rows: answer.trades }) });
+dash.loader('watchlist', { description: 'Takes the ranked watchlist from desk.json.', fn: ({ answer }) => answer.watchlist });
+dash.loader('prices', { description: 'Takes 180 days of daily closes and moving averages per coin from desk.json.', fn: ({ answer }) => answer.prices });
+dash.loader('regime', { description: 'Takes the six market regime components from desk.json.', fn: ({ answer }) => answer.regime });
+dash.loader('sports_summary', { description: 'Takes the sports bankroll summary row from desk.json.', fn: ({ answer }) => answer.sports_summary || [] });
+dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note'], rows: answer.sports_bets || [] }) });
+dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
+dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
+dash.loader('crypto_research', { description: 'Takes the crypto backtest and strategy research table from desk.json.', fn: ({ answer }) => answer.crypto_research || [] });
+
+dash.calc('totals', {
+  inputs: ['summary', 'sports_summary'],
+  title: 'Total paper money',
+  description: 'Crypto account value plus sports bankroll, and the change from what both started with.',
+  fn: (crypto, sports) => {
+    const c = crypto[0], s = sports[0];
+    if (!c) return [];
+    const total = c.equity + (s ? s.bankroll : 0);
+    const start = c.start_cash + (s ? s.start : 0);
+    return [{ total: Math.round(total * 100) / 100, start, pnl: Math.round((total - start) * 100) / 100 }];
+  },
+});
+
+(function () {
+  const f2 = d3.format(',.2f');
+  const usd = (v) => v == null ? '—' : (v < 0 ? '-$' : '$') + f2(Math.abs(v));
+  const susd = (v) => v == null ? '—' : (v > 0 ? '+$' : v < 0 ? '-$' : '$') + f2(Math.abs(v));
+  const pct = (v, d = 2) => v == null ? '—' : d3.format('+.' + d + 'f')(v) + '%';
+  const price = (v) => { if (v == null) return '—'; const a = Math.abs(v); return '$' + (a >= 1000 ? d3.format(',.0f')(v) : a >= 1 ? d3.format(',.2f')(v) : d3.format('.4f')(v)); };
+  const tone = (el, v) => { el.classList.toggle('pm-good', v > 0); el.classList.toggle('pm-bad', v < 0); };
+  const first = (id) => { const s = dash.data(id); return s.status === 'ok' && s.data && s.data.length ? s.data[0] : null; };
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const markEl = (e, src, field, where) => { e.dataset.source = src; e.dataset.field = field; e.dataset.where = where; return e; };
+  const zoneName = (z) => ({ RISK_ON: 'Risk-on', NEUTRAL: 'Neutral', RISK_OFF: 'Risk-off' }[z] || 'Unknown');
+  const zoneCls = (z) => ({ RISK_ON: 'is-ok', NEUTRAL: 'is-warn', RISK_OFF: 'is-bad' }[z] || 'is-mute');
+  const when = (s) => { const t = d3.utcParse('%Y-%m-%d %H:%M')(s); return t ? d3.timeFormat('%b %-d, %-I:%M %p')(t) : s; };
+
+  // ---------------- tabs
+  const show = (name) => {
+    document.querySelectorAll('[data-tab-panel]').forEach((p) => { p.hidden = p.dataset.tabPanel !== name; });
+    document.querySelectorAll('[data-tab]').forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('is-on', on);
+    });
+    dash.setLink(name);
+  };
+  document.querySelectorAll('[data-tab]').forEach((b) => {
+    b.addEventListener('click', () => { show(b.dataset.tab); const t = document.getElementById('top'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); });
+    b.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      const tabs = [...document.querySelectorAll('[data-tab]')];
+      const t = tabs[(tabs.indexOf(b) + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      t.focus(); show(t.dataset.tab);
+    });
+  });
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
+  const start = (location.hash || '').replace('#', '');
+  if (['home', 'crypto', 'sports', 'info'].includes(start)) show(start);
+  window.addEventListener('beforeprint', () => document.querySelectorAll('[data-tab-panel]').forEach((p) => { p.hidden = false; }));
+  window.addEventListener('afterprint', () => show(document.querySelector('[data-tab].is-on')?.dataset.tab || 'home'));
+
+  // show/hide cards that depend on data
+  dash.onData(() => {
+    const b = dash.data('sports_bets');
+    if (b.status === 'ok') {
+      const settled = b.data.filter((r) => r.status === 'Settled').length;
+      document.querySelectorAll('[data-sbank-card]').forEach((el) => { el.hidden = settled === 0; });
+    }
+    const s = first('sports_summary');
+    if (s) document.querySelectorAll('[data-soccer-off]').forEach((el) => { el.hidden = s.soccer_on === 'Yes'; });
+  });
+
+  // ---------------- simple figures
+  const fig = (name, src, f) => dash.draw(name, (el) => { const r = first(src); if (!r) { el.textContent = '—'; return; } f(el, r); });
+  fig('h-total', 'totals', (el, r) => { el.textContent = usd(r.total); });
+  fig('h-pnl', 'totals', (el, r) => { el.textContent = susd(r.pnl); tone(el, r.pnl); });
+  fig('h-start', 'totals', (el, r) => { el.textContent = usd(r.start); });
+  fig('h-asof', 'summary', (el, r) => { el.textContent = d3.timeFormat('%b %-d at %-I:%M %p')(d3.isoParse(r.as_of)); });
+  fig('t-crypto', 'summary', (el, r) => { el.textContent = usd(r.equity); });
+  fig('t-crypto-chg', 'summary', (el, r) => { el.textContent = susd(r.total_pnl) + ' (' + pct(r.return_pct, 1) + ')'; tone(el, r.total_pnl); });
+  fig('t-sports', 'sports_summary', (el, r) => { el.textContent = usd(r.bankroll); });
+  fig('t-sports-chg', 'sports_summary', (el, r) => { el.textContent = susd(r.pnl) + (r.roi == null ? '' : ' (' + pct(r.roi, 1) + ')'); tone(el, r.pnl); });
+  fig('c-equity', 'summary', (el, r) => { el.textContent = usd(r.equity); });
+  fig('c-pnl', 'summary', (el, r) => { el.textContent = susd(r.total_pnl); tone(el, r.total_pnl); });
+  fig('c-ret', 'summary', (el, r) => { el.textContent = pct(r.return_pct); });
+  fig('c-btc', 'summary', (el, r) => { el.textContent = pct(r.btc_hold_pct); });
+  fig('c-zone', 'summary', (el, r) => { el.textContent = zoneName(r.regime_zone) + ' · ' + d3.format('.0f')(r.regime_score) + '/100'; el.className = 'pm-chip ' + zoneCls(r.regime_zone); });
+  fig('c-zone-text', 'summary', (el, r) => {
+    el.textContent = r.regime_zone === 'RISK_OFF' ? 'Most coins are falling. The desk holds cash and opens no trades until conditions improve.'
+      : r.regime_zone === 'NEUTRAL' ? 'Mixed market. The desk can trade, at half the usual size.'
+      : r.regime_zone === 'RISK_ON' ? 'Broad uptrend. The desk trades at full size when a coin breaks out.' : 'Market check unavailable today.';
+  });
+  fig('c-win', 'summary', (el, r) => { el.textContent = r.win_rate == null ? '—' : d3.format('.0f')(r.win_rate) + '%'; });
+  fig('c-closed', 'summary', (el, r) => { el.textContent = d3.format(',')(r.closed_trades); });
+  fig('c-cash', 'summary', (el, r) => { el.textContent = usd(r.cash); });
+  fig('c-open-n', 'summary', (el, r) => { el.textContent = d3.format(',')(r.open_trades); });
+  fig('p-bank', 'sports_summary', (el, r) => { el.textContent = usd(r.bankroll); });
+  fig('p-pnl', 'sports_summary', (el, r) => { el.textContent = susd(r.pnl); tone(el, r.pnl); });
+  fig('p-start', 'sports_summary', (el, r) => { el.textContent = usd(r.start); });
+  fig('p-win', 'sports_summary', (el, r) => { el.textContent = r.win_rate == null ? '—' : d3.format('.0f')(r.win_rate) + '%'; });
+  fig('p-roi', 'sports_summary', (el, r) => { el.textContent = r.roi == null ? '—' : pct(r.roi, 1); tone(el, r.roi || 0); });
+  fig('p-settled', 'sports_summary', (el, r) => { el.textContent = d3.format(',')(r.settled); });
+  fig('p-open-n', 'sports_summary', (el, r) => { el.textContent = d3.format(',')(r.open); });
+  dash.draw('leg0', (el) => { el.style.background = dash.colors[0]; });
+  dash.draw('leg1', (el) => { el.style.background = dash.colors[1]; });
+
+  // ---------------- home status sentences
+  dash.draw('s-crypto', (el) => {
+    const r = first('summary'); if (!r) { el.textContent = '—'; return; }
+    el.textContent = r.open_trades > 0 ? `${r.open_trades} open trade${r.open_trades > 1 ? 's' : ''}. Market is ${zoneName(r.regime_zone).toLowerCase()}.`
+      : r.regime_zone === 'RISK_OFF' ? 'Holding cash. The market is risk-off, so no new trades.'
+      : 'Watching for breakouts. No coin has triggered a buy yet.';
+  });
+  dash.draw('s-sports', (el) => {
+    const r = first('sports_summary'); const w = dash.data('sports_watch');
+    if (!r) { el.textContent = '—'; return; }
+    if (r.open > 0) { el.textContent = `${r.open} open bet${r.open > 1 ? 's' : ''} riding (${usd(r.open_stake)}).`; return; }
+    const top = w.status === 'ok' && w.data.length ? w.data[0] : null;
+    el.textContent = top ? `No bets yet. Windiest game: ${top.game}, ${d3.format('.0f')(top.wind)} mph forecast (bets at 15).` : 'No bets yet. Waiting for a game that fits the rules.';
+  });
+
+  // ---------------- activity feed
+  dash.draw('activity', (el) => {
+    const t = dash.data('trades'), b = dash.data('sports_bets');
+    el.replaceChildren();
+    if (t.status !== 'ok' || b.status !== 'ok') { el.textContent = '—'; return; }
+    const items = [];
+    t.data.forEach((r) => items.push({ at: r.status === 'Open' ? r.entry_time : r.exit_time, title: (r.status === 'Open' ? 'Bought ' : 'Sold ') + r.symbol, sub: r.status === 'Open' ? r.why : r.result, v: r.pnl, src: 'trades', key: r.id }));
+    b.data.forEach((r) => items.push({ at: r.status === 'Open' ? r.kickoff : r.settled, title: r.game + ': ' + r.pick, sub: r.status === 'Open' ? 'Open · ' + usd(r.stake) + ' at ' + d3.format('.2f')(r.odds) : r.result + ' · ' + (r.note || ''), v: r.status === 'Open' ? null : r.pnl, src: 'sports_bets', key: r.id }));
+    items.sort((a, c) => (a.at < c.at ? 1 : -1));
+    if (!items.length) { el.appendChild(mk('p', 'pm-empty', 'Nothing yet. Trades and bets show up here as soon as the desk makes them.')); return; }
+    items.slice(0, 8).forEach((i) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', i.v == null ? 'Open' : susd(i.v));
+      if (i.v != null) { tone(v, i.v); markEl(v, i.src, 'pnl', 'id=' + encodeURIComponent(i.key)); }
+      row.append(mk('span', 'pm-item-title', i.title), v, mk('span', 'pm-item-sub', when(i.at) + ' · ' + i.sub));
+      el.appendChild(row);
+    });
+  });
+
+  // ---------------- chart helper
+  const lineChart = (el, cfg) => {
+    const width = el.clientWidth, height = 200;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', [0, 0, width, height]).attr('height', height).attr('role', 'img').attr('aria-label', cfg.label);
+    const vals = cfg.series.flatMap((s) => cfg.rows.map((r) => r[s.key])).concat(cfg.ref != null ? [cfg.ref] : []).filter((v) => v != null);
+    let [lo, hi] = d3.extent(vals);
+    if (lo === hi) { lo -= Math.abs(lo) * 0.02 || 1; hi += Math.abs(hi) * 0.02 || 1; }
+    const y = d3.scaleLinear().domain([lo - (hi - lo) * 0.1, hi + (hi - lo) * 0.1]).nice(4);
+    const ticks = y.ticks(4);
+    const meas = svg.append('text').style('font-size', 'var(--cds-font-size-caption)');
+    const left = Math.ceil(d3.max(ticks, (t) => { meas.text(cfg.yfmt(t)); return meas.node().getComputedTextLength(); })) + 10;
+    meas.remove();
+    const m = { top: 8, right: 10, bottom: 24, left };
+    y.range([height - m.bottom, m.top]);
+    const x = d3.scaleUtc().domain(d3.extent(cfg.rows, (r) => r._t)).range([m.left, width - m.right]);
+    if (+x.domain()[0] === +x.domain()[1]) x.domain([d3.utcHour.offset(x.domain()[0], -12), d3.utcHour.offset(x.domain()[0], 12)]);
+    svg.append('g').attr('transform', `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((width - left) / 100))).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(cfg.yfmt).tickSize(-(width - m.left - m.right))).call((g) => g.select('.domain').remove());
+    if (cfg.ref != null) svg.append('line').attr('x1', m.left).attr('x2', width - m.right).attr('y1', y(cfg.ref)).attr('y2', y(cfg.ref)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    cfg.series.forEach((s, i) => {
+      const pts = cfg.rows.filter((r) => r[s.key] != null);
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2.25).attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r._t)).y((r) => y(r[s.key])));
+      const last = pts[pts.length - 1];
+      if (last) svg.append('circle').attr('cx', x(last._t)).attr('cy', y(last[s.key])).attr('r', 3.5).style('fill', dash.colors[i]);
+    });
+    const tip = d3.select(el).append('div').attr('class', 'pm-tip').style('display', 'none');
+    const bis = d3.bisector((r) => r._t).center;
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', Math.max(0, width - m.left - m.right)).attr('height', height - m.top - m.bottom).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const r = cfg.rows[bis(cfg.rows, x.invert(d3.pointer(ev)[0]))]; if (!r) return;
+        tip.style('display', null).html(''); tip.append('strong').text(d3.timeFormat('%b %-d, %-I:%M %p')(r._t));
+        cfg.series.forEach((s) => tip.append('div').text(s.name + ': ' + (r[s.key] == null ? '—' : usd(r[s.key]))));
+        const tw = tip.node().offsetWidth;
+        tip.style('left', Math.max(0, Math.min(width - tw, x(r._t) + 10)) + 'px').style('top', '0px');
+      })
+      .on('pointerleave', () => tip.style('display', 'none'));
+  };
+
+  dash.draw('c-chart', (el) => {
+    const e = dash.data('equity'), s = first('summary');
+    if (e.status !== 'ok' || !e.data.length) { el.textContent = e.status === 'error' ? 'Chart failed to load.' : '—'; return; }
+    const rows = e.data.map((r) => ({ ...r, _t: d3.isoParse(r.time) })).sort((a, b) => a._t - b._t);
+    lineChart(el, { rows, ref: s ? s.start_cash : null, label: 'Paper crypto account compared with holding Bitcoin', series: [{ key: 'equity', name: 'Account' }, { key: 'btc_hold', name: 'Bitcoin' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+  });
+  dash.draw('p-chart', (el) => {
+    const b = dash.data('sports_bets'), s = first('sports_summary');
+    if (b.status !== 'ok' || !s) { el.textContent = '—'; return; }
+    const done = b.data.filter((r) => r.status === 'Settled' && r.settled).map((r) => ({ _t: d3.utcParse('%Y-%m-%d %H:%M')(r.settled), bank: s.start + r.running }));
+    el.replaceChildren();
+    if (!done.length) return;
+    lineChart(el, { rows: [{ _t: d3.isoParse(s.started), bank: s.start }].concat(done).sort((a, c) => a._t - c._t), ref: s.start, label: 'Paper sports bankroll after each settled bet', series: [{ key: 'bank', name: 'Bankroll' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+  });
+
+  // ---------------- crypto lists
+  dash.draw('c-open', (el) => {
+    const t = dash.data('trades'); el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = '—'; return; }
+    const open = t.data.filter((r) => r.status === 'Open');
+    if (!open.length) { const p = mk('p', 'pm-empty'); p.append(mk('b', null, 'None right now. '), 'The desk buys when a coin breaks out to a new 20-day high in an uptrend.'); el.appendChild(p); return; }
+    open.forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = markEl(mk('span', 'pm-item-val', susd(r.pnl)), 'trades', 'pnl', 'id=' + encodeURIComponent(r.id)); tone(v, r.pnl);
+      row.append(mk('span', 'pm-item-title', r.symbol + ' · ' + usd(r.size)), v,
+        mk('span', 'pm-item-sub', `Bought at ${price(r.entry)}, now ${price(r.price)}. Sells at ${price(r.target)} (target) or ${price(r.stop)} (stop). ${r.why}.`));
+      el.appendChild(row);
+    });
+  });
+  dash.draw('c-done', (el) => {
+    const t = dash.data('trades'); el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = '—'; return; }
+    const done = t.data.filter((r) => r.status === 'Closed').sort((a, b) => (a.exit_time < b.exit_time ? 1 : -1));
+    if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished trades yet.')); return; }
+    done.forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = markEl(mk('span', 'pm-item-val', susd(r.pnl)), 'trades', 'pnl', 'id=' + encodeURIComponent(r.id)); tone(v, r.pnl);
+      row.append(mk('span', 'pm-item-title', r.symbol), v, mk('span', 'pm-item-sub', `${when(r.exit_time)} · ${r.result} · ${price(r.entry)} → ${price(r.exit)}`));
+      el.appendChild(row);
+    });
+  });
+  dash.draw('c-watch', (el) => {
+    const w = dash.data('watchlist'), p = dash.data('prices'); el.replaceChildren();
+    if (w.status !== 'ok') { el.textContent = w.status === 'error' ? 'Watchlist failed to load.' : '—'; return; }
+    const parse = d3.utcParse('%Y-%m-%d');
+    w.data.slice().sort((a, b) => a.rank - b.rank).forEach((c) => {
+      const d = mk('details', 'pm-coin'); d.id = 'coin-' + c.symbol;
+      const s = mk('summary');
+      const name = mk('span', 'pm-coin-name'); name.append(mk('b', null, c.symbol), markEl(mk('small', null, c.status), 'watchlist', 'status', 'symbol=' + c.symbol));
+      const spark = mk('span');
+      if (p.status === 'ok') {
+        const rows = p.data.filter((r) => r.symbol === c.symbol).map((r) => ({ t: parse(r.date), v: r.close })).sort((a, b) => a.t - b.t).slice(-60);
+        if (rows.length > 1) {
+          const xs = d3.scaleUtc().domain(d3.extent(rows, (r) => r.t)).range([1, 63]);
+          const ys = d3.scaleLinear().domain(d3.extent(rows, (r) => r.v)).range([26, 2]);
+          const up = rows[rows.length - 1].v >= rows[0].v;
+          d3.select(spark).append('svg').attr('class', 'pm-spark').attr('viewBox', '0 0 64 28').attr('role', 'img').attr('aria-label', c.symbol + ' last 60 days ' + (up ? 'up' : 'down'))
+            .append('path').datum(rows).attr('fill', 'none').style('stroke', up ? 'var(--color-ok)' : 'var(--color-bad)').attr('stroke-width', 1.5).attr('d', d3.line().x((r) => xs(r.t)).y((r) => ys(r.v)));
+        }
+      }
+      const right = mk('span', 'pm-coin-right');
+      const chg = markEl(mk('small', null, pct(c.chg_30d, 1) + ' 30d'), 'watchlist', 'chg_30d', 'symbol=' + c.symbol); tone(chg, c.chg_30d);
+      right.append(markEl(mk('span', null, price(c.price)), 'watchlist', 'price', 'symbol=' + c.symbol), chg);
+      s.append(mk('span', 'pm-rank', String(c.rank)), name, spark, right);
+      const body = mk('div', 'pm-coin-body');
+      const ul = mk('ul'); String(c.reasons || '').split(' | ').filter(Boolean).forEach((t) => ul.appendChild(mk('li', null, t)));
+      body.append(mk('strong', null, 'Why it’s on watch'), ul, mk('p', null, c.trigger));
+      d.append(s, body); el.appendChild(d);
+    });
+  });
+
+  // ---------------- sports lists
+  dash.draw('p-open', (el) => {
+    const b = dash.data('sports_bets'); el.replaceChildren();
+    if (b.status !== 'ok') { el.textContent = '—'; return; }
+    const open = b.data.filter((r) => r.status === 'Open');
+    if (!open.length) { const p = mk('p', 'pm-empty'); p.append(mk('b', null, 'None right now. '), 'The next bet comes when an NFL game has 15+ mph wind forecast within 48 hours of kickoff.'); el.appendChild(p); return; }
+    open.forEach((r) => {
+      const row = mk('div', 'pm-item');
+      row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), markEl(mk('span', 'pm-item-val', usd(r.stake)), 'sports_bets', 'stake', 'id=' + encodeURIComponent(r.id)),
+        mk('span', 'pm-item-sub', `${when(r.kickoff)} · odds ${d3.format('.2f')(r.odds)} at ${r.book}. ${r.why}`));
+      el.appendChild(row);
+    });
+  });
+  dash.draw('p-done', (el) => {
+    const b = dash.data('sports_bets'); el.replaceChildren();
+    if (b.status !== 'ok') { el.textContent = '—'; return; }
+    const done = b.data.filter((r) => r.status === 'Settled').sort((a, c) => (a.settled < c.settled ? 1 : -1));
+    if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished bets yet.')); return; }
+    done.forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = markEl(mk('span', 'pm-item-val', susd(r.pnl)), 'sports_bets', 'pnl', 'id=' + encodeURIComponent(r.id)); tone(v, r.pnl);
+      row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), v, mk('span', 'pm-item-sub', `${r.result} · ${r.note || ''} · ${usd(r.stake)} at ${d3.format('.2f')(r.odds)}`));
+      el.appendChild(row);
+    });
+  });
+  dash.draw('p-wind', (el) => {
+    const w = dash.data('sports_watch'); el.replaceChildren();
+    if (w.status !== 'ok') { el.textContent = '—'; return; }
+    if (!w.data.length) { el.appendChild(mk('p', 'pm-empty', 'No open-air NFL games with a forecast yet.')); return; }
+    const maxW = Math.max(25, d3.max(w.data, (r) => r.wind) || 0);
+    w.data.forEach((r) => {
+      const row = mk('div', 'pm-wind');
+      const top = mk('div', 'pm-wind-top');
+      top.append(mk('span', null, r.game), markEl(mk('span', null, d3.format('.0f')(r.wind) + ' mph'), 'sports_watch', 'wind', 'game=' + encodeURIComponent(r.game)));
+      const bar = mk('div', 'pm-bar'); const fill = mk('i');
+      fill.style.width = Math.min(100, r.wind / maxW * 100) + '%';
+      fill.style.background = r.wind >= 15 ? 'var(--color-ok)' : r.wind >= 12 ? 'var(--color-warn)' : 'var(--cds-chart-muted)';
+      const line = mk('b'); line.style.left = (15 / maxW * 100) + '%';
+      bar.append(fill, line);
+      row.append(top, bar, mk('small', null, `${when(r.kickoff)} · ${r.venue} · gusts ${d3.format('.0f')(r.gust)} mph · total ${r.total}`));
+      el.appendChild(row);
+    });
+  });
+
+  // ---------------- research lists
+  dash.draw('i-crypto', (el) => {
+    const r = dash.data('crypto_research'); el.replaceChildren();
+    if (r.status !== 'ok') { el.textContent = '—'; return; }
+    r.data.forEach((x) => {
+      const row = mk('div', 'pm-item');
+      const v = markEl(mk('span', 'pm-item-val', d3.format('+.0f')(x.ret) + '%'), 'crypto_research', 'ret', 'strategy=' + encodeURIComponent(x.strategy)); tone(v, x.ret);
+      row.append(mk('span', 'pm-item-title', x.strategy), v, mk('span', 'pm-item-sub', `${x.period} · worst drop -${d3.format('.0f')(x.max_drop)}% · ${x.note}`));
+      el.appendChild(row);
+    });
+  });
+  dash.draw('i-sports', (el) => {
+    const r = dash.data('sports_research'); el.replaceChildren();
+    if (r.status !== 'ok') { el.textContent = '—'; return; }
+    r.data.forEach((x) => {
+      const row = mk('div', 'pm-item');
+      const v = markEl(mk('span', 'pm-item-val', d3.format('+.1f')(x.test_roi) + '%'), 'sports_research', 'test_roi', 'strategy=' + encodeURIComponent(x.strategy)); tone(v, x.test_roi);
+      row.append(mk('span', 'pm-item-title', x.market + ': ' + x.strategy), v, mk('span', 'pm-item-sub', `${x.verdict} · unseen seasons, ${d3.format(',')(x.test_bets)} bets · early seasons ${d3.format('+.1f')(x.design_roi)}%`));
+      el.appendChild(row);
+    });
+  });
+})();
+</script>

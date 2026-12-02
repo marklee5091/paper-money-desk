@@ -1,0 +1,49 @@
+name: Daily paper run
+
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 9:00 AM Toronto in winter, 10:00 AM in summer
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Crypto market regime (crypto-regime-analyzer skill)
+        run: |
+          D=$(date -u +%F); mkdir -p "reports/$D"
+          python tools/run.py .claude/skills/crypto-regime-analyzer/scripts/crypto_regime_analyzer.py \
+            --output-dir "reports/$D" --cache-dir .crypto_regime_cache --quiet || echo "::warning::Regime check failed; the desk uses the last good one"
+
+      - name: Crypto paper desk
+        run: python tools/run.py tools/paper.py daily
+
+      - name: Sports paper desk
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python tools/run.py tools/sports.py daily
+
+      - name: App data
+        run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
+
+      - name: Save results
+        run: |
+          git config user.name "paper-desk-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A state reports docs .crypto_regime_cache
+          git diff --cached --quiet || git commit -m "Daily run $(date -u +%F)"
+          git push

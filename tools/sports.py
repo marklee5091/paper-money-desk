@@ -1,0 +1,399 @@
+"""Paper sports betting desk. Fake money only - never connects to a sportsbook.
+
+Strategies (only ones that held up on unseen seasons in tools/research_sports.py):
+  1. NFL wind unders  - bet the Under when the forecast wind at kickoff is 15+ mph at an open-air
+                        stadium. Research: +10.1% ROI 2006-15, +8.0% ROI 2016-25 (204 test bets).
+                        Data: ESPN scoreboard (DraftKings totals) + Open-Meteo forecasts. No keys.
+  2. Value vs Pinnacle - NFL, NBA, NHL, MLB and 5 soccer leagues: bet at the best Ontario sportsbook
+                        price when it beats Pinnacle's no-margin price by 4%+, odds 3.0 or shorter.
+                        Research: thin edge (soccer +0.4% to +2.8% on unseen seasons); judged live by
+                        closing-line value. Needs ODDS_API_KEY in trading/.env (The Odds API). Dormant until then.
+
+State: state/sports.json.  Run via: python tools/run.py tools/sports.py <init|daily|status>
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATE = os.path.join(ROOT, "state", "sports.json")
+REPORTS = os.path.join(ROOT, "reports")
+
+RULES = {
+    "wind_mph": 15.0,             # research threshold (nflverse game wind)
+    "wind_stake_pct": 2.0,        # ~quarter Kelly for a ~8% edge at -110
+    "bet_window_h": 48,           # only bet once kickoff is within 48h (forecast is reliable)
+    "value_edge": 0.04,           # bet when the best Ontario price beats Pinnacle's fair price by 4%+
+    "value_max_odds": 3.0,        # skip longshots: worst returns in every sport tested
+    "value_stake_pct": 1.0,
+    "max_daily_risk_pct": 10.0,   # never stake more than 10% of bankroll on one day's bets
+    "default_american": -110,
+}
+COVERED = {"SoFi Stadium", "Allegiant Stadium", "AT&T Stadium", "NRG Stadium", "Lucas Oil Stadium",
+           "Caesars Superdome", "Mercedes-Benz Stadium", "U.S. Bank Stadium", "Ford Field", "State Farm Stadium"}
+UA = {"User-Agent": "Mozilla/5.0 (paper-sports-desk)"}
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def env_key(name):
+    path = os.path.join(ROOT, ".env")
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            if line.strip().startswith(name + "="):
+                return line.split("=", 1)[1].strip().strip('"')
+    return os.environ.get(name)
+
+
+def american_to_decimal(a):
+    a = float(a)
+    return 1 + (a / 100 if a > 0 else 100 / -a)
+
+
+def load():
+    if not os.path.exists(STATE):
+        sys.exit("No sports portfolio yet. Run: python tools/run.py tools/sports.py init")
+    return json.load(open(STATE, encoding="utf-8"))
+
+
+def save(p):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    tmp = STATE + ".tmp"
+    json.dump(p, open(tmp, "w", encoding="utf-8"), indent=2)
+    os.replace(tmp, STATE)
+
+
+def bankroll(p):
+    return p["start"] + sum(b["pnl"] for b in p["bets"] if b["status"] == "settled")
+
+
+def open_stake(p):
+    return sum(b["stake"] for b in p["bets"] if b["status"] == "open")
+
+
+# ---------------------------------------------------------------- NFL wind unders
+_geo = {}
+
+
+def geocode(city, state):
+    key = f"{city},{state}"
+    if key not in _geo:
+        q = urllib.parse.urlencode({"name": city, "count": 10, "country_code": "US"})
+        res = get_json(f"https://geocoding-api.open-meteo.com/v1/search?{q}").get("results") or []
+        pick = next((r for r in res if state and r.get("admin1", "").lower().startswith(state.lower()[:4])), res[0] if res else None)
+        _geo[key] = (pick["latitude"], pick["longitude"]) if pick else None
+    return _geo[key]
+
+
+STATES = {"AZ": "Arizona", "CA": "California", "CO": "Colorado", "FL": "Florida", "GA": "Georgia", "IL": "Illinois",
+          "IN": "Indiana", "LA": "Louisiana", "MA": "Massachusetts", "MD": "Maryland", "MI": "Michigan", "MN": "Minnesota",
+          "MO": "Missouri", "NC": "North Carolina", "NJ": "New Jersey", "NV": "Nevada", "NY": "New York", "OH": "Ohio",
+          "PA": "Pennsylvania", "TN": "Tennessee", "TX": "Texas", "WA": "Washington", "WI": "Wisconsin", "DC": "District of Columbia"}
+
+
+def game_wind(lat, lon, kickoff):
+    """Average forecast wind (mph) over the 3 game hours, plus max gust."""
+    q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "hourly": "wind_speed_10m,wind_gusts_10m",
+                                "wind_speed_unit": "mph", "timezone": "UTC", "forecast_days": 7})
+    h = get_json(f"https://api.open-meteo.com/v1/forecast?{q}")["hourly"]
+    start = kickoff.replace(minute=0, second=0, microsecond=0)
+    hours = [(start + dt.timedelta(hours=i)).strftime("%Y-%m-%dT%H:00") for i in range(3)]
+    idx = [h["time"].index(t) for t in hours if t in h["time"]]
+    if not idx:
+        return None, None
+    return sum(h["wind_speed_10m"][i] for i in idx) / len(idx), max(h["wind_gusts_10m"][i] for i in idx)
+
+
+def nfl_events():
+    return get_json("https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard").get("events", [])
+
+
+def nfl_scan(p, log):
+    placed = 0
+    for e in nfl_events():
+        c = e["competitions"][0]
+        if c["status"]["type"]["name"] != "STATUS_SCHEDULED":
+            continue
+        kickoff = dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
+        hrs = (kickoff - now()).total_seconds() / 3600
+        venue = c.get("venue", {})
+        odds = (c.get("odds") or [{}])[0]
+        line = odds.get("overUnder")
+        bet_id = f"nfl-{e['id']}-under"
+        existing = next((b for b in p["bets"] if b["id"] == bet_id), None)
+        if existing and existing["status"] == "open" and line is not None:
+            existing["closing_line"] = float(line)  # keep updating until kickoff -> last value = closing
+        if venue.get("indoor") or venue.get("fullName") in COVERED or line is None:
+            continue
+        addr = venue.get("address", {})
+        ll = geocode(addr.get("city", ""), STATES.get(addr.get("state", ""), addr.get("state", "")))
+        if not ll:
+            continue
+        wind, gust = game_wind(*ll, kickoff)
+        status = f"{e['shortName']} at {venue.get('fullName')}: total {line}, forecast wind {wind:.0f} mph (gusts {gust:.0f})" if wind is not None else None
+        if status:
+            p.setdefault("watch", {})[bet_id] = dict(game=e["shortName"], kickoff=e["date"], venue=venue.get("fullName"),
+                                                       total=float(line), wind=round(wind, 1), gust=round(gust, 1),
+                                                       hours_to_kickoff=round(hrs, 1), checked=now().isoformat())
+        if existing or wind is None or not (0 < hrs <= RULES["bet_window_h"]) or wind < RULES["wind_mph"]:
+            continue
+        stake = round(bankroll(p) * RULES["wind_stake_pct"] / 100, 2)
+        if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
+            log.append(f"Skipped {e['shortName']} under: daily risk limit.")
+            continue
+        price = odds.get("underOdds") or RULES["default_american"]
+        p["bets"].append(dict(
+            id=bet_id, sport="NFL", strategy="Wind under", event_id=e["id"], game=e["shortName"],
+            kickoff=e["date"], pick=f"Under {line}", line=float(line), closing_line=float(line),
+            odds_american=price, odds_decimal=round(american_to_decimal(price), 4), book=odds.get("provider", {}).get("name", "DraftKings"),
+            stake=stake, placed=now().isoformat(), status="open", result="", pnl=0.0,
+            why=f"Forecast wind {wind:.0f} mph (gusts {gust:.0f}) at open-air {venue.get('fullName')}. "
+                f"Strong wind cuts passing and kicking; unders in 15+ mph wind won 55.9% from 2016-25 (+8% ROI)."))
+        placed += 1
+        log.append(f"PAPER BET: {e['shortName']} Under {line} at {price}, ${stake:.2f}. Wind {wind:.0f} mph.")
+    return placed
+
+
+def nfl_settle(p, log):
+    for b in [b for b in p["bets"] if b["status"] == "open" and b["sport"] == "NFL"]:
+        if dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) > now():
+            continue
+        s = get_json(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event={b['event_id']}")
+        comp = s["header"]["competitions"][0]
+        if not comp["status"]["type"].get("completed"):
+            continue
+        total = sum(float(t["score"]) for t in comp["competitors"])
+        settle(b, total < b["line"], total == b["line"], f"Final total {total:.0f}")
+        log.append(f"SETTLED {b['game']} {b['pick']}: {b['result']} ({b['pnl']:+.2f})")
+
+
+def settle(b, won, push, note):
+    b["status"] = "settled"
+    b["settled"] = now().isoformat()
+    if push:
+        b["result"], b["pnl"] = "Push", 0.0
+    elif won:
+        b["result"], b["pnl"] = "Won", round(b["stake"] * (b["odds_decimal"] - 1), 2)
+    else:
+        b["result"], b["pnl"] = "Lost", -b["stake"]
+    b["result_note"] = note
+
+
+# ---------------------------------------------------------------- value bets vs Pinnacle, all sports (needs ODDS_API_KEY)
+# Ontario-licensed books the odds service covers (keys it doesn't know are simply absent from answers).
+ONTARIO_BOOKS = ["draftkings", "fanduel", "betmgm", "betrivers", "williamhill_us", "betway", "sport888", "unibet_eu", "leovegas"]
+# odds-service sport key -> (label, ESPN scoreboard path used for settling)
+VALUE_SPORTS = {
+    "icehockey_nhl": ("NHL", "hockey/nhl"), "basketball_nba": ("NBA", "basketball/nba"),
+    "americanfootball_nfl": ("NFL", "football/nfl"), "baseball_mlb": ("MLB", "baseball/mlb"),
+    "soccer_epl": ("Premier League", "soccer/eng.1"), "soccer_efl_champ": ("Championship", "soccer/eng.2"),
+    "soccer_germany_bundesliga": ("Bundesliga", "soccer/ger.1"), "soccer_spain_la_liga": ("La Liga", "soccer/esp.1"),
+    "soccer_italy_serie_a": ("Serie A", "soccer/ita.1"),
+}
+BOOK_NAMES = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "betrivers": "BetRivers",
+              "williamhill_us": "Caesars", "betway": "Betway", "sport888": "888sport", "unibet_eu": "Unibet", "leovegas": "LeoVegas"}
+
+
+def odds_get(path, key, **params):
+    q = urllib.parse.urlencode({"apiKey": key, **params})
+    req = urllib.request.Request(f"https://api.the-odds-api.com/v4/{path}?{q}", headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r), r.headers.get("x-requests-remaining")
+
+
+def fair_probs(book_prices):
+    inv = {k: 1 / v for k, v in book_prices.items() if v and v > 1}
+    tot = sum(inv.values())
+    return {k: v / tot for k, v in inv.items()}
+
+
+def value_scan(p, log, key):
+    placed = 0
+    try:
+        listing, _ = odds_get("sports", key)  # listing sports costs no credits
+        active = {x["key"] for x in listing if x.get("active")}
+    except Exception as ex:
+        log.append(f"Odds service unavailable: {ex}")
+        return 0
+    for sport, (label, _) in VALUE_SPORTS.items():
+        if sport not in active:
+            continue
+        try:
+            events, remaining = odds_get(f"sports/{sport}/odds", key, markets="h2h", oddsFormat="decimal",
+                                         bookmakers=",".join(["pinnacle"] + ONTARIO_BOOKS))
+        except Exception as ex:
+            log.append(f"{label} odds failed: {ex}")
+            continue
+        p["odds_credits_left"] = remaining
+        for ev in events:
+            ko = dt.datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00"))
+            books = {bk["key"]: {o["name"]: o["price"] for m in bk["markets"] if m["key"] == "h2h" for o in m["outcomes"]}
+                     for bk in ev.get("bookmakers", [])}
+            pin = books.get("pinnacle")
+            if not pin or len(pin) < 2:
+                continue
+            fair = fair_probs(pin)
+            game = f"{ev['away_team']} @ {ev['home_team']}"
+            # keep each open bet's latest fair price current until kickoff (closing-line value)
+            for b in p["bets"]:
+                if b["status"] == "open" and b.get("odds_event") == ev["id"] and ko > now() and b["pick"] in fair:
+                    b["close_fair"] = round(fair[b["pick"]], 4)
+            if not (0 < (ko - now()).total_seconds() / 3600 <= 36):
+                continue
+            for outcome, prob in fair.items():
+                offers = [(books[bk][outcome], bk) for bk in ONTARIO_BOOKS if bk in books and outcome in books[bk]]
+                if not offers:
+                    continue
+                price, bk = max(offers)
+                edge = price * prob - 1
+                if edge < RULES["value_edge"] or price > RULES["value_max_odds"]:
+                    continue
+                bet_id = f"val-{ev['id']}-{outcome}"
+                if any(x["id"] == bet_id for x in p["bets"]):
+                    continue
+                stake = round(bankroll(p) * RULES["value_stake_pct"] / 100, 2)
+                if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
+                    log.append(f"Skipped {game} {outcome}: risk limit.")
+                    continue
+                name = BOOK_NAMES.get(bk, bk)
+                p["bets"].append(dict(
+                    id=bet_id, sport=label, strategy="Value vs Pinnacle", odds_event=ev["id"], sport_key=sport,
+                    home=ev["home_team"], away=ev["away_team"], game=game, kickoff=ev["commence_time"], pick=outcome,
+                    line=None, closing_line=None, odds_american=None, odds_decimal=price, book=name,
+                    stake=stake, placed=now().isoformat(), status="open", result="", pnl=0.0,
+                    fair_prob=round(prob, 4), close_fair=round(prob, 4),
+                    why=f"{name} pays {price:.2f}; Pinnacle's fair price is {1 / prob:.2f} "
+                        f"({prob * 100:.0f}% chance), a {edge * 100:.1f}% edge."))
+                placed += 1
+                log.append(f"PAPER BET: {label} {game} - {outcome} at {price:.2f} ({name}), ${stake:.2f}, edge {edge * 100:.1f}%")
+    return placed
+
+
+def _norm(name):
+    n = "".join(ch for ch in name.lower() if ch.isalnum())
+    for junk in ("afc", "fc", "cf"):
+        n = n.replace(junk, "")
+    return n
+
+
+def value_settle(p, log):
+    """Settle value bets from ESPN final scores (free, saves odds-service credits)."""
+    pending = [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Value vs Pinnacle"
+               and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) < now() - dt.timedelta(hours=3)]
+    cache = {}
+    for b in pending:
+        path = VALUE_SPORTS[b["sport_key"]][1]
+        ko = dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00"))
+        h, a = _norm(b["home"]), _norm(b["away"])
+        found = None
+        for d in sorted({(ko - dt.timedelta(hours=8)).strftime("%Y%m%d"), ko.strftime("%Y%m%d")}):
+            if (path, d) not in cache:
+                try:
+                    cache[(path, d)] = get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d}").get("events", [])
+                except Exception:
+                    cache[(path, d)] = []
+            for e in cache[(path, d)]:
+                comps = e["competitions"][0]["competitors"]
+
+                def match(n):
+                    return next((c for c in comps if _norm(c["team"].get("displayName", "")) and
+                                 (_norm(c["team"]["displayName"]) in n or n in _norm(c["team"]["displayName"]))), None)
+                hc, ac = match(h), match(a)
+                if hc and ac and hc is not ac:
+                    found = (e, hc, ac)
+                    break
+            if found:
+                break
+        if not found or not found[0]["competitions"][0]["status"]["type"].get("completed"):
+            continue
+        e, hc, ac = found
+        hs, as_ = float(hc["score"]), float(ac["score"])
+        winner = "Draw" if hs == as_ else (b["home"] if hs > as_ else b["away"])
+        settle(b, b["pick"] == winner, False, f"{b['home']} {hs:.0f}-{as_:.0f} {b['away']}")
+        b["clv"] = round(b["odds_decimal"] * b.get("close_fair", b["fair_prob"]) - 1, 4)
+        log.append(f"SETTLED {b['game']} {b['pick']}: {b['result']} ({b['pnl']:+.2f})")
+
+
+# ---------------------------------------------------------------- reporting
+def summary(p):
+    st = [b for b in p["bets"] if b["status"] == "settled"]
+    dec = [b for b in st if b["result"] != "Push"]
+    staked = sum(b["stake"] for b in st)
+    pnl = sum(b["pnl"] for b in st)
+    return dict(bankroll=bankroll(p), pnl=pnl, roi=pnl / staked * 100 if staked else None, settled=len(st),
+                open=sum(1 for b in p["bets"] if b["status"] == "open"), open_stake=open_stake(p),
+                win_rate=sum(1 for b in dec if b["result"] == "Won") / len(dec) * 100 if dec else None)
+
+
+def fmt(p):
+    s = summary(p)
+    L = [f"Paper bankroll ${s['bankroll']:,.2f} (started ${p['start']:,.0f}) | P&L {s['pnl']:+,.2f}"
+         + (f" | ROI {s['roi']:+.1f}% | win rate {s['win_rate']:.0f}%" if s["roi"] is not None else ""),
+         f"Open bets {s['open']} (${s['open_stake']:,.2f} staked) | settled {s['settled']}"]
+    for b in p["bets"][-15:]:
+        L.append(f"  {b['status'].upper():7} {b['sport']:10} {b['game']:12} {b['pick']:12} ${b['stake']:.2f} {b['result']} {b['pnl']:+.2f}")
+    return "\n".join(L)
+
+
+def cmd_init(a):
+    if os.path.exists(STATE) and not a.force:
+        sys.exit("Sports portfolio exists. Use --force to start over.")
+    save(dict(started=now().isoformat(), start=a.cash, bets=[], watch={}, rules=RULES))
+    print(f"Paper sports bankroll started with ${a.cash:,.2f}.")
+
+
+def cmd_daily(a):
+    p = load()
+    log = [f"# Sports paper desk {now():%Y-%m-%d %H:%M} UTC", ""]
+    nfl_settle(p, log)
+    key = env_key("ODDS_API_KEY")
+    value_settle(p, log)
+    p["watch"] = {}
+    n = nfl_scan(p, log)
+    if key:
+        n += value_scan(p, log, key)
+    else:
+        log.append("Value betting on all sports is off: add an ODDS_API_KEY (the .env file locally, or the GitHub secret) to turn it on.")
+    if not n:
+        log.append("No new paper bets: no game met a strategy's rules today.")
+    log += ["", "## NFL wind check (open-air stadiums)"]
+    for w in sorted(p["watch"].values(), key=lambda x: -x["wind"]):
+        log.append(f"- {w['game']} at {w['venue']}: total {w['total']}, wind {w['wind']} mph, gusts {w['gust']} mph, "
+                   f"kickoff in {w['hours_to_kickoff']:.0f}h")
+    log += ["", "## Bankroll", fmt(p)]
+    p["last_run"] = now().isoformat()
+    save(p)
+    d = os.path.join(REPORTS, now().strftime("%Y-%m-%d"))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "sports.md"), "w", encoding="utf-8").write("\n".join(log))
+    print("\n".join(log))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    i = sub.add_parser("init"); i.add_argument("--cash", type=float, default=500); i.add_argument("--force", action="store_true")
+    sub.add_parser("daily"); sub.add_parser("status")
+    a = ap.parse_args()
+    if a.cmd == "init":
+        cmd_init(a)
+    elif a.cmd == "daily":
+        cmd_daily(a)
+    else:
+        print(fmt(load()))
+
+
+if __name__ == "__main__":
+    main()

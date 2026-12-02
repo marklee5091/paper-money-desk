@@ -1,0 +1,54 @@
+{
+  "started": "2026-12-02T16:10:04.944133+00:00",
+  "start_cash": 500.0,
+  "cash": 500.0,
+  "equity_mark": 500.0,
+  "peak_equity": 500.0,
+  "max_drawdown_pct": 0.0,
+  "btc_start": 59724.9,
+  "open": [],
+  "closed": [],
+  "history": [
+    {
+      "time": "2026-12-02T16:28:49.610785+00:00",
+      "equity": 500.0
+    },
+    {
+      "time": "2026-12-02T16:28:52.280882+00:00",
+      "equity": 500.0
+    },
+    {
+      "time": "2026-12-02T16:58:24.924074+00:00",
+      "equity": 500.0
+    },
+    {
+      "time": "2026-12-02T16:58:27.431455+00:00",
+      "equity": 500.0
+    }
+  ],
+  "log": [
+    {
+      "time": "2026-12-02T16:28:52.411419+00:00",
+      "summary": "Paper equity: $500.00  (+0.00% since 2026-12-02)\nBTC buy-and-hold over same period: -0.30%\nCash $500.00 | open 0 | closed 0 | max drawdown 0.00%"
+    },
+    {
+      "time": "2026-12-02T16:58:27.516592+00:00",
+      "summary": "Paper equity: $500.00  (+0.00% since 2026-12-02)\nBTC buy-and-hold over same period: -0.06%\nCash $500.00 | open 0 | closed 0 | max drawdown 0.00%"
+    }
+  ],
+  "rules": {
+    "risk_pct": 1.0,
+    "risk_pct_neutral": 0.5,
+    "max_position_pct": 25.0,
+    "max_open": 5,
+    "stop_atr": 2.0,
+    "target_r": 2.0,
+    "max_hold_days": 14,
+    "fee_pct": 0.26,
+    "slippage_pct": 0.1,
+    "max_daily_loss_pct": 2.0,
+    "max_weekly_loss_pct": 5.0,
+    "max_monthly_loss_pct": 8.0,
+    "loss_streak_cooldown": 2
+  }
+}
