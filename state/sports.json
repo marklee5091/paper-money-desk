@@ -127,7 +127,7 @@
       "result": "",
       "pnl": 0.0,
       "fair_prob": 0.3714,
-      "close_fair": 0.3714,
+      "close_fair": 0.3747,
       "why": "FanDuel pays 2.80; Pinnacle's fair price is 2.69 (37% chance), a 4.0% edge."
     },
     {
@@ -191,8 +191,8 @@
       "total": 45.5,
       "wind": 14.5,
       "gust": 28.0,
-      "hours_to_kickoff": 93.5,
-      "checked": "2026-12-02T20:31:45.339086+00:00"
+      "hours_to_kickoff": 93.0,
+      "checked": "2026-12-02T21:02:25.068283+00:00"
     },
     "nfl-401873097-under": {
       "game": "CIN @ CLE",
@@ -201,8 +201,8 @@
       "total": 42.5,
       "wind": 7.5,
       "gust": 18.6,
-      "hours_to_kickoff": 93.5,
-      "checked": "2026-12-02T20:31:46.105458+00:00"
+      "hours_to_kickoff": 93.0,
+      "checked": "2026-12-02T21:02:25.778020+00:00"
     },
     "nfl-401873102-under": {
       "game": "WSH @ TEN",
@@ -211,8 +211,8 @@
       "total": 44.5,
       "wind": 12.5,
       "gust": 34.2,
-      "hours_to_kickoff": 93.5,
-      "checked": "2026-12-02T20:31:46.864045+00:00"
+      "hours_to_kickoff": 93.0,
+      "checked": "2026-12-02T21:02:26.492982+00:00"
     },
     "nfl-401873095-under": {
       "game": "SF @ NYG",
@@ -221,8 +221,8 @@
       "total": 45.5,
       "wind": 9.8,
       "gust": 16.3,
-      "hours_to_kickoff": 93.5,
-      "checked": "2026-12-02T20:31:47.620639+00:00"
+      "hours_to_kickoff": 93.0,
+      "checked": "2026-12-02T21:02:27.208557+00:00"
     },
     "nfl-401873101-under": {
       "game": "LAC @ TB",
@@ -231,8 +231,8 @@
       "total": 40.5,
       "wind": 10.8,
       "gust": 15.4,
-      "hours_to_kickoff": 93.5,
-      "checked": "2026-12-02T20:31:48.596420+00:00"
+      "hours_to_kickoff": 93.0,
+      "checked": "2026-12-02T21:02:27.970200+00:00"
     },
     "nfl-401873103-under": {
       "game": "MIA @ DEN",
@@ -241,8 +241,8 @@
       "total": 36.5,
       "wind": 2.4,
       "gust": 3.1,
-      "hours_to_kickoff": 96.6,
-      "checked": "2026-12-02T20:31:49.254244+00:00"
+      "hours_to_kickoff": 96.0,
+      "checked": "2026-12-02T21:02:28.692827+00:00"
     },
     "nfl-401873105-under": {
       "game": "BUF @ NE",
@@ -251,8 +251,8 @@
       "total": 42.5,
       "wind": 6.8,
       "gust": 17.4,
-      "hours_to_kickoff": 96.9,
-      "checked": "2026-12-02T20:31:49.920648+00:00"
+      "hours_to_kickoff": 96.4,
+      "checked": "2026-12-02T21:02:29.411820+00:00"
     },
     "nfl-401873107-under": {
       "game": "HOU @ PIT",
@@ -261,8 +261,8 @@
       "total": 38.5,
       "wind": 11.7,
       "gust": 35.3,
-      "hours_to_kickoff": 100.8,
-      "checked": "2026-12-02T20:31:50.600086+00:00"
+      "hours_to_kickoff": 100.3,
+      "checked": "2026-12-02T21:02:30.142501+00:00"
     },
     "nfl-401873108-under": {
       "game": "DAL @ SEA",
@@ -271,8 +271,8 @@
       "total": 51.5,
       "wind": 1.0,
       "gust": 1.1,
-      "hours_to_kickoff": 124.7,
-      "checked": "2026-12-02T20:31:51.509621+00:00"
+      "hours_to_kickoff": 124.2,
+      "checked": "2026-12-02T21:02:30.850723+00:00"
     }
   },
   "rules": {
@@ -284,8 +284,8 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-02T20:31:54.065793+00:00",
-  "odds_credits_left": "458",
+  "last_run": "2026-12-02T21:02:33.618842+00:00",
+  "odds_credits_left": "445",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
