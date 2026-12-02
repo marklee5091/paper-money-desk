@@ -10,8 +10,8 @@
       "total": 45.5,
       "wind": 14.5,
       "gust": 25.1,
-      "hours_to_kickoff": 95.9,
-      "checked": "2026-12-02T18:07:25.211362+00:00"
+      "hours_to_kickoff": 95.8,
+      "checked": "2026-12-02T18:09:03.495219+00:00"
     },
     "nfl-401873097-under": {
       "game": "CIN @ CLE",
@@ -20,8 +20,8 @@
       "total": 42.5,
       "wind": 7.5,
       "gust": 13.9,
-      "hours_to_kickoff": 95.9,
-      "checked": "2026-12-02T18:07:25.700727+00:00"
+      "hours_to_kickoff": 95.8,
+      "checked": "2026-12-02T18:09:04.164277+00:00"
     },
     "nfl-401873102-under": {
       "game": "WSH @ TEN",
@@ -30,8 +30,8 @@
       "total": 44.5,
       "wind": 12.5,
       "gust": 30.6,
-      "hours_to_kickoff": 95.9,
-      "checked": "2026-12-02T18:07:26.194059+00:00"
+      "hours_to_kickoff": 95.8,
+      "checked": "2026-12-02T18:09:04.766872+00:00"
     },
     "nfl-401873095-under": {
       "game": "SF @ NYG",
@@ -40,8 +40,8 @@
       "total": 45.5,
       "wind": 9.8,
       "gust": 8.5,
-      "hours_to_kickoff": 95.9,
-      "checked": "2026-12-02T18:07:26.666199+00:00"
+      "hours_to_kickoff": 95.8,
+      "checked": "2026-12-02T18:09:05.425280+00:00"
     },
     "nfl-401873101-under": {
       "game": "LAC @ TB",
@@ -50,8 +50,8 @@
       "total": 40.5,
       "wind": 10.8,
       "gust": 13.2,
-      "hours_to_kickoff": 95.9,
-      "checked": "2026-12-02T18:07:27.153952+00:00"
+      "hours_to_kickoff": 95.8,
+      "checked": "2026-12-02T18:09:06.046641+00:00"
     },
     "nfl-401873103-under": {
       "game": "MIA @ DEN",
@@ -60,8 +60,8 @@
       "total": 36.5,
       "wind": 2.4,
       "gust": 3.8,
-      "hours_to_kickoff": 99.0,
-      "checked": "2026-12-02T18:07:27.629398+00:00"
+      "hours_to_kickoff": 98.9,
+      "checked": "2026-12-02T18:09:06.671709+00:00"
     },
     "nfl-401873105-under": {
       "game": "BUF @ NE",
@@ -71,7 +71,7 @@
       "wind": 6.8,
       "gust": 13.9,
       "hours_to_kickoff": 99.3,
-      "checked": "2026-12-02T18:07:28.111146+00:00"
+      "checked": "2026-12-02T18:09:07.290464+00:00"
     },
     "nfl-401873107-under": {
       "game": "HOU @ PIT",
@@ -81,7 +81,7 @@
       "wind": 11.7,
       "gust": 40.3,
       "hours_to_kickoff": 103.2,
-      "checked": "2026-12-02T18:07:28.581193+00:00"
+      "checked": "2026-12-02T18:09:07.911545+00:00"
     },
     "nfl-401873108-under": {
       "game": "DAL @ SEA",
@@ -91,7 +91,7 @@
       "wind": 1.0,
       "gust": 2.5,
       "hours_to_kickoff": 127.1,
-      "checked": "2026-12-02T18:07:29.058305+00:00"
+      "checked": "2026-12-02T18:09:08.561887+00:00"
     }
   },
   "rules": {
@@ -103,8 +103,8 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-02T18:07:29.988367+00:00",
-  "odds_credits_left": "492",
+  "last_run": "2026-12-02T18:09:09.703567+00:00",
+  "odds_credits_left": "484",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
