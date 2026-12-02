@@ -24,7 +24,7 @@
       "result": "",
       "pnl": 0.0,
       "fair_prob": 0.2419,
-      "close_fair": 0.2419,
+      "close_fair": 0.2515,
       "why": "BetRivers pays 4.35; Pinnacle's fair price is 4.13 (24% chance), a 5.2% edge."
     },
     {
@@ -51,6 +51,136 @@
       "fair_prob": 0.3367,
       "close_fair": 0.3367,
       "why": "BetRivers pays 3.10; Pinnacle's fair price is 2.97 (34% chance), a 4.4% edge."
+    },
+    {
+      "id": "val-553f927b33101f213f02080af0b0aa8f-Philadelphia 76ers",
+      "sport": "NBA",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "553f927b33101f213f02080af0b0aa8f",
+      "sport_key": "basketball_nba",
+      "home": "Philadelphia 76ers",
+      "away": "Denver Nuggets",
+      "game": "Denver Nuggets @ Philadelphia 76ers",
+      "kickoff": "2026-12-03T00:10:00Z",
+      "pick": "Philadelphia 76ers",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 3.7,
+      "book": "BetRivers",
+      "stake": 7.5,
+      "placed": "2026-12-02T20:31:52.132702+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.2866,
+      "close_fair": 0.2866,
+      "why": "BetRivers pays 3.70; Pinnacle's fair price is 3.49 (29% chance), a 6.0% edge."
+    },
+    {
+      "id": "val-749305b68ed1c25245131da31a6544c1-Detroit Mercy Titans",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "749305b68ed1c25245131da31a6544c1",
+      "sport_key": "basketball_ncaab",
+      "home": "Fort Wayne Mastodons",
+      "away": "Detroit Mercy Titans",
+      "game": "Detroit Mercy Titans @ Fort Wayne Mastodons",
+      "kickoff": "2026-12-03T00:00:00Z",
+      "pick": "Detroit Mercy Titans",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 7.0,
+      "book": "Betway",
+      "stake": 7.5,
+      "placed": "2026-12-02T20:31:54.065093+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.1483,
+      "close_fair": 0.1483,
+      "why": "Betway pays 7.00; Pinnacle's fair price is 6.74 (15% chance), a 3.8% edge."
+    },
+    {
+      "id": "val-5846bfa8bdc8537f95d434dece96e9db-George Mason Patriots",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "5846bfa8bdc8537f95d434dece96e9db",
+      "sport_key": "basketball_ncaab",
+      "home": "High Point Panthers",
+      "away": "George Mason Patriots",
+      "game": "George Mason Patriots @ High Point Panthers",
+      "kickoff": "2026-12-03T00:00:00Z",
+      "pick": "George Mason Patriots",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 2.8,
+      "book": "FanDuel",
+      "stake": 7.5,
+      "placed": "2026-12-02T20:31:54.065161+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.3714,
+      "close_fair": 0.3714,
+      "why": "FanDuel pays 2.80; Pinnacle's fair price is 2.69 (37% chance), a 4.0% edge."
+    },
+    {
+      "id": "val-20caafb28642d5facde418736bf29eee-Stanford Cardinal",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "20caafb28642d5facde418736bf29eee",
+      "sport_key": "basketball_ncaab",
+      "home": "Texas A&M Aggies",
+      "away": "Stanford Cardinal",
+      "game": "Stanford Cardinal @ Texas A&M Aggies",
+      "kickoff": "2026-12-03T02:15:00Z",
+      "pick": "Stanford Cardinal",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 6.5,
+      "book": "Betway",
+      "stake": 7.5,
+      "placed": "2026-12-02T20:31:54.065519+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.1611,
+      "close_fair": 0.1611,
+      "why": "Betway pays 6.50; Pinnacle's fair price is 6.21 (16% chance), a 4.7% edge."
+    },
+    {
+      "id": "val-b907929fdd00ef3bb1cc03617b96f91b-Pacific Tigers",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "b907929fdd00ef3bb1cc03617b96f91b",
+      "sport_key": "basketball_ncaab",
+      "home": "Nevada Wolf Pack",
+      "away": "Pacific Tigers",
+      "game": "Pacific Tigers @ Nevada Wolf Pack",
+      "kickoff": "2026-12-03T03:00:00Z",
+      "pick": "Pacific Tigers",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 7.0,
+      "book": "Betway",
+      "stake": 7.5,
+      "placed": "2026-12-02T20:31:54.065556+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.1532,
+      "close_fair": 0.1532,
+      "why": "Betway pays 7.00; Pinnacle's fair price is 6.53 (15% chance), a 7.3% edge."
     }
   ],
   "watch": {
@@ -61,8 +191,8 @@
       "total": 45.5,
       "wind": 14.5,
       "gust": 28.0,
-      "hours_to_kickoff": 93.8,
-      "checked": "2026-12-02T20:11:42.960611+00:00"
+      "hours_to_kickoff": 93.5,
+      "checked": "2026-12-02T20:31:45.339086+00:00"
     },
     "nfl-401873097-under": {
       "game": "CIN @ CLE",
@@ -71,8 +201,8 @@
       "total": 42.5,
       "wind": 7.5,
       "gust": 18.6,
-      "hours_to_kickoff": 93.8,
-      "checked": "2026-12-02T20:11:43.694685+00:00"
+      "hours_to_kickoff": 93.5,
+      "checked": "2026-12-02T20:31:46.105458+00:00"
     },
     "nfl-401873102-under": {
       "game": "WSH @ TEN",
@@ -81,18 +211,18 @@
       "total": 44.5,
       "wind": 12.5,
       "gust": 34.2,
-      "hours_to_kickoff": 93.8,
-      "checked": "2026-12-02T20:11:44.402618+00:00"
+      "hours_to_kickoff": 93.5,
+      "checked": "2026-12-02T20:31:46.864045+00:00"
     },
     "nfl-401873095-under": {
       "game": "SF @ NYG",
       "kickoff": "2026-12-06T18:00Z",
       "venue": "MetLife Stadium",
-      "total": 46.5,
+      "total": 45.5,
       "wind": 9.8,
       "gust": 16.3,
-      "hours_to_kickoff": 93.8,
-      "checked": "2026-12-02T20:11:45.106035+00:00"
+      "hours_to_kickoff": 93.5,
+      "checked": "2026-12-02T20:31:47.620639+00:00"
     },
     "nfl-401873101-under": {
       "game": "LAC @ TB",
@@ -101,8 +231,8 @@
       "total": 40.5,
       "wind": 10.8,
       "gust": 15.4,
-      "hours_to_kickoff": 93.8,
-      "checked": "2026-12-02T20:11:45.821828+00:00"
+      "hours_to_kickoff": 93.5,
+      "checked": "2026-12-02T20:31:48.596420+00:00"
     },
     "nfl-401873103-under": {
       "game": "MIA @ DEN",
@@ -111,8 +241,8 @@
       "total": 36.5,
       "wind": 2.4,
       "gust": 3.1,
-      "hours_to_kickoff": 96.9,
-      "checked": "2026-12-02T20:11:46.534047+00:00"
+      "hours_to_kickoff": 96.6,
+      "checked": "2026-12-02T20:31:49.254244+00:00"
     },
     "nfl-401873105-under": {
       "game": "BUF @ NE",
@@ -121,8 +251,8 @@
       "total": 42.5,
       "wind": 6.8,
       "gust": 17.4,
-      "hours_to_kickoff": 97.2,
-      "checked": "2026-12-02T20:11:47.239314+00:00"
+      "hours_to_kickoff": 96.9,
+      "checked": "2026-12-02T20:31:49.920648+00:00"
     },
     "nfl-401873107-under": {
       "game": "HOU @ PIT",
@@ -131,8 +261,8 @@
       "total": 38.5,
       "wind": 11.7,
       "gust": 35.3,
-      "hours_to_kickoff": 101.1,
-      "checked": "2026-12-02T20:11:48.008010+00:00"
+      "hours_to_kickoff": 100.8,
+      "checked": "2026-12-02T20:31:50.600086+00:00"
     },
     "nfl-401873108-under": {
       "game": "DAL @ SEA",
@@ -141,8 +271,8 @@
       "total": 51.5,
       "wind": 1.0,
       "gust": 1.1,
-      "hours_to_kickoff": 125.1,
-      "checked": "2026-12-02T20:11:48.771783+00:00"
+      "hours_to_kickoff": 124.7,
+      "checked": "2026-12-02T20:31:51.509621+00:00"
     }
   },
   "rules": {
@@ -154,8 +284,8 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-02T20:11:52.126304+00:00",
-  "odds_credits_left": "471",
+  "last_run": "2026-12-02T20:31:54.065793+00:00",
+  "odds_credits_left": "458",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
