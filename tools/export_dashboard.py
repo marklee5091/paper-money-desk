@@ -197,6 +197,35 @@ def read_json(*parts):
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
 
 
+FAMILY = [("Parlay", "parlay"), ("basketball", "basketball"), ("NBA", "basketball"), ("NHL", "hockey"), ("NFL", "football"),
+          ("MLB", "baseball")]
+
+
+def bet_look(b, s):
+    """Sport family (for the ball/equipment icon), team logos, payout."""
+    import logos as LG
+    import sports as SP
+    label = b.get("sport", "")
+    fam = next((v for k, v in FAMILY if k in label), "soccer")
+    group = "Parlays" if fam == "parlay" else label.replace(" prop", "")
+    path = (SP.VALUE_SPORTS.get(b.get("sport_key")) or (None, None))[1] or ("football/nfl" if fam == "football" else None)
+    home, away = b.get("home"), b.get("away")
+    if not home and " @ " in b.get("game", ""):
+        away, home = b["game"].split(" @ ", 1)
+    out = dict(family=fam, group=group, payout=r2(b["stake"] * b["odds_decimal"]), to_win=r2(b["stake"] * (b["odds_decimal"] - 1)),
+               home_logo=None, away_logo=None, home_name=home, away_name=away, legs_text="")
+    if path:
+        try:
+            out["home_logo"], out["away_logo"] = LG.lookup(path, home), LG.lookup(path, away)
+        except Exception:
+            pass
+    if fam == "parlay":
+        idx = {x["id"]: x for x in s["bets"] + s.get("voided", [])}
+        legs = [idx[i] for i in b.get("legs", []) if i in idx]
+        out["legs_text"] = " | ".join(f"{x['pick']} ({x['sport']}, {x['game']}) {x['result'] or 'pending'}" for x in legs)
+    return out
+
+
 def sports_and_research():
     """Sports paper bets plus the backtest/research tables, as rows for the app."""
     out = {}
@@ -231,7 +260,7 @@ def sports_and_research():
                              settled=(b.get("settled") or "")[:16].replace("T", " "), why=b["why"],
                              chance=r2((b.get("close_fair") or b.get("fair_prob")) * 100, 1) if (b.get("close_fair") or b.get("fair_prob")) else
                              (55.9 if b.get("strategy") == "Wind under" else None),
-                             note=b.get("result_note", "")))
+                             note=b.get("result_note", ""), **bet_look(b, s)))
         out["sports_bets"] = bets
         out["sports_watch"] = [dict(game=w["game"], venue=w["venue"], kickoff=w["kickoff"][:16].replace("T", " "),
                                     total=w["total"], wind=w["wind"], gust=w["gust"], hours=w["hours_to_kickoff"],

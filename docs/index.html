@@ -202,6 +202,33 @@ body {
 .pm-seg::-webkit-scrollbar { display: none; }
 .pm-seg button { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 0; background: var(--color-bg); color: var(--color-fg-muted); white-space: nowrap; cursor: pointer; }
 .pm-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.pm-sgroup { display: grid; gap: 10px; }
+.pm-sgroup + .pm-sgroup { margin-top: 14px; }
+.pm-shead { display: flex; align-items: center; gap: 10px; }
+.pm-shead h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.pm-shead small { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pm-sico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--fam); background: color-mix(in srgb, var(--fam) 15%, transparent); }
+.pm-sico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pm-bet { border: 1px solid var(--color-border-line); border-left: 4px solid var(--fam); border-radius: 14px; padding: 12px; display: grid; gap: 10px; background: var(--color-panel); }
+.pm-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.pm-team { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.25; }
+.pm-team.is-home { flex-direction: row-reverse; text-align: right; }
+.pm-team span { overflow-wrap: anywhere; }
+.pm-team.is-pick span { color: var(--brand); }
+.pm-logo { width: 34px; height: 34px; flex: none; object-fit: contain; }
+.pm-logo-x { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--color-bg); color: var(--color-fg-muted); font-size: 11px; font-weight: 700; }
+.pm-at { color: var(--color-fg-muted); font-size: 12px; font-weight: 600; }
+.pm-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
+.pm-pick b { font-weight: 700; }
+.pm-pick small { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pm-money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pm-money div { background: var(--color-bg); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; }
+.pm-money span { font-size: 11px; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.pm-money strong { font-variant-numeric: tabular-nums; font-size: 15px; }
+.pm-bet details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.pm-bet details p { margin: 6px 0 0; }
+.pm-bet summary { cursor: pointer; font-weight: 600; color: var(--brand); }
+.pm-legs { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .pm-empty { margin: 0; color: var(--color-fg-muted); line-height: 1.55; }
 .pm-empty b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 
@@ -475,12 +502,12 @@ body {
 
     <div class="pm-card" id="sports-open">
       <div class="pm-h-row"><h2 class="pm-h">Open bets</h2><span data-draw="p-open-n" data-source="sports_summary" data-field="open" data-row="0">—</span></div>
-      <div class="pm-list" data-draw="p-open" data-source="sports_bets"></div>
+      <div data-draw="p-open" data-source="sports_bets"></div>
     </div>
 
     <div class="pm-card" id="sports-done">
       <h2 class="pm-h">Finished bets</h2>
-      <div class="pm-list" data-draw="p-done" data-source="sports_bets"></div>
+      <div data-draw="p-done" data-source="sports_bets"></div>
     </div>
 
     <div class="pm-card" id="soccer" data-soccer-off>
@@ -554,7 +581,7 @@ dash.loader('watchlist', { description: 'Takes the ranked watchlist from desk.js
 dash.loader('prices', { description: 'Takes 180 days of daily closes and moving averages per coin from desk.json.', fn: ({ answer }) => answer.prices });
 dash.loader('regime', { description: 'Takes the six market regime components from desk.json.', fn: ({ answer }) => answer.regime });
 dash.loader('sports_summary', { description: 'Takes the sports bankroll summary row from desk.json.', fn: ({ answer }) => answer.sports_summary || [] });
-dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance'], rows: answer.sports_bets || [] }) });
+dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text'], rows: answer.sports_bets || [] }) });
 dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
@@ -899,30 +926,90 @@ dash.calc('totals', {
   });
 
   // ---------------- sports lists
+  // ---------------- sports bets, grouped by sport
+  const FAM = {
+    basketball: { c: '#e2772e', svg: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>' },
+    hockey: { c: '#1f6fd1', svg: '<path d="M8 3l5.5 13H19a1.5 1.5 0 0 1 0 3h-6.5L6 4"/><ellipse cx="6.5" cy="19" rx="3.5" ry="1.5"/>' },
+    football: { c: '#8a5a2b', svg: '<path d="M5 19C3.5 12.5 7.5 5 19 5c1.5 6.5-2.5 14-14 14z"/><path d="M9.5 14.5l5-5M11 11.5l1.5 1.5M12.5 10l1.5 1.5"/>' },
+    baseball: { c: '#c8372d', svg: '<circle cx="12" cy="12" r="9"/><path d="M6.5 5.5c2.2 2.2 2.2 10.8 0 13M17.5 5.5c-2.2 2.2-2.2 10.8 0 13"/>' },
+    soccer: { c: '#1d8f5a', svg: '<circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.1 2.3-1.2 3.6h-3.8l-1.2-3.6zM12 7.6V3.3M15.1 9.9l4.1-1.4M13.9 13.5l2.5 3.6M10.1 13.5l-2.5 3.6M8.9 9.9L4.8 8.5"/>' },
+    parlay: { c: '#7a4fd1', svg: '<rect x="4" y="4" width="16" height="5" rx="1.5"/><rect x="4" y="15" width="16" height="5" rx="1.5"/><path d="M9 9v6M15 9v6"/>' },
+  };
+  const famOf = (r) => FAM[r.family] || FAM.soccer;
+  const sportIco = (r) => { const d = mk('span', 'pm-sico'); d.style.setProperty('--fam', famOf(r).c); d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + famOf(r).svg + '</svg>'; return d; };
+  const logoEl = (url, name) => {
+    const ini = mk('span', 'pm-logo-x', (name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase());
+    if (!url) return ini;
+    const img = mk('img', 'pm-logo'); img.src = url; img.alt = ''; img.loading = 'lazy';
+    img.addEventListener('error', () => img.replaceWith(ini));
+    return img;
+  };
+  const moneyRow = (items) => {
+    const m = mk('div', 'pm-money');
+    items.forEach(([k, v]) => { const d = mk('div'); d.append(mk('span', null, k), typeof v === 'string' ? mk('strong', null, v) : v); m.appendChild(d); });
+    return m;
+  };
+  const betCard = (r) => {
+    const card = mk('div', 'pm-bet'); card.style.setProperty('--fam', famOf(r).c);
+    if (r.family !== 'parlay' && r.home_name && r.away_name) {
+      const m = mk('div', 'pm-match');
+      const team = (name, url, home) => {
+        const t = mk('div', 'pm-team' + (home ? ' is-home' : '') + (r.pick && r.pick.indexOf(name) === 0 ? ' is-pick' : ''));
+        t.append(logoEl(url, name), mk('span', null, name)); return t;
+      };
+      m.append(team(r.away_name, r.away_logo, false), mk('span', 'pm-at', '@'), team(r.home_name, r.home_logo, true));
+      card.appendChild(m);
+    }
+    const pk = mk('div', 'pm-pick');
+    const pb = mk('span'); pb.append('Pick: ', mk('b', null, r.pick));
+    pk.append(pb, mk('small', null, 'odds ' + d3.format('.2f')(r.odds) + ' at ' + r.book + ' · ' + when(r.kickoff)));
+    card.appendChild(pk);
+    if (r.status === 'Open') {
+      const win = mk('strong', null, susd(r.to_win)); win.classList.add('pm-good');
+      card.appendChild(moneyRow([['Risked', usd(r.stake)], ['To win', win], ['Payout', usd(r.payout)]]));
+    } else {
+      const res = mk('strong', null, r.result === 'Won' || r.result === 'Lost' ? susd(r.pnl) : r.result);
+      tone(res, r.pnl); markEl(res, 'sports_bets', 'pnl', 'id=' + encodeURIComponent(r.id));
+      const back = r.result === 'Won' ? r.payout : r.result === 'Lost' ? 0 : r.stake;
+      card.appendChild(moneyRow([['Risked', usd(r.stake)], [r.result === 'Won' ? 'Won' : r.result === 'Lost' ? 'Lost' : 'Result', res], ['Paid back', usd(back)]]));
+    }
+    const det = mk('details');
+    det.appendChild(mk('summary', null, r.status === 'Open' ? 'Why this bet' : (r.note ? 'Result: ' + r.note : 'Details')));
+    if (r.legs_text) { const ul = mk('ul', 'pm-legs'); r.legs_text.split(' | ').forEach((x) => ul.appendChild(mk('li', null, x))); det.appendChild(ul); }
+    det.appendChild(mk('p', null, (r.chance != null ? `Real chance to win about ${d3.format('.0f')(r.chance)}% vs ${d3.format('.0f')(100 / r.odds)}% needed to break even. ` : '') + r.why));
+    card.appendChild(det);
+    return card;
+  };
+  const sportGroups = (el, rows, open) => {
+    const by = d3.group(rows, (r) => r.group || r.sport);
+    [...by].sort((a, b) => b[1].length - a[1].length).forEach(([g, list]) => {
+      const sec = mk('section', 'pm-sgroup'); sec.setAttribute('aria-label', g);
+      const head = mk('div', 'pm-shead'); const txt = mk('div'); txt.appendChild(mk('h3', null, g));
+      const risked = d3.sum(list, (r) => r.stake);
+      if (open) txt.appendChild(mk('small', null, `${list.length} open · ${usd(risked)} risked · pays up to ${usd(d3.sum(list, (r) => r.payout))}`));
+      else {
+        const w = list.filter((r) => r.result === 'Won').length, l = list.filter((r) => r.result === 'Lost').length;
+        txt.appendChild(mk('small', null, `${w} won, ${l} lost · ${usd(risked)} risked · ${susd(d3.sum(list, (r) => r.pnl))}`));
+      }
+      head.append(sportIco(list[0]), txt);
+      sec.appendChild(head);
+      list.forEach((r) => sec.appendChild(betCard(r)));
+      el.appendChild(sec);
+    });
+  };
   dash.draw('p-open', (el) => {
     const b = dash.data('sports_bets'); el.replaceChildren();
     if (b.status !== 'ok') { el.textContent = '—'; return; }
-    const open = b.data.filter((r) => r.status === 'Open');
+    const open = b.data.filter((r) => r.status === 'Open').sort((a, c) => (a.kickoff < c.kickoff ? -1 : 1));
     if (!open.length) { const p = mk('p', 'pm-empty'); p.append(mk('b', null, 'None right now. '), 'Every game is checked each morning. A bet is placed only when the price is worth the risk.'); el.appendChild(p); return; }
-    open.forEach((r) => {
-      const row = mk('div', 'pm-item');
-      row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), markEl(mk('span', 'pm-item-val', usd(r.stake)), 'sports_bets', 'stake', 'id=' + encodeURIComponent(r.id)),
-        mk('span', 'pm-item-sub', `${when(r.kickoff)} · odds ${d3.format('.2f')(r.odds)} at ${r.book}` +
-          (r.chance != null ? ` · real chance to win ${d3.format('.0f')(r.chance)}% (break-even ${d3.format('.0f')(100 / r.odds)}%)` : '') + `. ${r.why}`));
-      el.appendChild(row);
-    });
+    sportGroups(el, open, true);
   });
   dash.draw('p-done', (el) => {
     const b = dash.data('sports_bets'); el.replaceChildren();
     if (b.status !== 'ok') { el.textContent = '—'; return; }
     const done = b.data.filter((r) => r.status === 'Settled').sort((a, c) => (a.settled < c.settled ? 1 : -1));
-    if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished bets yet.')); return; }
-    done.forEach((r) => {
-      const row = mk('div', 'pm-item');
-      const v = markEl(mk('span', 'pm-item-val', susd(r.pnl)), 'sports_bets', 'pnl', 'id=' + encodeURIComponent(r.id)); tone(v, r.pnl);
-      row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), v, mk('span', 'pm-item-sub', `${r.result} · ${r.note || ''} · ${usd(r.stake)} at ${d3.format('.2f')(r.odds)}` + (r.chance != null ? ` · chance was ${d3.format('.0f')(r.chance)}%` : '')));
-      el.appendChild(row);
-    });
+    if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished bets yet. Results settle each morning.')); return; }
+    sportGroups(el, done, false);
   });
   dash.draw('p-wind', (el) => {
     const w = dash.data('sports_watch'); el.replaceChildren();
