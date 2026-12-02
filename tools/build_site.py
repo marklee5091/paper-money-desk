@@ -65,7 +65,7 @@ def main():
     page = "\n".join(l for l in page.splitlines() if not l.startswith('<meta name="dash-'))
     swaps = {
         "Every morning at 9:00 your PC checks the markets, settles results and places new paper trades and bets.":
-            "Every morning Sharpline runs in the cloud. It checks the markets, settles results and places new paper trades and bets. Your PC doesn't need to be on.",
+            "Sharpline runs in the cloud: crypto is checked every hour, sports every morning. Your PC doesn't need to be on.",
         "Get a free key at the-odds-api.com and add the line ODDS_API_KEY=your-key to the file .env in your trading folder.":
             "It turns on once an odds key from the-odds-api.com is added to the project's GitHub secrets.",
     }
