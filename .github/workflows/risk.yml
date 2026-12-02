@@ -1,0 +1,48 @@
+name: Set risk from app
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-run
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    # only the repository owner can change settings; everyone else is ignored
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Set risk')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Save settings
+        id: save
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          echo "settings=$(python tools/risk.py from-issue)" >> "$GITHUB_OUTPUT"
+      - name: Refresh app data
+        run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
+      - name: Commit
+        run: |
+          git config user.name "paper-desk-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config docs
+          git diff --cached --quiet || git commit -m "Risk settings from app (#${{ github.event.issue.number }})"
+          git pull --rebase -q && git push
+      - name: Confirm and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SETTINGS: ${{ steps.save.outputs.settings }}
+        run: |
+          gh issue close ${{ github.event.issue.number }} -R ${{ github.repository }} \
+            -c "Saved: $SETTINGS. The app shows it in about a minute, and the desk uses it from the next morning run."

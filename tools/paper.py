@@ -329,8 +329,12 @@ def cmd_init(a):
 
 
 def cmd_daily(a):
+    import risk as RISK
+    lvl = RISK.level("crypto")
+    RISK.apply_crypto(RULES)
     p = load()
-    log = [f"# Daily run {now():%Y-%m-%d %H:%M} UTC", ""]
+    log = [f"# Daily run {now():%Y-%m-%d %H:%M} UTC", f"Risk level {lvl}: {RULES['risk_pct']}% per trade, "
+           f"{RULES['max_total_risk_pct']}% max open risk, {RULES['max_position_pct']}% max per coin.", ""]
     events = update(p)
     log += ["## Open trade updates"] + (events or ["No trades closed."]) + [""]
 
@@ -341,7 +345,7 @@ def cmd_daily(a):
     results = scan()
     log += ["## Scan", scan_table(results), ""]
 
-    if zone == "RISK_OFF":
+    if zone == "RISK_OFF" and not RULES.get("trade_when_risk_off"):
         log.append("No new trades: market regime is RISK_OFF.")
     elif zone is None:
         log.append("No new trades: no market regime report yet (run the regime analyzer first).")

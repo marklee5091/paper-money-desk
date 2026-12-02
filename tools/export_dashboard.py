@@ -292,6 +292,11 @@ def sports_and_research():
                 out["sports_research"].append(dict(market="Soccer", strategy=f"Factor model blended {int(r['w'] * 100)}% with Pinnacle, {r['edge'] * 100:.0f}%+ edge",
                                                    design_bets=r["design_n"], design_roi=r2(r["design_roi"]), test_bets=r["test_n"],
                                                    test_roi=r2(r["test_roi"]), verdict="No edge"))
+    import risk as RISK
+    cfg = RISK.load()
+    out["risk_settings"] = [dict(kind=k, on="Yes" if cfg[k]["on"] else "No", level=cfg[k]["level"], effective=RISK.level(k)) for k in ("crypto", "sports")]
+    out["risk_levels"] = [dict(kind=k, level=l, **{key: vals[l - 1] for key, vals in RISK.LEVELS[k].items()})
+                          for k in ("crypto", "sports") for l in range(1, 11)]
     t = read_json("state", "btc_trend.json")
     if t:
         last = t.get("last", {})

@@ -379,8 +379,13 @@ def cmd_init(a):
 
 
 def cmd_daily(a):
+    import risk as RISK
+    lvl = RISK.level("sports")
+    RISK.apply_sports(RULES)
     p = load()
-    log = [f"# Sports paper desk {now():%Y-%m-%d %H:%M} UTC", ""]
+    log = [f"# Sports paper desk {now():%Y-%m-%d %H:%M} UTC",
+           f"Risk level {lvl}: value bets {RULES['value_stake_pct']}% stake, {RULES['value_edge'] * 100:.1f}%+ edge, odds up to "
+           f"{RULES['value_max_odds']}; wind bets {RULES['wind_stake_pct']}% at {RULES['wind_mph']}+ mph; max {RULES['max_daily_risk_pct']}% riding.", ""]
     nfl_settle(p, log)
     key = env_key("ODDS_API_KEY")
     value_settle(p, log)

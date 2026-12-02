@@ -9,7 +9,7 @@
 .pm-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--color-fg); display: inline-grid; place-items: center; color: var(--color-bg); font-size: 12px; font-weight: 700; }
 .pm-badge { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
 
-.pm-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; }
+.pm-tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 3; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 4px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; }
 .pm-tab { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); background: transparent; border: 0; border-radius: 10px; padding: 10px 4px; min-height: 44px; cursor: pointer; display: grid; justify-items: center; gap: 2px; }
 .pm-tab svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pm-tab.is-on { background: var(--color-bg); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
@@ -104,6 +104,26 @@
 .pm-more { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-sm); }
 .pm-more summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); min-height: 32px; display: flex; align-items: center; }
 .pm-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; text-align: center; padding-bottom: var(--cds-pad-lg); }
+.pm-risk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pm-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); cursor: pointer; }
+.pm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pm-switch i { width: 46px; height: 28px; border-radius: 14px; background: var(--cds-chart-axis); position: relative; transition: background .15s; flex: none; }
+.pm-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-panel); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.pm-switch input:checked + i { background: var(--color-ok); }
+.pm-switch input:checked + i::after { transform: translateX(18px); }
+.pm-switch input:focus-visible + i { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pm-level { display: flex; align-items: baseline; gap: 10px; }
+.pm-level b { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pm-range { width: 100%; accent-color: var(--color-fg); height: 32px; }
+.pm-range:disabled { opacity: .4; }
+.pm-range-labels { display: flex; justify-content: space-between; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: -4px; }
+.pm-rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.pm-rules li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); }
+.pm-rules li:last-child { border-bottom: 0; }
+.pm-rules li span:last-child { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); text-align: right; }
+.pm-save { font: inherit; font-weight: var(--cds-font-weight-medium); width: 100%; min-height: 48px; border-radius: 14px; border: 0; background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
+.pm-save:disabled { opacity: .45; cursor: default; }
+.pm-save:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
 @media print { .pm-tabs { display: none; } .pm-panel[hidden] { display: grid !important; } }
 </style>
 
@@ -117,7 +137,8 @@
     <button type="button" class="pm-tab is-on" role="tab" id="tab-home" aria-controls="home" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button type="button" class="pm-tab" role="tab" id="tab-crypto" aria-controls="crypto" aria-selected="false" tabindex="-1" data-tab="crypto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Crypto</button>
     <button type="button" class="pm-tab" role="tab" id="tab-sports" aria-controls="sports" aria-selected="false" tabindex="-1" data-tab="sports"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Sports</button>
-    <button type="button" class="pm-tab" role="tab" id="tab-info" aria-controls="info" aria-selected="false" tabindex="-1" data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>How it works</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-risk" aria-controls="risk" aria-selected="false" tabindex="-1" data-tab="risk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/></svg>Risk</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-info" aria-controls="info" aria-selected="false" tabindex="-1" data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button>
   </nav>
 
   <!-- HOME -->
@@ -256,6 +277,17 @@
     </div>
   </section>
 
+  <!-- RISK -->
+  <section class="pm-panel" id="risk" data-tab-panel="risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+    <div class="pm-hero">
+      <span class="pm-label">Risk settings</span>
+      <p class="pm-sub">Turn a dial on and pick 1 to 10. Off, or 5, uses the researched rules. Higher means bigger bets and looser filters, which means bigger swings both ways. A higher level doesn't create an edge.</p>
+    </div>
+    <div data-draw="risk-ui" data-source="risk_settings risk_levels"></div>
+    <button type="button" class="pm-save" id="risk-save" disabled>Save on GitHub</button>
+    <p class="pm-sub" style="font-size: var(--cds-font-size-caption)">Saving opens GitHub with your settings filled in. Tap <b>Submit new issue</b>. The desk updates within about a minute, and the new level applies from the next morning run. Only your GitHub account can change these.</p>
+  </section>
+
   <!-- INFO -->
   <section class="pm-panel" id="info" data-tab-panel="info" role="tabpanel" aria-labelledby="tab-info" hidden>
     <div class="pm-card">
@@ -310,6 +342,8 @@ dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from d
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
 dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
+dash.loader('risk_settings', { description: 'Takes the saved risk dials from desk.json.', fn: ({ answer }) => answer.risk_settings || [] });
+dash.loader('risk_levels', { description: 'Takes what each risk level does from desk.json.', fn: ({ answer }) => answer.risk_levels || [] });
 dash.loader('crypto_research', { description: 'Takes the crypto backtest and strategy research table from desk.json.', fn: ({ answer }) => answer.crypto_research || [] });
 
 dash.calc('totals', {
@@ -359,7 +393,7 @@ dash.calc('totals', {
   });
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
   const start = (location.hash || '').replace('#', '');
-  if (['home', 'crypto', 'sports', 'info'].includes(start)) show(start);
+  if (['home', 'crypto', 'sports', 'risk', 'info'].includes(start)) show(start);
   window.addEventListener('beforeprint', () => document.querySelectorAll('[data-tab-panel]').forEach((p) => { p.hidden = false; }));
   window.addEventListener('afterprint', () => show(document.querySelector('[data-tab].is-on')?.dataset.tab || 'home'));
 
@@ -615,6 +649,71 @@ dash.calc('totals', {
       row.append(top, bar, mk('small', null, `${when(r.kickoff)} · ${r.venue} · gusts ${d3.format('.0f')(r.gust)} mph · total ${r.total}`));
       el.appendChild(row);
     });
+  });
+
+  // ---------------- risk dials
+  const RISK = window.pmRisk = window.pmRisk || { draft: null };
+  const RISK_ROWS = {
+    crypto: [['risk_pct', 'Risk per breakout trade', (v) => v + '% of account'], ['max_total_risk_pct', 'Max risk across open trades', (v) => v + '%'],
+      ['max_position_pct', 'Max in one coin', (v) => v + '%'], ['trade_when_risk_off', 'Trade breakouts in a risk-off market', (v) => v ? 'Yes, half size' : 'No'],
+      ['trend_alloc_pct', 'Bitcoin trend sleeve invested when on', (v) => v + '%']],
+    sports: [['value_stake_pct', 'Value bet stake', (v) => v + '% of bankroll'], ['value_edge', 'Minimum edge vs Pinnacle', (v) => d3.format('.1f')(v * 100) + '%'],
+      ['value_max_odds', 'Longest odds allowed', (v) => d3.format('.1f')(v)], ['wind_stake_pct', 'NFL wind bet stake', (v) => v + '%'],
+      ['wind_mph', 'Wind needed for an Under', (v) => v + ' mph'], ['max_daily_risk_pct', 'Max bankroll riding at once', (v) => v + '%']],
+  };
+  const saveBtn = document.getElementById('risk-save');
+  const savedRisk = () => { const r = dash.data('risk_settings'); const o = {}; if (r.status === 'ok') r.data.forEach((x) => { o[x.kind] = { on: x.on === 'Yes', level: x.level }; }); return o; };
+  const riskChanged = () => { const sv = savedRisk(); return RISK.draft && ['crypto', 'sports'].some((k) => sv[k] && (sv[k].on !== RISK.draft[k].on || sv[k].level !== RISK.draft[k].level)); };
+  if (saveBtn) saveBtn.addEventListener('click', () => {
+    if (!RISK.draft) return;
+    const d = RISK.draft;
+    const body = `crypto_on: ${d.crypto.on}\ncrypto_level: ${d.crypto.level}\nsports_on: ${d.sports.on}\nsports_level: ${d.sports.level}\n\nSent from the Paper Money Desk app.`;
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+    const repo = m ? m[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || '') : 'marklee5091/paper-money-desk';
+    const url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Set risk')}&body=${encodeURIComponent(body)}`;
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  dash.draw('risk-ui', (el) => {
+    const lv = dash.data('risk_levels'), st = dash.data('risk_settings');
+    if (lv.status !== 'ok' || st.status !== 'ok') { el.textContent = lv.status === 'error' ? 'Risk settings failed to load.' : '—'; return; }
+    if (!RISK.draft) RISK.draft = JSON.parse(JSON.stringify(savedRisk()));
+    if (!RISK.draft.crypto || !RISK.draft.sports) { el.textContent = 'Risk settings are not available yet.'; return; }
+    const saved = savedRisk();
+    el.replaceChildren();
+    const wrap = mk('div'); wrap.style.display = 'grid'; wrap.style.gap = 'var(--cds-gap-lg)';
+    ['crypto', 'sports'].forEach((kind) => {
+      const d = RISK.draft[kind];
+      const card = mk('div', 'pm-card');
+      const top = mk('div', 'pm-risk-top');
+      top.append(mk('h2', 'pm-h', kind === 'crypto' ? 'Crypto risk' : 'Sports betting risk'));
+      const sw = mk('label', 'pm-switch'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'risk-on-' + kind; cb.checked = d.on; cb.setAttribute('role', 'switch');
+      const swText = mk('span', null, d.on ? 'On' : 'Off'); sw.append(swText, cb, mk('i'));
+      top.append(sw);
+      const lvl = mk('div', 'pm-level'); const big = mk('b', null, String(d.on ? d.level : 5));
+      const lvlNote = mk('span', 'pm-sub'); lvl.append(big, lvlNote);
+      const range = mk('input', 'pm-range'); range.type = 'range'; range.min = 1; range.max = 10; range.step = 1; range.value = d.level; range.id = 'risk-level-' + kind;
+      range.setAttribute('aria-label', (kind === 'crypto' ? 'Crypto' : 'Sports') + ' risk level'); range.disabled = !d.on;
+      const labels = mk('div', 'pm-range-labels'); labels.append(mk('span', null, '1 careful'), mk('span', null, '5 researched'), mk('span', null, '10 aggressive'));
+      const list = mk('ul', 'pm-rules');
+      const savedLine = mk('p', 'pm-sub'); savedLine.style.fontSize = 'var(--cds-font-size-caption)';
+      const paint = () => {
+        const eff = d.on ? d.level : 5;
+        big.textContent = String(eff); swText.textContent = d.on ? 'On' : 'Off';
+        lvlNote.textContent = !d.on ? 'Off: researched rules' : eff === 5 ? 'Researched rules' : eff < 5 ? 'Smaller, stricter' : 'Bigger, looser (beyond what was tested)';
+        lvlNote.className = 'pm-sub' + (eff > 5 ? ' pm-warn' : '');
+        const row = lv.data.find((x) => x.kind === kind && x.level === eff) || {};
+        list.replaceChildren(...RISK_ROWS[kind].map(([key, label, f]) => { const li = mk('li'); li.append(mk('span', null, label), mk('span', null, f(row[key]))); return li; }));
+        const sv = saved[kind];
+        savedLine.textContent = 'Saved now: ' + (sv ? (sv.on ? 'on, level ' + sv.level : 'off (level 5 rules)') : 'unknown');
+        if (saveBtn) saveBtn.disabled = !riskChanged();
+      };
+      cb.addEventListener('change', () => { d.on = cb.checked; range.disabled = !d.on; paint(); });
+      range.addEventListener('input', () => { d.level = +range.value; paint(); });
+      card.append(top, lvl, range, labels, list, savedLine);
+      wrap.appendChild(card);
+      paint();
+    });
+    el.appendChild(wrap);
   });
 
   // ---------------- research lists

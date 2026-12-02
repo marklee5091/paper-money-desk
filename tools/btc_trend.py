@@ -61,12 +61,16 @@ def cmd_daily(a):
     px = sig["price"]
     holding = s["btc"] > 0
     msg = f"BTC close {sig['last_close']:,.0f} vs {N}-day average {sig['avg']:,.0f} ({'above' if sig['above'] else 'below'})."
+    import risk as RISK
+    alloc = RISK.settings("crypto")["trend_alloc_pct"] / 100
     if sig["above"] and not holding:
         fill = px * (1 + P.RULES["slippage_pct"] / 100)
-        qty = s["cash"] * (1 - P.RULES["fee_pct"] / 100) / fill
-        s["trades"].append(dict(time=P.now().isoformat(), side="Buy", price=fill, qty=qty, value=s["cash"],
-                                why=f"Bitcoin closed above its {N}-day average ({sig['last_close']:,.0f} vs {sig['avg']:,.0f}). Uptrend: hold."))
-        s["btc"], s["cash"] = qty, 0.0
+        spend = s["cash"] * alloc
+        qty = spend * (1 - P.RULES["fee_pct"] / 100) / fill
+        s["trades"].append(dict(time=P.now().isoformat(), side="Buy", price=fill, qty=qty, value=spend,
+                                why=f"Bitcoin closed above its {N}-day average ({sig['last_close']:,.0f} vs {sig['avg']:,.0f}). "
+                                    f"Uptrend: invest {alloc * 100:.0f}% of the sleeve."))
+        s["btc"], s["cash"] = qty, s["cash"] - spend
         msg += f" BOUGHT {qty:.6f} BTC at {fill:,.0f}."
     elif not sig["above"] and holding:
         fill = px * (1 - P.RULES["slippage_pct"] / 100)
@@ -75,7 +79,7 @@ def cmd_daily(a):
         s["trades"].append(dict(time=P.now().isoformat(), side="Sell", price=fill, qty=s["btc"], value=proceeds,
                                 pnl=proceeds - (buy["value"] if buy else proceeds),
                                 why=f"Bitcoin closed below its {N}-day average ({sig['last_close']:,.0f} vs {sig['avg']:,.0f}). Downtrend: cash."))
-        s["cash"], s["btc"] = proceeds, 0.0
+        s["cash"], s["btc"] = s["cash"] + proceeds, 0.0
         msg += f" SOLD at {fill:,.0f}."
     else:
         msg += " Holding Bitcoin." if holding else " Staying in cash."
