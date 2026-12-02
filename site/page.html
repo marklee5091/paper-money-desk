@@ -401,7 +401,7 @@ dash.calc('totals', {
     if (!r) { el.textContent = '—'; return; }
     if (r.open > 0) { el.textContent = `${r.open} open bet${r.open > 1 ? 's' : ''} riding (${usd(r.open_stake)}).`; return; }
     const top = w.status === 'ok' && w.data.length ? w.data[0] : null;
-    el.textContent = top ? `No bets yet. Windiest game: ${top.game}, ${d3.format('.0f')(top.wind)} mph forecast (bets at 15).` : 'No bets yet. Waiting for a game that fits the rules.';
+    el.textContent = top ? `No bets yet. Windiest game: ${top.game}, ${d3.format('.1f')(top.wind)} mph forecast (bets at 15.0).` : 'No bets yet. Waiting for a game that fits the rules.';
   });
 
   // ---------------- activity feed
@@ -566,7 +566,7 @@ dash.calc('totals', {
     w.data.forEach((r) => {
       const row = mk('div', 'pm-wind');
       const top = mk('div', 'pm-wind-top');
-      top.append(mk('span', null, r.game), markEl(mk('span', null, d3.format('.0f')(r.wind) + ' mph'), 'sports_watch', 'wind', 'game=' + encodeURIComponent(r.game)));
+      top.append(mk('span', null, r.game), markEl(mk('span', null, d3.format('.1f')(r.wind) + ' mph'), 'sports_watch', 'wind', 'game=' + encodeURIComponent(r.game)));
       const bar = mk('div', 'pm-bar'); const fill = mk('i');
       fill.style.width = Math.min(100, r.wind / maxW * 100) + '%';
       fill.style.background = r.wind >= 15 ? 'var(--color-ok)' : r.wind >= 12 ? 'var(--color-warn)' : 'var(--cds-chart-muted)';
