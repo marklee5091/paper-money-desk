@@ -217,7 +217,7 @@ def open_trade(p, cand, risk_pct):
     t = dict(id=f"{cand['symbol']}-{now():%Y%m%d%H%M}", symbol=cand["symbol"], pair=cand["pair"],
              setup=cand["setup"], why=cand["why"], entry_time=now().isoformat(), entry=entry,
              stop=stop, target=target, qty=qty, cost=cost,
-             risk_dollars=qty * risk_per_unit, last_price=cand["price"])
+             risk_dollars=qty * risk_per_unit, last_price=cand["price"], risk_level=RULES.get("_level", 5))
     p["open"].append(t)
     return t, "opened"
 
@@ -332,6 +332,7 @@ def cmd_daily(a):
     import risk as RISK
     lvl = RISK.level("crypto")
     RISK.apply_crypto(RULES)
+    RULES["_level"] = lvl
     p = load()
     log = [f"# Daily run {now():%Y-%m-%d %H:%M} UTC", f"Risk level {lvl}: {RULES['risk_pct']}% per trade, "
            f"{RULES['max_total_risk_pct']}% max open risk, {RULES['max_position_pct']}% max per coin.", ""]

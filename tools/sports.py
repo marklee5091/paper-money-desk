@@ -160,7 +160,7 @@ def nfl_scan(p, log):
             id=bet_id, sport="NFL", strategy="Wind under", event_id=e["id"], game=e["shortName"],
             kickoff=e["date"], pick=f"Under {line}", line=float(line), closing_line=float(line),
             odds_american=price, odds_decimal=round(american_to_decimal(price), 4), book=odds.get("provider", {}).get("name", "DraftKings"),
-            stake=stake, placed=now().isoformat(), status="open", result="", pnl=0.0,
+            stake=stake, placed=now().isoformat(), risk_level=RULES.get("_level", 5), status="open", result="", pnl=0.0,
             why=f"Forecast wind {wind:.0f} mph (gusts {gust:.0f}) at open-air {venue.get('fullName')}. "
                 f"Strong wind cuts passing and kicking; unders in 15+ mph wind won 55.9% from 2016-25 (+8% ROI)."))
         placed += 1
@@ -296,7 +296,7 @@ def value_scan(p, log, key):
                     id=bet_id, sport=label, strategy="Value vs Pinnacle", odds_event=ev["id"], sport_key=sport,
                     home=ev["home_team"], away=ev["away_team"], game=game, kickoff=ev["commence_time"], pick=outcome,
                     line=None, closing_line=None, odds_american=None, odds_decimal=price, book=name,
-                    stake=stake, placed=now().isoformat(), status="open", result="", pnl=0.0,
+                    stake=stake, placed=now().isoformat(), risk_level=RULES.get("_level", 5), status="open", result="", pnl=0.0,
                     fair_prob=round(prob, 4), close_fair=round(prob, 4),
                     why=f"{name} pays {price:.2f}; Pinnacle's fair price is {1 / prob:.2f} "
                         f"({prob * 100:.0f}% chance), a {edge * 100:.1f}% edge."))
@@ -382,6 +382,7 @@ def cmd_daily(a):
     import risk as RISK
     lvl = RISK.level("sports")
     RISK.apply_sports(RULES)
+    RULES["_level"] = lvl
     p = load()
     log = [f"# Sports paper desk {now():%Y-%m-%d %H:%M} UTC",
            f"Risk level {lvl}: value bets {RULES['value_stake_pct']}% stake, {RULES['value_edge'] * 100:.1f}%+ edge, odds up to "
