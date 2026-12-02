@@ -275,7 +275,34 @@ def sports_and_research():
         rows.append(dict(strategy="Breakout test: " + m["label"], period="2024-now (unseen)", ret=r2(m["test"]["ret"]),
                          per_year=None, max_drop=r2(m["test"]["maxdd"]),
                          note=f"2021-23: {m['design']['ret']:+.0f}%. {m['test']['trades']} trades, avg {m['test']['avg_r']:+.2f}R"))
+    for m in read_json("reports", "backtest", "inverse_btc.json") or []:
+        rows.append(dict(strategy=f"{m['label']} ({m['n']}-day)", period="2024-now (unseen)", ret=r2(m["test"]["ret"]),
+                         per_year=r2(m["test"]["cagr"]), max_drop=r2(m["test"]["maxdd"]),
+                         note=f"2021-23: {m['design']['ret']:+.0f}%" + (". Live as the Bitcoin trend sleeve" if m["mode"] == "A" else
+                                                                         ". Not used: shorting/inverse added risk for little gain")))
     out["crypto_research"] = rows
+    fm = read_json("reports", "sports", "factor_models.json")
+    if fm:
+        for r in fm["nfl"]["rows"]:
+            out["sports_research"].append(dict(market="NFL", strategy=f"Factor model (ratings, home, rest, QB) disagrees with line by {r['n']}+ pts",
+                                               design_bets=r["design_n"], design_roi=r2(r["design_roi"]), test_bets=r["test_n"],
+                                               test_roi=r2(r["test_roi"]), verdict="No edge"))
+        for r in fm["soccer"]["rows"]:
+            if r["w"] > 0:
+                out["sports_research"].append(dict(market="Soccer", strategy=f"Factor model blended {int(r['w'] * 100)}% with Pinnacle, {r['edge'] * 100:.0f}%+ edge",
+                                                   design_bets=r["design_n"], design_roi=r2(r["design_roi"]), test_bets=r["test_n"],
+                                                   test_roi=r2(r["test_roi"]), verdict="No edge"))
+    t = read_json("state", "btc_trend.json")
+    if t:
+        last = t.get("last", {})
+        price = last.get("price") or t["btc_start"]
+        val = t["cash"] + t["btc"] * price
+        out["trend_summary"] = [dict(value=r2(val), start=t["start_cash"], pnl=r2(val - t["start_cash"]),
+                                     ret=r2((val / t["start_cash"] - 1) * 100), holding="Bitcoin" if t["btc"] > 0 else "Cash",
+                                     btc_price=r2(price), avg50=r2(last.get("avg")), note=last.get("note", ""),
+                                     btc_hold_pct=r2((price / t["btc_start"] - 1) * 100))]
+        out["trend_trades"] = [dict(id=f"trend-{i}", time=x["time"][:16].replace("T", " "), side=x["side"], price=r2(x["price"]),
+                                    value=r2(x["value"]), pnl=r2(x.get("pnl")), why=x["why"]) for i, x in enumerate(t["trades"])]
     return out
 
 

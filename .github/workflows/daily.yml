@@ -32,6 +32,9 @@ jobs:
       - name: Crypto paper desk
         run: python tools/run.py tools/paper.py daily
 
+      - name: Bitcoin trend sleeve
+        run: python tools/run.py tools/btc_trend.py daily
+
       - name: Sports paper desk
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

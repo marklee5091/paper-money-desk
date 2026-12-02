@@ -28,7 +28,8 @@ RULES = {
     "wind_stake_pct": 2.0,        # ~quarter Kelly for a ~8% edge at -110
     "bet_window_h": 48,           # only bet once kickoff is within 48h (forecast is reliable)
     "value_edge": 0.04,           # bet when the best Ontario price beats Pinnacle's fair price by 4%+
-    "value_max_odds": 3.0,        # skip longshots: worst returns in every sport tested
+    "value_max_odds": 6.0,        # value bets at 3.0-6.0 made money in both periods; longer odds were a coin flip
+    "min_credits": 40,            # stop calling the odds service when this few monthly credits remain
     "value_max_edge": 0.10,       # bigger "edges" are almost always stale or mismatched prices
     "value_stake_pct": 1.0,
     "max_daily_risk_pct": 10.0,   # never stake more than 10% of bankroll on one day's bets
@@ -202,6 +203,10 @@ VALUE_SPORTS = {
     "soccer_epl": ("Premier League", "soccer/eng.1"), "soccer_efl_champ": ("Championship", "soccer/eng.2"),
     "soccer_germany_bundesliga": ("Bundesliga", "soccer/ger.1"), "soccer_spain_la_liga": ("La Liga", "soccer/esp.1"),
     "soccer_italy_serie_a": ("Serie A", "soccer/ita.1"),
+    "soccer_france_ligue_one": ("Ligue 1", "soccer/fra.1"), "soccer_netherlands_eredivisie": ("Eredivisie", "soccer/ned.1"),
+    "soccer_portugal_primeira_liga": ("Primeira Liga", "soccer/por.1"),
+    "soccer_uefa_champs_league": ("Champions League", "soccer/uefa.champions"),
+    "basketball_ncaab": ("College basketball", "basketball/mens-college-basketball"),
 }
 BOOK_NAMES = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "betrivers": "BetRivers",
               "williamhill_us": "Caesars", "betway": "Betway", "sport888": "888sport", "unibet_eu": "Unibet", "leovegas": "LeoVegas"}
@@ -231,6 +236,10 @@ def value_scan(p, log, key):
     for sport, (label, _) in VALUE_SPORTS.items():
         if sport not in active:
             continue
+        left = p.get("odds_credits_left")
+        if left is not None and str(left).isdigit() and int(left) < RULES["min_credits"]:
+            log.append(f"Odds credits low ({left} left this month): skipped the rest of today's value scan.")
+            break
         try:
             events, remaining = odds_get(f"sports/{sport}/odds", key, markets="h2h", oddsFormat="decimal",
                                          bookmakers=",".join(["pinnacle"] + ONTARIO_BOOKS))
@@ -316,7 +325,7 @@ def value_settle(p, log):
         for d in sorted({(ko - dt.timedelta(hours=8)).strftime("%Y%m%d"), ko.strftime("%Y%m%d")}):
             if (path, d) not in cache:
                 try:
-                    cache[(path, d)] = get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d}").get("events", [])
+                    cache[(path, d)] = get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d}" + ("&groups=50&limit=400" if "college" in path else "")).get("events", [])
                 except Exception:
                     cache[(path, d)] = []
             for e in cache[(path, d)]:

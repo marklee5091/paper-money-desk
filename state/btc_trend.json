@@ -1,0 +1,30 @@
+{
+  "started": "2026-12-02T18:21:00.116367+00:00",
+  "start_cash": 500,
+  "cash": 500,
+  "btc": 0.0,
+  "btc_start": 59529.7,
+  "trades": [],
+  "history": [
+    {
+      "time": "2026-12-02T18:21:00.116392+00:00",
+      "value": 500,
+      "btc_price": 59529.7
+    },
+    {
+      "time": "2026-12-02T18:21:01.105554+00:00",
+      "value": 500.0,
+      "btc_price": 59529.7
+    }
+  ],
+  "rule": "BTC above 50-day average",
+  "last": {
+    "time": "2026-12-02T18:21:01.105535+00:00",
+    "price": 59529.7,
+    "last_close": 59636.3,
+    "avg": 72397.196,
+    "above": false,
+    "close_day": "2026-12-01",
+    "note": "BTC close 59,636 vs 50-day average 72,397 (below). Staying in cash."
+  }
+}

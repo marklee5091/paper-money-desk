@@ -151,7 +151,7 @@ body {
 .pm-bad { color: var(--color-bad) !important; }
 .pm-warn { color: var(--color-warn) !important; }
 
-.pm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-md); }
+.pm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
 .pm-tile { font: inherit; color: inherit; text-align: left; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: var(--cds-pad-lg); display: grid; gap: 6px; cursor: pointer; min-width: 0; }
 .pm-tile:hover { border-color: var(--color-fg-muted); }
 .pm-tile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
@@ -256,9 +256,14 @@ body {
 
     <div class="pm-tiles">
       <button type="button" class="pm-tile" data-go="crypto" id="tile-crypto">
-        <span class="pm-tile-name"><span>Crypto</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-name"><span>Crypto breakouts</span><span aria-hidden="true">›</span></span>
         <span class="pm-tile-val" data-draw="t-crypto" data-source="summary" data-field="equity" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-crypto-chg" data-source="summary" data-field="total_pnl" data-row="0">—</span>
+      </button>
+      <button type="button" class="pm-tile" data-go="crypto" id="tile-trend">
+        <span class="pm-tile-name"><span>Bitcoin trend</span><span aria-hidden="true">›</span></span>
+        <span class="pm-tile-val" data-draw="t-trend" data-source="trend_summary" data-field="value" data-row="0">—</span>
+        <span class="pm-tile-chg" data-draw="t-trend-chg" data-source="trend_summary" data-field="pnl" data-row="0">—</span>
       </button>
       <button type="button" class="pm-tile" data-go="sports" id="tile-sports">
         <span class="pm-tile-name"><span>Sports</span><span aria-hidden="true">›</span></span>
@@ -279,14 +284,14 @@ body {
 
     <div class="pm-card" id="activity">
       <div class="pm-h-row"><h2 class="pm-h">Recent activity</h2><span>Trades and bets</span></div>
-      <div class="pm-list" data-draw="activity" data-source="trades sports_bets"></div>
+      <div class="pm-list" data-draw="activity" data-source="trades sports_bets trend_trades"></div>
     </div>
   </section>
 
   <!-- CRYPTO -->
   <section class="pm-panel" id="crypto" data-tab-panel="crypto" role="tabpanel" aria-labelledby="tab-crypto" hidden>
     <div class="pm-hero">
-      <span class="pm-label">Crypto account</span>
+      <span class="pm-label">Crypto breakout account</span>
       <span class="pm-big" data-draw="c-equity" data-source="summary" data-field="equity" data-row="0">—</span>
       <p class="pm-sub"><span class="pm-chg" data-draw="c-pnl" data-source="summary" data-field="total_pnl" data-row="0">—</span> (<span data-draw="c-ret" data-source="summary" data-field="return_pct" data-row="0">—</span>) · Bitcoin held: <b data-draw="c-btc" data-source="summary" data-field="btc_hold_pct" data-row="0">—</b></p>
     </div>
@@ -294,6 +299,17 @@ body {
     <div class="pm-card" id="market">
       <div class="pm-h-row"><h2 class="pm-h">Market</h2><span class="pm-chip" data-draw="c-zone" data-source="summary" data-field="regime_zone" data-row="0">—</span></div>
       <p class="pm-sub" data-draw="c-zone-text" data-source="summary">—</p>
+    </div>
+
+    <div class="pm-card" id="trend">
+      <div class="pm-h-row"><h2 class="pm-h">Bitcoin trend sleeve</h2><span class="pm-chip" data-draw="tr-chip" data-source="trend_summary" data-field="holding" data-row="0">—</span></div>
+      <p class="pm-sub">Holds Bitcoin while it closes above its 50-day average, cash otherwise, checked every morning. Separate $500.</p>
+      <div class="pm-stats">
+        <div class="pm-stat"><span>Value</span><span data-draw="tr-val" data-source="trend_summary" data-field="value" data-row="0">—</span></div>
+        <div class="pm-stat"><span>Bitcoin</span><span data-draw="tr-px" data-source="trend_summary" data-field="btc_price" data-row="0">—</span></div>
+        <div class="pm-stat"><span>50-day avg</span><span data-draw="tr-avg" data-source="trend_summary" data-field="avg50" data-row="0">—</span></div>
+      </div>
+      <div class="pm-list" data-draw="tr-trades" data-source="trend_trades"></div>
     </div>
 
     <div class="pm-card" id="crypto-chart">
@@ -383,15 +399,16 @@ body {
         <li>No buying while the whole market is risk-off.</li>
         <li>Each trade risks 1% of the account (0.5% in a neutral market). The stop limits the loss, the target is twice the risk, and trades close after 14 days.</li>
         <li>Pauses after losing 2% in a day, 5% in a week, or 8% in a month.</li>
+        <li>Bitcoin trend sleeve: holds Bitcoin while it closes above its 50-day average, cash below. From 2024 on it made +69% against +35% for just holding, with smaller drops. No shorting: the inverse-Bitcoin test added risk for little gain.</li>
       </ul>
     </div>
     <div class="pm-card">
       <h2 class="pm-h">Sports rules</h2>
       <ul class="pm-info">
         <li>NFL: bets the Under when 15+ mph wind is forecast at an open-air stadium. It won 55.9% of the time from 2016 to 2025.</li>
-        <li>Value bets: NHL, NBA, NFL, MLB and 5 soccer leagues. Bets when the best Ontario sportsbook pays at least 4% more than Pinnacle's fair price, at odds of 3.0 or shorter. Off until an odds key is added.</li>
+        <li>Value bets: NHL, NBA, NFL, MLB, college basketball, the Champions League and 8 soccer leagues. Bets when the best Ontario sportsbook pays at least 4% more than Pinnacle's fair price, at odds of 6.0 or shorter. Gaps over 10% are treated as bad data.</li>
         <li>Value bets are judged by whether they got a better price than the final odds before the game. Over 100+ bets that's the clearest sign of real skill.</li>
-        <li>Tennis and longshots are skipped. Both lost money in testing.</li>
+        <li>Tennis, longshots and a multi-factor model (ratings, rest, injuries, form) were tested and skipped. Sportsbooks already price those factors in, so they lost money.</li>
         <li>2% of the bankroll per NFL wind bet, 1% per value bet, never more than 10% riding at once.</li>
       </ul>
     </div>
@@ -416,17 +433,19 @@ dash.loader('sports_summary', { description: 'Takes the sports bankroll summary 
 dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note'], rows: answer.sports_bets || [] }) });
 dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
+dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
+dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
 dash.loader('crypto_research', { description: 'Takes the crypto backtest and strategy research table from desk.json.', fn: ({ answer }) => answer.crypto_research || [] });
 
 dash.calc('totals', {
-  inputs: ['summary', 'sports_summary'],
+  inputs: ['summary', 'sports_summary', 'trend_summary'],
   title: 'Total paper money',
   description: 'Crypto account value plus sports bankroll, and the change from what both started with.',
-  fn: (crypto, sports) => {
-    const c = crypto[0], s = sports[0];
+  fn: (crypto, sports, trend) => {
+    const c = crypto[0], s = sports[0], t = trend[0];
     if (!c) return [];
-    const total = c.equity + (s ? s.bankroll : 0);
-    const start = c.start_cash + (s ? s.start : 0);
+    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0);
+    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0);
     return [{ total: Math.round(total * 100) / 100, start, pnl: Math.round((total - start) * 100) / 100 }];
   },
 });
@@ -488,6 +507,24 @@ dash.calc('totals', {
   fig('h-asof', 'summary', (el, r) => { el.textContent = d3.timeFormat('%b %-d at %-I:%M %p')(d3.isoParse(r.as_of)); });
   fig('t-crypto', 'summary', (el, r) => { el.textContent = usd(r.equity); });
   fig('t-crypto-chg', 'summary', (el, r) => { el.textContent = susd(r.total_pnl) + ' (' + pct(r.return_pct, 1) + ')'; tone(el, r.total_pnl); });
+  fig('t-trend', 'trend_summary', (el, r) => { el.textContent = usd(r.value); });
+  fig('t-trend-chg', 'trend_summary', (el, r) => { el.textContent = susd(r.pnl) + ' · ' + r.holding; tone(el, r.pnl); });
+  fig('tr-chip', 'trend_summary', (el, r) => { el.textContent = r.holding === 'Bitcoin' ? 'Holding Bitcoin' : 'In cash'; el.className = 'pm-chip ' + (r.holding === 'Bitcoin' ? 'is-ok' : 'is-mute'); });
+  fig('tr-val', 'trend_summary', (el, r) => { el.textContent = usd(r.value); tone(el, r.pnl); });
+  fig('tr-px', 'trend_summary', (el, r) => { el.textContent = price(r.btc_price); });
+  fig('tr-avg', 'trend_summary', (el, r) => { el.textContent = price(r.avg50); });
+  dash.draw('tr-trades', (el) => {
+    const t = dash.data('trend_trades'); el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = '—'; return; }
+    if (!t.data.length) { el.appendChild(mk('p', 'pm-empty', 'No trades yet. It buys the morning after Bitcoin closes back above its 50-day average.')); return; }
+    t.data.slice().reverse().forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', r.side === 'Sell' && r.pnl != null ? susd(r.pnl) : r.side);
+      if (r.side === 'Sell' && r.pnl != null) { tone(v, r.pnl); markEl(v, 'trend_trades', 'pnl', 'id=' + encodeURIComponent(r.id)); }
+      row.append(mk('span', 'pm-item-title', r.side + ' at ' + price(r.price)), v, mk('span', 'pm-item-sub', when(r.time) + ' · ' + r.why));
+      el.appendChild(row);
+    });
+  });
   fig('t-sports', 'sports_summary', (el, r) => { el.textContent = usd(r.bankroll); });
   fig('t-sports-chg', 'sports_summary', (el, r) => { el.textContent = susd(r.pnl) + (r.roi == null ? '' : ' (' + pct(r.roi, 1) + ')'); tone(el, r.pnl); });
   fig('c-equity', 'summary', (el, r) => { el.textContent = usd(r.equity); });
@@ -517,9 +554,11 @@ dash.calc('totals', {
   // ---------------- home status sentences
   dash.draw('s-crypto', (el) => {
     const r = first('summary'); if (!r) { el.textContent = '—'; return; }
-    el.textContent = r.open_trades > 0 ? `${r.open_trades} open trade${r.open_trades > 1 ? 's' : ''}. Market is ${zoneName(r.regime_zone).toLowerCase()}.`
-      : r.regime_zone === 'RISK_OFF' ? 'Holding cash. The market is risk-off, so no new trades.'
-      : 'Watching for breakouts. No coin has triggered a buy yet.';
+    const t = first('trend_summary');
+    const trend = t ? (t.holding === 'Bitcoin' ? ' Bitcoin trend sleeve: holding Bitcoin.' : ' Bitcoin trend sleeve: in cash until Bitcoin closes above ' + price(t.avg50) + '.') : '';
+    el.textContent = (r.open_trades > 0 ? `${r.open_trades} open breakout trade${r.open_trades > 1 ? 's' : ''}.`
+      : r.regime_zone === 'RISK_OFF' ? 'Breakouts: holding cash, the market is risk-off.'
+      : 'Breakouts: watching, no coin has triggered yet.') + trend;
   });
   dash.draw('s-sports', (el) => {
     const r = first('sports_summary'); const w = dash.data('sports_watch');
@@ -531,12 +570,13 @@ dash.calc('totals', {
 
   // ---------------- activity feed
   dash.draw('activity', (el) => {
-    const t = dash.data('trades'), b = dash.data('sports_bets');
+    const t = dash.data('trades'), b = dash.data('sports_bets'), tt = dash.data('trend_trades');
     el.replaceChildren();
     if (t.status !== 'ok' || b.status !== 'ok') { el.textContent = '—'; return; }
     const items = [];
     t.data.forEach((r) => items.push({ at: r.status === 'Open' ? r.entry_time : r.exit_time, title: (r.status === 'Open' ? 'Bought ' : 'Sold ') + r.symbol, sub: r.status === 'Open' ? r.why : r.result, v: r.pnl, src: 'trades', key: r.id }));
     b.data.forEach((r) => items.push({ at: r.status === 'Open' ? r.kickoff : r.settled, title: r.game + ': ' + r.pick, sub: r.status === 'Open' ? 'Open · ' + usd(r.stake) + ' at ' + d3.format('.2f')(r.odds) : r.result + ' · ' + (r.note || ''), v: r.status === 'Open' ? null : r.pnl, src: 'sports_bets', key: r.id }));
+    if (tt.status === 'ok') tt.data.forEach((r) => items.push({ at: r.time, title: (r.side === 'Buy' ? 'Bought' : 'Sold') + ' Bitcoin (trend)', sub: r.why, v: r.side === 'Sell' ? r.pnl : null, src: 'trend_trades', key: r.id }));
     items.sort((a, c) => (a.at < c.at ? 1 : -1));
     if (!items.length) { el.appendChild(mk('p', 'pm-empty', 'Nothing yet. Trades and bets show up here as soon as the desk makes them.')); return; }
     items.slice(0, 8).forEach((i) => {
