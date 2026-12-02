@@ -229,6 +229,8 @@ def sports_and_research():
                              status="Open" if b["status"] == "open" else "Settled", result=b["result"] or "Pending",
                              pnl=r2(b["pnl"]), running=r2(run) if b["status"] == "settled" else None,
                              settled=(b.get("settled") or "")[:16].replace("T", " "), why=b["why"],
+                             chance=r2((b.get("close_fair") or b.get("fair_prob")) * 100, 1) if (b.get("close_fair") or b.get("fair_prob")) else
+                             (55.9 if b.get("strategy") == "Wind under" else None),
                              note=b.get("result_note", "")))
         out["sports_bets"] = bets
         out["sports_watch"] = [dict(game=w["game"], venue=w["venue"], kickoff=w["kickoff"][:16].replace("T", " "),
@@ -297,6 +299,12 @@ def sports_and_research():
     out["risk_settings"] = [dict(kind=k, on="Yes" if cfg[k]["on"] else "No", level=cfg[k]["level"], effective=RISK.level(k)) for k in ("crypto", "sports")]
     out["risk_levels"] = [dict(kind=k, level=l, **{key: vals[l - 1] for key, vals in RISK.LEVELS[k].items()})
                           for k in ("crypto", "sports") for l in range(1, 11)]
+    for r in read_json("reports", "sports", "early_odds_model.json") or []:
+        if r["w"] in (0.0, 0.35) and r["edge"] == 0.04 and r["book"] == "B365":
+            out["sports_research"].append(dict(
+                market="Soccer", strategy=("Market only" if r["w"] == 0 else "Model from past results") + f" vs early odds, {r['tier'].lower()}",
+                design_bets=r["design_n"], design_roi=r2(r["design_roi"]), test_bets=r["test_n"], test_roi=r2(r["test_roi"]),
+                verdict="Beat closing odds (basis for value bets)" if r["w"] == 0 else f"No edge: line moved against it ({r['test_clv']:+.1f}%)"))
     t = read_json("state", "btc_trend.json")
     if t:
         last = t.get("last", {})

@@ -386,7 +386,7 @@ dash.loader('watchlist', { description: 'Takes the ranked watchlist from desk.js
 dash.loader('prices', { description: 'Takes 180 days of daily closes and moving averages per coin from desk.json.', fn: ({ answer }) => answer.prices });
 dash.loader('regime', { description: 'Takes the six market regime components from desk.json.', fn: ({ answer }) => answer.regime });
 dash.loader('sports_summary', { description: 'Takes the sports bankroll summary row from desk.json.', fn: ({ answer }) => answer.sports_summary || [] });
-dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note'], rows: answer.sports_bets || [] }) });
+dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance'], rows: answer.sports_bets || [] }) });
 dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
@@ -666,7 +666,8 @@ dash.calc('totals', {
     open.forEach((r) => {
       const row = mk('div', 'pm-item');
       row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), markEl(mk('span', 'pm-item-val', usd(r.stake)), 'sports_bets', 'stake', 'id=' + encodeURIComponent(r.id)),
-        mk('span', 'pm-item-sub', `${when(r.kickoff)} · odds ${d3.format('.2f')(r.odds)} at ${r.book}. ${r.why}`));
+        mk('span', 'pm-item-sub', `${when(r.kickoff)} · odds ${d3.format('.2f')(r.odds)} at ${r.book}` +
+          (r.chance != null ? ` · real chance to win ${d3.format('.0f')(r.chance)}% (break-even ${d3.format('.0f')(100 / r.odds)}%)` : '') + `. ${r.why}`));
       el.appendChild(row);
     });
   });
@@ -678,7 +679,7 @@ dash.calc('totals', {
     done.forEach((r) => {
       const row = mk('div', 'pm-item');
       const v = markEl(mk('span', 'pm-item-val', susd(r.pnl)), 'sports_bets', 'pnl', 'id=' + encodeURIComponent(r.id)); tone(v, r.pnl);
-      row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), v, mk('span', 'pm-item-sub', `${r.result} · ${r.note || ''} · ${usd(r.stake)} at ${d3.format('.2f')(r.odds)}`));
+      row.append(mk('span', 'pm-item-title', r.game + ' · ' + r.pick), v, mk('span', 'pm-item-sub', `${r.result} · ${r.note || ''} · ${usd(r.stake)} at ${d3.format('.2f')(r.odds)}` + (r.chance != null ? ` · chance was ${d3.format('.0f')(r.chance)}%` : '')));
       el.appendChild(row);
     });
   });
