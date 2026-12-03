@@ -20,14 +20,21 @@
       "book": "BetRivers",
       "stake": 5.0,
       "placed": "2026-12-02T20:11:49.603420+00:00",
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -5.0,
       "fair_prob": 0.2419,
       "close_fair": 0.2515,
       "why": "BetRivers pays 4.35; Pinnacle's fair price is 4.13 (24% chance), a 5.2% edge.",
       "stake_pct": 0.905,
-      "min_odds": 4.28
+      "min_odds": 4.28,
+      "final": {
+        "home": 116.0,
+        "away": 101.0
+      },
+      "settled": "2026-12-03T14:21:45.172552+00:00",
+      "result_note": "Phoenix Suns 116-101 Sacramento Kings",
+      "clv": 0.094
     },
     {
       "id": "val-28546d4aefd5efb320c2d2ceee11b66d-Brighton and Hove Albion",
@@ -179,14 +186,21 @@
       "stake": 7.5,
       "placed": "2026-12-02T20:31:54.065519+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -7.5,
       "fair_prob": 0.1611,
       "close_fair": 0.1611,
       "why": "Betway pays 6.50; Pinnacle's fair price is 6.21 (16% chance), a 4.7% edge.",
       "stake_pct": 1.357,
-      "min_odds": 6.43
+      "min_odds": 6.43,
+      "final": {
+        "home": 75.0,
+        "away": 72.0
+      },
+      "settled": "2026-12-03T14:21:45.385212+00:00",
+      "result_note": "Texas A&M Aggies 75-72 Stanford Cardinal",
+      "clv": 0.0472
     },
     {
       "id": "val-b907929fdd00ef3bb1cc03617b96f91b-Pacific Tigers",
@@ -207,14 +221,77 @@
       "stake": 7.5,
       "placed": "2026-12-02T20:31:54.065556+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -7.5,
       "fair_prob": 0.1532,
       "close_fair": 0.1479,
       "why": "Betway pays 7.00; Pinnacle's fair price is 6.53 (15% chance), a 7.3% edge.",
       "stake_pct": 1.357,
-      "min_odds": 6.76
+      "min_odds": 6.76,
+      "final": {
+        "home": 79.0,
+        "away": 64.0
+      },
+      "settled": "2026-12-03T14:21:45.386192+00:00",
+      "result_note": "Nevada Wolf Pack 79-64 Pacific Tigers",
+      "clv": 0.0353
+    },
+    {
+      "id": "val-c14dc8860e39223b7045b729d803006e-UT Rio Grande Valley Vaqueros",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "c14dc8860e39223b7045b729d803006e",
+      "sport_key": "basketball_ncaab",
+      "home": "Nicholls St Colonels",
+      "away": "UT Rio Grande Valley Vaqueros",
+      "game": "UT Rio Grande Valley Vaqueros @ Nicholls St Colonels",
+      "kickoff": "2026-12-04T01:00:00Z",
+      "pick": "UT Rio Grande Valley Vaqueros",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 1.85,
+      "book": "BetMGM",
+      "stake": 17.27,
+      "placed": "2026-12-03T14:21:47.596796+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.5703,
+      "close_fair": 0.5703,
+      "why": "BetMGM pays 1.85; Pinnacle's fair price is 1.75 (57% chance), a 5.5% edge. Stake sized to the edge (50% Kelly).",
+      "stake_pct": 3.242,
+      "min_odds": 1.82
+    },
+    {
+      "id": "val-8710b631f69438db26a552b01d05929e-Washington Wizards",
+      "sport": "NBA",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "8710b631f69438db26a552b01d05929e",
+      "sport_key": "basketball_nba",
+      "home": "Miami Heat",
+      "away": "Washington Wizards",
+      "game": "Washington Wizards @ Miami Heat",
+      "kickoff": "2026-12-04T00:40:00Z",
+      "pick": "Washington Wizards",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 4.8,
+      "book": "BetRivers",
+      "stake": 2.72,
+      "placed": "2026-12-03T14:21:47.902316+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.2164,
+      "close_fair": 0.2164,
+      "why": "BetRivers pays 4.80; Pinnacle's fair price is 4.62 (22% chance), a 3.9% edge. Stake sized to the edge (50% Kelly).",
+      "stake_pct": 0.511,
+      "min_odds": 4.79
     }
   ],
   "watch": {
@@ -319,7 +396,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-02T21:02:33.618842+00:00",
-  "odds_credits_left": "440",
+  "odds_credits_left": "432",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -512,10 +589,13 @@
     "budget": 13
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-03T02:43:39.654237+00:00",
-    "basketball_nba": "2026-12-03T02:43:39.899671+00:00",
-    "soccer_epl": "2026-12-03T02:43:40.036361+00:00",
-    "icehockey_nhl": "2026-12-03T02:43:40.213555+00:00",
-    "americanfootball_nfl": "2026-12-03T02:43:40.369768+00:00"
+    "basketball_ncaab": "2026-12-03T14:21:47.596627+00:00",
+    "basketball_nba": "2026-12-03T14:21:47.902258+00:00",
+    "soccer_epl": "2026-12-03T14:21:47.462476+00:00",
+    "icehockey_nhl": "2026-12-03T14:21:47.798182+00:00",
+    "americanfootball_nfl": "2026-12-03T14:21:48.075498+00:00",
+    "soccer_netherlands_eredivisie": "2026-12-03T14:21:48.223832+00:00",
+    "soccer_germany_bundesliga": "2026-12-03T14:21:48.330890+00:00",
+    "soccer_france_ligue_one": "2026-12-03T14:21:48.430886+00:00"
   }
 }
