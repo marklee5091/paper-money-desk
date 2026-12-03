@@ -25,7 +25,9 @@
       "pnl": 0.0,
       "fair_prob": 0.2419,
       "close_fair": 0.2515,
-      "why": "BetRivers pays 4.35; Pinnacle's fair price is 4.13 (24% chance), a 5.2% edge."
+      "why": "BetRivers pays 4.35; Pinnacle's fair price is 4.13 (24% chance), a 5.2% edge.",
+      "stake_pct": 0.905,
+      "min_odds": 4.28
     },
     {
       "id": "val-28546d4aefd5efb320c2d2ceee11b66d-Brighton and Hove Albion",
@@ -182,7 +184,9 @@
       "pnl": 0.0,
       "fair_prob": 0.1611,
       "close_fair": 0.1611,
-      "why": "Betway pays 6.50; Pinnacle's fair price is 6.21 (16% chance), a 4.7% edge."
+      "why": "Betway pays 6.50; Pinnacle's fair price is 6.21 (16% chance), a 4.7% edge.",
+      "stake_pct": 1.357,
+      "min_odds": 6.43
     },
     {
       "id": "val-b907929fdd00ef3bb1cc03617b96f91b-Pacific Tigers",
@@ -208,7 +212,9 @@
       "pnl": 0.0,
       "fair_prob": 0.1532,
       "close_fair": 0.1479,
-      "why": "Betway pays 7.00; Pinnacle's fair price is 6.53 (15% chance), a 7.3% edge."
+      "why": "Betway pays 7.00; Pinnacle's fair price is 6.53 (15% chance), a 7.3% edge.",
+      "stake_pct": 1.357,
+      "min_odds": 6.76
     }
   ],
   "watch": {
