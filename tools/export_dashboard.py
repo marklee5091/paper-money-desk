@@ -212,7 +212,9 @@ def bet_look(b, s):
     home, away = b.get("home"), b.get("away")
     if not home and " @ " in b.get("game", ""):
         away, home = b["game"].split(" @ ", 1)
+    import risk as RISK
     out = dict(family=fam, group=group, payout=r2(b["stake"] * b["odds_decimal"]), to_win=r2(b["stake"] * (b["odds_decimal"] - 1)),
+               stake_pct=b.get("stake_pct"), min_odds=b.get("min_odds"), book_link=RISK.book_link(b.get("book")),
                home_logo=None, away_logo=None, home_name=home, away_name=away, legs_text="",
                espn_path=path, kickoff_iso=b["kickoff"], espn_event=b.get("event_id"),
                bet_type={"Wind under": "under", "Prop value": "prop", "Value parlay": "parlay"}.get(b.get("strategy"), "moneyline"),
@@ -349,6 +351,17 @@ def sports_and_research():
     import risk as RISK
     cfg = RISK.load()
     out["risk_settings"] = [dict(kind=k, on="Yes" if cfg[k]["on"] else "No", level=cfg[k]["level"], effective=RISK.level(k)) for k in ("crypto", "sports")]
+    import real as REAL
+    ex = RISK.extras()
+    rr = REAL.resolved()
+    done = [x for x in rr if x["status"] == "Settled"]
+    out["money"] = [dict(mode=ex["money"]["mode"], real_start=ex["money"]["real_start"], real_bankroll=REAL.bankroll(ex["money"]["real_start"], rr),
+                         real_pnl=r2(sum(x["pnl"] for x in rr)), real_staked=r2(sum(x["stake"] for x in done)),
+                         won=sum(1 for x in done if x["result"] == "Won"), lost=sum(1 for x in done if x["result"] == "Lost"),
+                         open=sum(1 for x in rr if x["status"] == "Open"), open_stake=r2(sum(x["stake"] for x in rr if x["status"] == "Open")))]
+    out["real_bets"] = [dict(id=x["id"], odds=x["odds"], stake=x["stake"], placed=x["placed"], status=x["status"], result=x["result"],
+                             pnl=r2(x["pnl"]), pick=x["pick"], game=x["game"], book=x["book"], kickoff=x["kickoff"], sport=x["sport"]) for x in rr]
+    out["chart_from"] = [dict(crypto=ex["charts"]["crypto_from"], sports=ex["charts"]["sports_from"])]
     chosen = set(RISK.books())
     out["books"] = [dict(id=i, name=n, feed="Yes" if o else "No", on="Yes" if i in chosen else "No") for i, n, o in RISK.BOOKS]
     out["risk_levels"] = [dict(kind=k, level=l, **{key: vals[l - 1] for key, vals in RISK.LEVELS[k].items()})

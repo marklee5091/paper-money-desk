@@ -46,6 +46,34 @@ BOOKS = [
     ("bet99", "BET99", None), ("tonybet", "TonyBet", None), ("betano", "Betano", None),
 ]
 BOOK_IDS = [b[0] for b in BOOKS]
+# Ontario sites (open the app on a phone that has it). None = site didn't load when checked.
+BOOK_LINKS = {
+    "fanduel": "https://on.sportsbook.fanduel.ca/", "draftkings": "https://sportsbook.draftkings.com/",
+    "betmgm": "https://www.on.betmgm.ca/en/sports", "caesars": "https://sportsbook.caesars.com/ca/on/bet",
+    "betrivers": "https://on.betrivers.ca/", "betway": "https://betway.ca/", "888sport": "https://www.888sport.ca/",
+    "leovegas": "https://www.leovegas.ca/en-ca/betting", "betvictor": "https://www.betvictor.com/en-on/sports",
+    "ballybet": "https://play.ballybet.ca/", "bet365": "https://www.on.bet365.ca/", "thescore": "https://www.thescore.bet/",
+    "pointsbet": "https://on.pointsbet.ca/", "sportsinteraction": "https://www.sportsinteraction.com/",
+    "proline": "https://www.olg.ca/en/sports/proline.html", "northstar": "https://www.northstarbets.ca/",
+    "bet99": "https://bet99.com/en/sports", "tonybet": "https://tonybet.ca/sport", "betano": "https://www.betano.ca/",
+}
+NAME_TO_ID = {n.lower(): i for i, n, _ in BOOKS}
+NAME_TO_ID.update({"caesars": "caesars", "unibet": "unibet"})
+
+
+def book_link(name):
+    return BOOK_LINKS.get(NAME_TO_ID.get((name or "").lower(), ""))
+
+
+def extras():
+    """Money mode (paper/real), real starting bankroll, and chart fresh-start times."""
+    try:
+        c = json.load(open(PATH, encoding="utf-8"))
+    except (OSError, ValueError):
+        c = {}
+    m, ch = c.get("money") or {}, c.get("charts") or {}
+    return {"money": {"mode": "real" if m.get("mode") == "real" else "paper", "real_start": float(m.get("real_start") or 0)},
+            "charts": {"crypto_from": ch.get("crypto_from") or None, "sports_from": ch.get("sports_from") or None}}
 DEFAULT_BOOKS = ["fanduel", "draftkings", "betmgm", "caesars", "betrivers", "betway", "888sport", "leovegas", "unibet"]
 
 
@@ -104,6 +132,9 @@ def save(cfg):
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
     clean = {k: {"on": bool(cfg[k]["on"]), "level": min(10, max(1, int(cfg[k]["level"])))} for k in DEFAULT}
     clean["books"] = [b for b in BOOK_IDS if b in cfg.get("books", books())]
+    ex = extras()
+    clean["money"] = cfg.get("money", ex["money"])
+    clean["charts"] = cfg.get("charts", ex["charts"])
     json.dump(clean, open(PATH, "w", encoding="utf-8"), indent=2)
     return clean
 
@@ -112,10 +143,29 @@ def parse_issue(body):
     """Read 'crypto_on: true / crypto_level: 7 / sports_on: ... / sports_level: ...' from a GitHub issue."""
     cfg = load()
     cfg["books"] = books()
+    ex = extras()
+    cfg["money"], cfg["charts"] = dict(ex["money"]), dict(ex["charts"])
     for line in (body or "").splitlines():
         if ":" not in line:
             continue
         k, v = (x.strip().lower() for x in line.split(":", 1))
+        if k == "money_mode" and v in ("paper", "real"):
+            cfg["money"]["mode"] = v
+        elif k == "real_start":
+            try:
+                cfg["money"]["real_start"] = max(0.0, min(1e6, round(float(v.replace("$", "").replace(",", "")), 2)))
+            except ValueError:
+                pass
+        elif k in ("crypto_chart_from", "sports_chart_from"):
+            import datetime as _dt
+            key = k.replace("_chart", "")
+            if v in ("", "none", "all"):
+                cfg["charts"][key] = None
+            else:
+                try:
+                    cfg["charts"][key] = _dt.datetime.fromisoformat(v.upper().replace("Z", "+00:00")).isoformat()
+                except ValueError:
+                    pass
         if k == "books":
             cfg["books"] = [b for b in BOOK_IDS if b in {x.strip() for x in v.split(",")}]
         for kind in ("crypto", "sports"):

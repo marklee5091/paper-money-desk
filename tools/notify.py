@@ -10,6 +10,7 @@ Run via: python tools/run.py tools/notify.py <snap|send|fail>
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -83,18 +84,59 @@ def title_for(c):
     return t
 
 
-def push(title, body, tags="chart_with_upwards_trend", priority="default"):
+def push(title, body, tags="chart_with_upwards_trend", priority="default", click=APP, actions=None):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not topic:
-        print("NTFY_TOPIC not set; alert not sent:\n" + title + "\n" + body)
+        print("NTFY_TOPIC not set; alert not sent:\n" + title + "\n" + body + ("\nActions: " + actions if actions else ""))
         return
-    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"), method="POST", headers={
-        "Title": title.encode("ascii", "ignore").decode(), "Tags": tags, "Priority": priority, "Click": APP})
+    headers = {"Title": title.encode("ascii", "ignore").decode(), "Tags": tags, "Priority": priority, "Click": click}
+    if actions:
+        headers["Actions"] = actions.encode("ascii", "ignore").decode()
+    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"), method="POST", headers=headers)
     try:
         urllib.request.urlopen(req, timeout=20).read()
         print("Alert sent: " + title)
     except Exception as ex:  # never fail a run over an alert
         print(f"Alert failed: {ex}")
+
+
+def real_bet_alerts(before):
+    """Real-money mode: one alert per new bet, with the real stake, the lowest odds worth taking,
+    a button that opens the sportsbook and one that opens the app's "I placed it" form."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import risk as RISK
+    import real as REAL
+    money = RISK.extras()["money"]
+    if money["mode"] != "real":
+        return
+    bank = REAL.bankroll(money["real_start"])
+    s = _read("sports.json")
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/Toronto")
+    except Exception:
+        tz = None
+    import datetime as dt
+    for b in s.get("bets", []):
+        if b["id"] in before["bets"] or b["status"] != "open":
+            continue
+        stake = round((b.get("stake_pct") or 0) / 100 * bank, 2)
+        if stake < 1:
+            push("Bet skipped: " + b["pick"], f"{b['game']}: the real stake would be under $1 with a ${bank:,.2f} bankroll.", tags="grey_question")
+            continue
+        ko = dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00"))
+        w = ko.astimezone(tz) if tz else ko
+        when = f"{w:%a %b} {w.day}, {w.hour % 12 or 12}:{w:%M %p}" + ("" if tz else " UTC")
+        mn = b.get("min_odds")
+        body = (f"{b['game']} ({b.get('sport', '')}), {when}\n"
+                f"Bet ${stake:,.2f} on {b['pick']} at {b['book']}.\n"
+                f"Desk price {b['odds_decimal']:.2f}." + (f" Take it at {mn:.2f} or better; below that, skip it." if mn else "") +
+                "\nThen tap I placed it.")
+        place = APP + "#place=" + urllib.parse.quote(b["id"])
+        link = RISK.book_link(b["book"])
+        acts = ([f"view, Open {b['book']}, {link}"] if link else []) + [f"view, I placed it, {place}"]
+        push(f"Bet now: {b['pick']} {b['odds_decimal']:.2f}", body, tags="moneybag", priority="high",
+             click=link or place, actions="; ".join(acts))
 
 
 def main():
@@ -113,7 +155,12 @@ def main():
         if not os.path.exists(SNAP):
             print("No snapshot; nothing to compare.")
             return
-        lines, counts = changes(json.load(open(SNAP, encoding="utf-8")))
+        before = json.load(open(SNAP, encoding="utf-8"))
+        try:
+            real_bet_alerts(before)
+        except Exception as ex:  # never fail a run over an alert
+            print(f"Real bet alerts failed: {ex}")
+        lines, counts = changes(before)
         if not lines:
             print("Nothing new; no alert.")
             return

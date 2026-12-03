@@ -227,6 +227,32 @@
 .pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
 .pm-coin summary { min-height: 52px; }
 .pm-foot { padding-bottom: 8px; }
+.pm-fresh { margin: 6px 2px 0; font-size: 13px; color: var(--color-fg-muted); text-align: center; }
+.pm-fresh button { border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; text-decoration: underline; }
+.pm-realbox { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 8%, var(--color-panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent); }
+.pm-realbox p { margin: 0; font-size: 14px; line-height: 1.4; }
+.pm-realbox .pm-warnline { color: var(--color-bad); font-weight: 600; }
+.pm-realbtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.pm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center; }
+.pm-btn.is-main { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; }
+.pm-btn.is-ghost { background: var(--color-panel); color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.pm-btn.is-quiet { background: none; color: var(--color-fg-muted); text-decoration: underline; min-height: 36px; }
+.pm-realform { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pm-realform label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); }
+.pm-realform input { min-height: 44px; border-radius: 10px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); font: inherit; font-size: 17px; padding: 0 10px; width: 100%; box-sizing: border-box; }
+.pm-realform .pm-btn, .pm-realform p { grid-column: 1 / -1; }
+.pm-realtag { font-weight: 700; color: var(--brand); }
+.pm-moneyseg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-bg); }
+.pm-moneyseg button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--color-fg-muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pm-moneyseg button[aria-pressed="true"] { background: var(--color-panel); color: var(--brand); box-shadow: var(--shadow-card); }
+.pm-moneyin { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.pm-moneyin input { min-height: 48px; border-radius: 12px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); font: inherit; font-size: 18px; padding: 0 12px; }
+.pm-chartrow { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border-line); }
+.pm-chartrow:last-child { border-bottom: 0; }
+.pm-chartrow b { font-size: 15px; }
+.pm-chartrow small { grid-column: 1 / -1; color: var(--color-fg-muted); font-size: 13px; }
+.pm-chartrow .pm-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pm-help { font-size: 13px; color: var(--color-fg-muted); margin: 0; }
 .pm-books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pm-book { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: var(--color-bg); font-weight: 600; font-size: 15px; cursor: pointer; }
 .pm-book input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
@@ -371,6 +397,7 @@
       <div class="pm-chart" data-draw="c-chart" data-source="equity summary"></div>
       <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="c-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m" aria-label="6 months">6 mo</button><button type="button" data-range="all">All</button></div>
       <p class="pm-range-chg" data-range-chg="c-chart"></p>
+      <p class="pm-fresh" data-fresh-for="c-chart" hidden></p>
     </div>
 
     <div class="pm-stats" id="crypto-stats">
@@ -411,11 +438,17 @@
 
     <div class="pm-record" id="sports-record" data-draw="p-record" data-source="sports_bets"></div>
 
+    <div class="pm-card pm-realcard" id="real-money" data-real-card hidden>
+      <div class="pm-h-row"><h2 class="pm-h">Real money</h2><span>Bets you placed</span></div>
+      <div data-draw="p-real" data-source="money real_bets"></div>
+    </div>
+
     <div class="pm-card" id="sports-chart" data-sbank-card>
       <h2 class="pm-h">Bankroll over time</h2>
       <div class="pm-chart" data-draw="p-chart" data-source="sports_bets sports_summary"></div>
       <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="p-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m" aria-label="6 months">6 mo</button><button type="button" data-range="all">All</button></div>
       <p class="pm-range-chg" data-range-chg="p-chart"></p>
+      <p class="pm-fresh" data-fresh-for="p-chart" hidden></p>
     </div>
 
     <div class="pm-card" id="sports-open">
@@ -441,7 +474,7 @@
       <h2 class="pm-title">Risk dials</h2>
       <p class="pm-sub">Turn a dial on and pick 1 to 10. Off, or 5, uses the researched rules. Higher means bigger bets and looser filters, which means bigger swings both ways. A higher level doesn't create an edge.</p>
     </div>
-    <div data-draw="risk-ui" data-source="risk_settings risk_levels books"></div>
+    <div data-draw="risk-ui" data-source="risk_settings risk_levels books money chart_from"></div>
     <button type="button" class="pm-save" id="risk-save" disabled>Save on GitHub</button>
     <p class="pm-sub" style="font-size: var(--cds-font-size-caption)">Saving opens GitHub with your settings filled in. Tap <b>Submit new issue</b>. The app shows the change in about a minute, and the desk uses it from its next check (every 30 minutes). Only your GitHub account can change these.</p>
   </section>
@@ -525,12 +558,15 @@ const sportsBets = (answer) => {
   rows.filter((r) => r.status === 'Settled').sort((a, b) => (a.settled < b.settled ? -1 : 1)).forEach((r) => { run += r.pnl || 0; r.running = Math.round(run * 100) / 100; });
   return rows;
 };
-dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json, plus games the phone already sees as Final.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text', 'espn_path', 'kickoff_iso', 'espn_event', 'bet_type', 'line', 'final_home', 'final_away'], rows: sportsBets(answer) }) });
+dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json, plus games the phone already sees as Final.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text', 'espn_path', 'kickoff_iso', 'espn_event', 'bet_type', 'line', 'final_home', 'final_away', 'stake_pct', 'min_odds', 'book_link'], rows: sportsBets(answer) }) });
 dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
 dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
 dash.loader('risk_settings', { description: 'Takes the saved risk dials from desk.json.', fn: ({ answer }) => answer.risk_settings || [] });
+dash.loader('money', { description: 'Takes the money mode (paper or real) and the real-money bankroll from desk.json.', fn: ({ answer }) => answer.money || [] });
+dash.loader('real_bets', { description: 'Takes the real-money bets Mark placed himself from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'odds', 'stake', 'placed', 'status', 'result', 'pnl', 'pick', 'game', 'book', 'kickoff', 'sport'], rows: answer.real_bets || [] }) });
+dash.loader('chart_from', { description: 'Takes the chart fresh-start times from desk.json.', fn: ({ answer }) => answer.chart_from || [] });
 dash.loader('books', { description: 'Takes the Ontario sportsbook apps and which ones Mark has an account with from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'name', 'feed', 'on'], rows: answer.books || [] }) });
 dash.loader('risk_levels', { description: 'Takes what each risk level does from desk.json.', fn: ({ answer }) => answer.risk_levels || [] });
 dash.loader('recap', { description: 'Takes the last-24-hours recap row from desk.json.', fn: ({ answer }) => answer.recap || [] });
@@ -760,17 +796,114 @@ dash.calc('totals', {
     });
   });
 
+  // ---------------- GitHub issue helper (settings, real bets): opens a pre-filled issue Mark submits
+  function openIssue(title, body) {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+    const repo = m ? m[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || '') : 'marklee5091/paper-money-desk';
+    const a = document.createElement('a'); a.href = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  // ---------------- real money
+  const money = () => first('money');
+  const realMode = () => { const m = money(); return !!(m && m.mode === 'real'); };
+  const realBets = () => { const r = dash.data('real_bets'); return new Map(r.status === 'ok' ? r.data.map((x) => [x.id, x]) : []); };
+  const realStake = (r) => {
+    const m = money(), s = first('sports_summary');
+    const pctOf = r.stake_pct != null ? r.stake_pct : (s && s.bankroll ? r.stake / s.bankroll * 100 : 0);
+    return m ? Math.round(pctOf / 100 * m.real_bankroll * 100) / 100 : 0;
+  };
+  dash.onData(() => { document.querySelectorAll('[data-real-card]').forEach((el) => { el.hidden = !realMode(); }); });
+  const realBox = (r) => {
+    const box = mk('div', 'pm-realbox'); box.dataset.realFor = r.id;
+    const placed = realBets().get(r.id);
+    if (placed) {
+      const p = mk('p'); p.append(mk('span', 'pm-realtag', 'Real bet placed: '), usd(placed.stake) + ' at ' + d3.format('.2f')(placed.odds) + (placed.status === 'Settled' ? ' · ' + placed.result + ' ' + susd(placed.pnl) : ''));
+      const undo = mk('button', 'pm-btn is-quiet', 'Remove (I didn\'t place it)'); undo.type = 'button';
+      undo.addEventListener('click', () => openIssue('Real bet', `remove: ${r.id}\n\nSent from the Sharpline app.`));
+      box.append(p, undo);
+      return box;
+    }
+    if (r.status !== 'Open') return null;
+    const stake = realStake(r);
+    const line = mk('p'); line.append(mk('span', 'pm-realtag', 'Real bet: '), (stake >= 1 ? usd(stake) : 'under $1, skip it') + ' on ' + r.pick + ' at ' + r.book + '.');
+    box.appendChild(line);
+    if (r.min_odds) box.appendChild(mk('p', null, `Take it at ${d3.format('.2f')(r.min_odds)} or better. If your app shows less, skip it.`));
+    const btns = mk('div', 'pm-realbtns');
+    if (r.book_link) { const a = mk('a', 'pm-btn is-ghost', 'Open ' + r.book); a.href = r.book_link; a.target = '_blank'; a.rel = 'noopener'; btns.appendChild(a); }
+    const go = mk('button', 'pm-btn is-main', 'I placed it'); go.type = 'button'; btns.appendChild(go);
+    box.appendChild(btns);
+    const form = mk('div', 'pm-realform'); form.hidden = true;
+    const field = (label, val, step) => { const l = mk('label'); const i = mk('input'); i.type = 'number'; i.inputMode = 'decimal'; i.step = step; i.min = '0'; i.value = val; l.append(label, i); return [l, i]; };
+    const [lo, io] = field('Odds you got', d3.format('.2f')(r.odds), '0.01'), [ls, is] = field('Amount you bet ($)', stake >= 1 ? d3.format('.2f')(stake) : '', '0.01');
+    const warn = mk('p', 'pm-warnline');
+    const save = mk('button', 'pm-btn is-main', 'Save real bet on GitHub'); save.type = 'button';
+    const check = () => {
+      const o = +io.value, st = +is.value;
+      warn.textContent = !(o >= 1.01) ? 'Enter the odds (decimal, like 2.45).' : !(st > 0) ? 'Enter the amount you bet.' : (r.min_odds && o < r.min_odds ? `Below ${d3.format('.2f')(r.min_odds)}: the desk would skip this price.` : '');
+      save.disabled = !(o >= 1.01 && st > 0);
+    };
+    io.addEventListener('input', check); is.addEventListener('input', check);
+    save.addEventListener('click', () => openIssue('Real bet', `bet: ${r.id}\nodds: ${+io.value}\nstake: ${+is.value}\n\n${r.pick} (${r.game}) at ${r.book}. Sent from the Sharpline app.`));
+    form.append(lo, ls, warn, save, mk('p', 'pm-help', 'Opens GitHub with this filled in. Tap Submit new issue. It shows here in about a minute.'));
+    go.addEventListener('click', () => { form.hidden = !form.hidden; go.textContent = form.hidden ? 'I placed it' : 'Cancel'; if (!form.hidden) { check(); io.focus(); } });
+    box.appendChild(form);
+    return box;
+  };
+  // alert button "I placed it" opens the app at #place=<bet id>; re-applied after redraws for a few seconds
+  let placeId = null, placeUntil = 0;
+  const applyPlace = () => {
+    if (!placeId || Date.now() > placeUntil) { placeId = null; return; }
+    const box = [...document.querySelectorAll('[data-real-for]')].find((x) => x.dataset.realFor === placeId);
+    if (!box) return;
+    const form = box.querySelector('.pm-realform');
+    if (form && form.hidden) { const btn = [...box.querySelectorAll('button')].find((b) => b.textContent === 'I placed it'); if (btn) btn.click(); box.scrollIntoView({ block: 'center' }); }
+  };
+  const openPlace = () => {
+    const m = location.hash.match(/^#place=(.+)$/); if (!m) return;
+    placeId = decodeURIComponent(m[1]); placeUntil = Date.now() + 8000;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    const tab = document.getElementById('tab-sports'); if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+    [300, 900, 1800, 3000].forEach((t) => setTimeout(applyPlace, t));
+  };
+  window.addEventListener('hashchange', openPlace);
+  openPlace();
+  dash.draw('p-real', (el) => {
+    el.replaceChildren();
+    const m = money(), rb = dash.data('real_bets');
+    if (!m || rb.status !== 'ok') return;
+    const hero = mk('div', 'pm-realhead');
+    const big = mk('span', 'pm-big', usd(m.real_bankroll)); const chg = mk('p', 'pm-sub');
+    const c = mk('span', 'pm-chg', susd(m.real_pnl)); tone(c, m.real_pnl); chg.append(c, ' since starting with ', mk('b', null, usd(m.real_start)));
+    hero.append(big, chg);
+    const rec = mk('div', 'pm-record');
+    [['is-w', 'Won', m.won], ['is-l', 'Lost', m.lost], ['is-o', 'Open', m.open]].forEach(([k, t, v]) => { const d = mk('div', k); d.append(mk('strong', null, String(v)), mk('span', null, t)); rec.appendChild(d); });
+    el.append(hero, rec);
+    const list = mk('div', 'pm-list');
+    rb.data.slice().sort((a, b) => (a.placed < b.placed ? 1 : -1)).slice(0, 15).forEach((x) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', x.status === 'Open' ? usd(x.stake) + ' open' : (x.result === 'Won' || x.result === 'Lost' ? susd(x.pnl) : x.result)); tone(v, x.pnl);
+      row.append(mk('span', 'pm-item-title', x.pick), v, mk('span', 'pm-item-sub', `${x.game} · ${x.book} · ${usd(x.stake)} at ${d3.format('.2f')(x.odds)}`));
+      list.appendChild(row);
+    });
+    if (!rb.data.length) list.appendChild(mk('p', 'pm-empty', 'No real bets yet. When the desk bets, you get an alert with the real amount. Place it in your app, then tap I placed it.'));
+    el.appendChild(list);
+  });
+
   // ---------------- chart time ranges (Hour / Day / Month / 6 months)
   const RANGES = { hour: 3600e3, day: 864e5, month: 30 * 864e5, '6m': 182 * 864e5, all: Infinity };
   const RANGE_WORDS = { hour: 'Past hour', day: 'Past day', month: 'Past month', '6m': 'Past 6 months', all: 'Since the start' };
   const rangeOf = (name) => { let v = null; try { v = localStorage.getItem('range-' + name); } catch (e) { /* no storage */ } return RANGES[v] ? v : 'day'; };
+  const allTime = (name) => { try { return localStorage.getItem('alltime-' + name) === '1'; } catch (e) { return false; } };
+  const freshFrom = (name) => { const c = first('chart_from'); const v = c && c[name === 'c-chart' ? 'crypto' : 'sports']; return v ? new Date(v) : null; };
   const inRange = (name, rows) => {
-    const range = rangeOf(name), end = new Date(), start = range === 'all' ? new Date(0) : new Date(end - RANGES[range]);
+    const range = rangeOf(name), end = new Date(), fresh = allTime(name) ? null : freshFrom(name);
+    let start = range === 'all' ? new Date(0) : new Date(end - RANGES[range]);
+    if (fresh && fresh > start) start = fresh;
     const before = rows.filter((r) => r._t < start), seed = before[before.length - 1];
     const out = (seed ? [{ ...seed, _t: start }] : []).concat(rows.filter((r) => r._t >= start && r._t <= end));
     const last = out[out.length - 1];
     if (last && last._t < end) out.push({ ...last, _t: end });
-    return { rows: out, domain: [seed ? start : (out[0] ? out[0]._t : start), end], range };
+    return { rows: out, domain: [seed ? start : (out[0] ? out[0]._t : start), end], range, fresh: fresh && +start === +fresh ? fresh : null };
   };
   const rangeUi = (name, w, key) => {
     document.querySelectorAll(`[data-range-for="${name}"] button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === w.range)));
@@ -780,7 +913,17 @@ dash.calc('totals', {
     const a = w.rows[0], z = w.rows[w.rows.length - 1];
     if (!a || !z) return;
     const ch = z[key] - a[key], v = mk('b', null, susd(ch));
-    tone(v, ch); note.append(RANGE_WORDS[w.range] + ': ', v);
+    tone(v, ch); note.append((w.fresh ? 'Since fresh start' : RANGE_WORDS[w.range]) + ': ', v);
+    const fr = document.querySelector(`[data-fresh-for="${name}"]`), from = freshFrom(name);
+    if (fr) {
+      fr.hidden = !from; fr.replaceChildren();
+      if (from) {
+        const at = allTime(name);
+        const b = mk('button', null, at ? 'Show from fresh start' : 'Show all-time'); b.type = 'button';
+        b.addEventListener('click', () => { try { localStorage.setItem('alltime-' + name, at ? '0' : '1'); } catch (e) { /* no storage */ } dash.draw(name); });
+        fr.append((at ? 'Showing all-time history. ' : 'Fresh start ' + d3.timeFormat('%b %-d, %-I:%M %p')(from) + '. '), b);
+      }
+    }
   };
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-range-for] button');
@@ -836,7 +979,7 @@ dash.calc('totals', {
     const rows = e.data.map((r) => ({ ...r, _t: d3.isoParse(r.time) })).sort((a, b) => a._t - b._t);
     const w = inRange('c-chart', rows); rangeUi('c-chart', w, 'equity');
     if (!w.rows.length) { el.textContent = 'No data in this range yet.'; return; }
-    lineChart(el, { rows: w.rows, domain: w.domain, ref: s ? s.start_cash : null, label: 'Paper crypto account compared with holding Bitcoin', series: [{ key: 'equity', name: 'Account' }, { key: 'btc_hold', name: 'Bitcoin' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+    lineChart(el, { rows: w.rows, domain: w.domain, ref: freshFrom('c-chart') && !allTime('c-chart') ? (w.rows[0] || {}).equity : (s ? s.start_cash : null), label: 'Paper crypto account compared with holding Bitcoin', series: [{ key: 'equity', name: 'Account' }, { key: 'btc_hold', name: 'Bitcoin' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
   });
   dash.draw('p-chart', (el) => {
     const b = dash.data('sports_bets'), s = first('sports_summary');
@@ -847,7 +990,7 @@ dash.calc('totals', {
     // bets settled in the same minute: keep the bankroll after the last one
     const pts = [...d3.rollup([{ _t: d3.isoParse(s.started), bank: s.start }].concat(done).sort((a, c) => a._t - c._t), (v) => v[v.length - 1], (r) => +r._t).values()];
     const w = inRange('p-chart', pts); rangeUi('p-chart', w, 'bank');
-    lineChart(el, { rows: w.rows, domain: w.domain, step: true, ref: s.start, label: 'Paper sports bankroll after each settled bet', series: [{ key: 'bank', name: 'Bankroll' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+    lineChart(el, { rows: w.rows, domain: w.domain, step: true, ref: freshFrom('p-chart') && !allTime('p-chart') ? (w.rows[0] || {}).bank : s.start, label: 'Paper sports bankroll after each settled bet', series: [{ key: 'bank', name: 'Bankroll' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
   });
 
   // ---------------- crypto lists
@@ -1105,6 +1248,7 @@ dash.calc('totals', {
     if (r.legs_text) { const ul = mk('ul', 'pm-legs'); r.legs_text.split(' | ').forEach((x) => ul.appendChild(mk('li', null, x))); det.appendChild(ul); }
     det.appendChild(mk('p', null, (r.chance != null ? `Real chance to win about ${d3.format('.0f')(r.chance)}% vs ${d3.format('.0f')(100 / r.odds)}% needed to break even. ` : '') + r.why));
     card.appendChild(det);
+    if (realMode() || realBets().has(r.id)) { const rbx = realBox(r); if (rbx) card.insertBefore(rbx, det); }
     return card;
   };
   const sportGroups = (el, rows, open) => {
@@ -1128,9 +1272,10 @@ dash.calc('totals', {
     const b = dash.data('sports_bets'); el.replaceChildren();
     if (b.status !== 'ok') { el.textContent = '—'; return; }
     const open = b.data.filter((r) => r.status === 'Open').sort((a, c) => (a.kickoff < c.kickoff ? -1 : 1));
-    if (!open.length) { const p = mk('p', 'pm-empty'); p.append(mk('b', null, 'None right now. '), 'Every game is checked each morning. A bet is placed only when the price is worth the risk.'); el.appendChild(p); return; }
+    if (!open.length) { const p = mk('p', 'pm-empty'); p.append(mk('b', null, 'None right now. '), 'Games are checked every 30 minutes. A bet is placed only when the price is worth the risk.'); el.appendChild(p); return; }
     sportGroups(el, open, true);
     ensureLive();
+    setTimeout(applyPlace, 0);
   });
   dash.draw('p-done', (el) => {
     const b = dash.data('sports_bets'); el.replaceChildren();
@@ -1182,14 +1327,20 @@ dash.calc('totals', {
     const r = dash.data('risk_settings'), bk = dash.data('books'); const o = {};
     if (r.status === 'ok') r.data.forEach((x) => { o[x.kind] = { on: x.on === 'Yes', level: x.level }; });
     o.books = bk.status === 'ok' ? bk.data.filter((x) => x.on === 'Yes').map((x) => x.id).sort() : [];
+    const mo = first('money'), cf = first('chart_from');
+    o.money = { mode: mo ? mo.mode : 'paper', real_start: mo ? mo.real_start : 0 };
+    o.charts = { crypto_from: cf ? cf.crypto : null, sports_from: cf ? cf.sports : null };
     return o;
   };
   const riskChanged = () => { const sv = savedRisk(); return RISK.draft && (['crypto', 'sports'].some((k) => sv[k] && (sv[k].on !== RISK.draft[k].on || sv[k].level !== RISK.draft[k].level))
-    || (RISK.draft.books || []).slice().sort().join() !== sv.books.join()); };
+    || (RISK.draft.books || []).slice().sort().join() !== sv.books.join()
+    || JSON.stringify(RISK.draft.money || sv.money) !== JSON.stringify(sv.money) || JSON.stringify(RISK.draft.charts || sv.charts) !== JSON.stringify(sv.charts)); };
   if (saveBtn) saveBtn.addEventListener('click', () => {
     if (!RISK.draft) return;
     const d = RISK.draft;
-    const body = `crypto_on: ${d.crypto.on}\ncrypto_level: ${d.crypto.level}\nsports_on: ${d.sports.on}\nsports_level: ${d.sports.level}\nbooks: ${(d.books || []).join(',')}\n\nSent from the Paper Money Desk app.`;
+    const body = `crypto_on: ${d.crypto.on}\ncrypto_level: ${d.crypto.level}\nsports_on: ${d.sports.on}\nsports_level: ${d.sports.level}\nbooks: ${(d.books || []).join(',')}` +
+      (d.money ? `\nmoney_mode: ${d.money.mode}\nreal_start: ${d.money.real_start}` : '') +
+      (d.charts ? `\ncrypto_chart_from: ${d.charts.crypto_from || 'none'}\nsports_chart_from: ${d.charts.sports_from || 'none'}` : '') + '\n\nSent from the Paper Money Desk app.';
     const m = location.hostname.match(/^([^.]+)\.github\.io$/);
     const repo = m ? m[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || '') : 'marklee5091/paper-money-desk';
     const url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Set risk')}&body=${encodeURIComponent(body)}`;
@@ -1270,6 +1421,52 @@ dash.calc('totals', {
       card.append(count, list);
       wrap.appendChild(card);
       paintCount();
+    }
+    // ---- money mode
+    if (!RISK.draft.money) RISK.draft.money = { ...saved.money };
+    if (!RISK.draft.charts) RISK.draft.charts = { ...saved.charts };
+    {
+      const card = mk('div', 'pm-card'); const dm = RISK.draft.money;
+      card.append(mk('h2', 'pm-h', 'Money mode'));
+      const seg = mk('div', 'pm-moneyseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Money mode');
+      const body = mk('div'); body.style.display = 'grid'; body.style.gap = '10px';
+      const paint = () => {
+        seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === dm.mode)));
+        body.replaceChildren();
+        if (dm.mode === 'paper') {
+          body.appendChild(mk('p', 'pm-sub', 'Paper only: the desk bets fake money and nothing asks you to do anything.'));
+        } else {
+          const lab = mk('label', 'pm-moneyin'); const inp = mk('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.min = '0'; inp.step = '1'; inp.value = dm.real_start || '';
+          inp.placeholder = 'e.g. 500';
+          inp.addEventListener('input', () => { dm.real_start = Math.max(0, Math.round((+inp.value || 0) * 100) / 100); if (saveBtn) saveBtn.disabled = !riskChanged(); });
+          lab.append('Real bankroll to start with ($)', inp);
+          body.append(lab,
+            mk('p', 'pm-sub', 'The desk keeps betting paper money. For each new bet you also get a phone alert with the real amount (the same share of this bankroll as the paper bet), the lowest odds worth taking, a button to open the sportsbook, and I placed it to record what you got. You place every real bet yourself. Real results are tracked on their own, on the Sports tab.'),
+            mk('p', 'pm-help', 'Only bet what you can afford to lose. Free, confidential help: ConnexOntario 1-866-531-2600.'));
+        }
+        if (saveBtn) saveBtn.disabled = !riskChanged();
+      };
+      [['paper', 'Paper only'], ['real', 'Real money']].forEach(([k, t]) => { const b = mk('button', null, t); b.type = 'button'; b.dataset.m = k; b.addEventListener('click', () => { dm.mode = k; paint(); }); seg.appendChild(b); });
+      card.append(seg, body); wrap.appendChild(card); paint();
+    }
+    // ---- charts: fresh start
+    {
+      const card = mk('div', 'pm-card'); const dc = RISK.draft.charts;
+      card.append(mk('h2', 'pm-h', 'Charts'), mk('p', 'pm-sub', 'Start a chart fresh from today. Nothing is deleted: tap Show all-time under the chart to see the full history.'));
+      [['crypto_from', 'Crypto chart'], ['sports_from', 'Sports bankroll chart']].forEach(([k, t]) => {
+        const row = mk('div', 'pm-chartrow'); const btns = mk('div', 'pm-btns'); const note = mk('small');
+        const fresh = mk('button', 'pm-btn is-ghost', 'Start fresh'); fresh.type = 'button';
+        const back = mk('button', 'pm-btn is-quiet', 'Undo'); back.type = 'button';
+        const paint = () => {
+          note.textContent = dc[k] ? 'Starts fresh from ' + d3.timeFormat('%b %-d, %-I:%M %p')(new Date(dc[k])) + (dc[k] !== saved.charts[k] ? ' (save to apply)' : '') : 'Showing everything since the desk started' + (dc[k] !== saved.charts[k] ? ' (save to apply)' : '');
+          back.hidden = !dc[k]; fresh.textContent = dc[k] ? 'Restart now' : 'Start fresh';
+          if (saveBtn) saveBtn.disabled = !riskChanged();
+        };
+        fresh.addEventListener('click', () => { dc[k] = new Date().toISOString().slice(0, 19) + 'Z'; paint(); });
+        back.addEventListener('click', () => { dc[k] = null; paint(); });
+        btns.append(back, fresh); row.append(mk('b', null, t), btns, note); card.appendChild(row); paint();
+      });
+      wrap.appendChild(card);
     }
     el.appendChild(wrap);
   });

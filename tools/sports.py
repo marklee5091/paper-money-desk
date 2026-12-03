@@ -14,6 +14,7 @@ State: state/sports.json.  Run via: python tools/run.py tools/sports.py <init|da
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import sys
 import urllib.parse
@@ -74,7 +75,21 @@ def load():
     return json.load(open(STATE, encoding="utf-8"))
 
 
+def _enrich(p):
+    """For each new open bet: its stake as % of bankroll (to scale a real bet) and the lowest odds still worth taking."""
+    bank = bankroll(p)
+    for b in p["bets"]:
+        if b["status"] != "open" or "stake_pct" in b:
+            continue
+        b["stake_pct"] = round(b["stake"] / bank * 100, 3) if bank > 0 else None
+        if b.get("fair_prob"):
+            b["min_odds"] = round(math.ceil((1 + RULES["value_edge"]) / b["fair_prob"] * 100) / 100, 2)
+        elif b.get("odds_decimal"):
+            b["min_odds"] = round(b["odds_decimal"] * 0.97, 2)  # wind unders: within ~3% of the price taken
+
+
 def save(p):
+    _enrich(p)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     tmp = STATE + ".tmp"
     json.dump(p, open(tmp, "w", encoding="utf-8"), indent=2)
