@@ -125,6 +125,8 @@ body {
   }
   // Refresh button: fetch the newest desk.json and redraw everything. Keeps the old numbers if offline.
   window.dash.reload = () => load();
+  // Redraw from the same desk.json after the page learns something new (e.g. a game went Final).
+  window.dash.recompute = () => { if (!answer) return; Object.keys(cache).forEach((k) => delete cache[k]); renderAll(); };
   window.addEventListener('DOMContentLoaded', () => {
     renderAll();
     load().catch((e) => {

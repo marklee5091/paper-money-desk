@@ -125,6 +125,8 @@ body {
   }
   // Refresh button: fetch the newest desk.json and redraw everything. Keeps the old numbers if offline.
   window.dash.reload = () => load();
+  // Redraw from the same desk.json after the page learns something new (e.g. a game went Final).
+  window.dash.recompute = () => { if (!answer) return; Object.keys(cache).forEach((k) => delete cache[k]); renderAll(); };
   window.addEventListener('DOMContentLoaded', () => {
     renderAll();
     load().catch((e) => {
@@ -624,8 +626,34 @@ dash.loader('trades', { description: 'Takes open and closed paper trades from de
 dash.loader('watchlist', { description: 'Takes the ranked watchlist from desk.json.', fn: ({ answer }) => answer.watchlist });
 dash.loader('prices', { description: 'Takes 180 days of daily closes and moving averages per coin from desk.json.', fn: ({ answer }) => answer.prices });
 dash.loader('regime', { description: 'Takes the six market regime components from desk.json.', fn: ({ answer }) => answer.regime });
-dash.loader('sports_summary', { description: 'Takes the sports bankroll summary row from desk.json.', fn: ({ answer }) => answer.sports_summary || [] });
-dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text', 'espn_path', 'kickoff_iso', 'espn_event', 'bet_type', 'line', 'final_home', 'final_away'], rows: answer.sports_bets || [] }) });
+dash.loader('sports_summary', { description: 'Takes the sports bankroll summary row from desk.json, updated for games already Final.', fn: ({ answer }) => {
+  const s = (answer.sports_summary || [])[0];
+  if (!s || !Object.keys(window.EARLY).length) return answer.sports_summary || [];
+  const bets = sportsBets(answer), done = bets.filter((r) => r.status === 'Settled'), early = done.filter((r) => r.early);
+  if (!early.length) return answer.sports_summary;
+  const pnl = Math.round(d3.sum(done, (r) => r.pnl || 0) * 100) / 100, staked = d3.sum(done, (r) => r.stake || 0);
+  const decided = done.filter((r) => r.result === 'Won' || r.result === 'Lost');
+  return [Object.assign({}, s, { pnl, bankroll: Math.round((s.start + pnl) * 100) / 100, roi: staked ? Math.round(pnl / staked * 1000) / 10 : null,
+    settled: done.length, open: bets.filter((r) => r.status === 'Open').length,
+    open_stake: d3.sum(bets.filter((r) => r.status === 'Open'), (r) => r.stake || 0),
+    win_rate: decided.length ? Math.round(decided.filter((r) => r.result === 'Won').length / decided.length * 1000) / 10 : null, early: early.length })];
+} });
+// Games ESPN already calls Final but the desk hasn't booked yet: {betId: {result, hs, as}}. Filled by the live-score module.
+window.EARLY = {};
+const sportsBets = (answer) => {
+  const rows = (answer.sports_bets || []).map((r) => {
+    const e = window.EARLY[r.id];
+    if (!e || r.status !== 'Open') return r;
+    const pnl = e.result === 'Won' ? Math.round(r.stake * (r.odds - 1) * 100) / 100 : e.result === 'Lost' ? -r.stake : 0;
+    return Object.assign({}, r, { status: 'Settled', result: e.result, pnl, early: true, final_home: e.hs, final_away: e.as,
+      settled: new Date().toISOString().slice(0, 16).replace('T', ' '), note: 'Final score in. The desk books it on its next run.' });
+  });
+  // running profit for the bankroll chart, in settle order
+  let run = 0;
+  rows.filter((r) => r.status === 'Settled').sort((a, b) => (a.settled < b.settled ? -1 : 1)).forEach((r) => { run += r.pnl || 0; r.running = Math.round(run * 100) / 100; });
+  return rows;
+};
+dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json, plus games the phone already sees as Final.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text', 'espn_path', 'kickoff_iso', 'espn_event', 'bet_type', 'line', 'final_home', 'final_away'], rows: sportsBets(answer) }) });
 dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
@@ -987,6 +1015,7 @@ dash.calc('totals', {
     const want = b.data.filter((r) => r.status === 'Open' && r.espn_path && r.bet_type !== 'prop' && r.bet_type !== 'parlay' && r.home_name && r.away_name);
     if (!want.length) return;
     liveBusy = true;
+    let changed = false;
     const urls = new Map();
     want.forEach((r) => {
       const ko = new Date(r.kickoff_iso);
@@ -1006,6 +1035,10 @@ dash.calc('totals', {
             if (hc && ac && hc !== ac) {
               const st = comp.status.type;
               LIVE[r.id] = { state: st.state, detail: st.shortDetail || st.detail || '', hs: +hc.score || 0, as: +ac.score || 0 };
+              if (st.completed && st.state === 'post') {
+                const res = finalResult(r, +hc.score || 0, +ac.score || 0);
+                if (res && !window.EARLY[r.id]) { window.EARLY[r.id] = { result: res, hs: +hc.score || 0, as: +ac.score || 0 }; changed = true; }
+              }
               break;
             }
           }
@@ -1013,8 +1046,18 @@ dash.calc('totals', {
       } catch (err) { /* offline or blocked: keep the last scores */ }
     }));
     liveBusy = false;
-    paintLive();
+    if (changed && dash.recompute) dash.recompute(); else paintLive();
   };
+  // Won/Lost/Push from a final score, only for bets the desk settles the same way (moneyline, game total under)
+  const finalResult = (r, hs, as) => {
+    if (r.bet_type === 'under' && r.line != null) return hs + as < r.line ? 'Won' : hs + as > r.line ? 'Lost' : 'Push';
+    if (r.bet_type !== 'moneyline') return null;
+    if (r.pick === 'Draw') return hs === as ? 'Won' : 'Lost';
+    if (r.pick === r.home_name) return hs > as ? 'Won' : hs < as ? 'Lost' : 'Lost';
+    if (r.pick === r.away_name) return as > hs ? 'Won' : as < hs ? 'Lost' : 'Lost';
+    return null;
+  };
+  dash.onData(() => ensureLive());
   const ensureLive = () => {
     const now = Date.now();
     if (now - liveAt < 50e3) { paintLive(); return; }
@@ -1087,7 +1130,7 @@ dash.calc('totals', {
       if (st) {
         st.replaceChildren();
         if (L && L.state === 'in') { st.append(mk('i', 'pm-dot'), 'LIVE · ' + line); st.className = 'pm-gstat is-live'; }
-        else { st.textContent = r.status !== 'Open' ? 'Final' : (L && L.state === 'post' ? 'Final · result books within the hour' : line); st.className = 'pm-gstat'; }
+        else { st.textContent = r.early ? 'Final · booking on next desk run' : r.status !== 'Open' ? 'Final' : (L && L.state === 'post' ? 'Final · result books within the hour' : line); st.className = 'pm-gstat'; }
       }
     });
   };
@@ -1184,7 +1227,7 @@ dash.calc('totals', {
     const b = dash.data('sports_bets'); el.replaceChildren();
     if (b.status !== 'ok') { el.textContent = '—'; return; }
     const done = b.data.filter((r) => r.status === 'Settled').sort((a, c) => (a.settled < c.settled ? 1 : -1));
-    if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished bets yet. Results settle each morning.')); return; }
+    if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished bets yet. Results come in when each game ends.')); return; }
     sportGroups(el, done, false);
     paintLive();
   });

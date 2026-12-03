@@ -319,7 +319,7 @@ def _norm(name):
 def value_settle(p, log):
     """Settle value bets from ESPN final scores (free, saves odds-service credits)."""
     pending = [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Value vs Pinnacle"
-               and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) < now() - dt.timedelta(hours=3)]
+               and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) < now() - dt.timedelta(minutes=90)]
     cache = {}
     for b in pending:
         path = VALUE_SPORTS[b["sport_key"]][1]
@@ -523,7 +523,7 @@ def _box_value(summary, player, col):
 
 def props_settle(p, log):
     pending = [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Prop value"
-               and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) < now() - dt.timedelta(hours=3)]
+               and dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) < now() - dt.timedelta(minutes=90)]
     for b in pending:
         path = PROP_SPORTS[b["sport_key"]][1]
         ko = dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00"))

@@ -1,0 +1,43 @@
+name: Sports results
+
+# Books finished games (Won/Lost, bankroll) without spending odds credits.
+# Runs twice an hour, away from the top of the hour when GitHub delays or drops scheduled runs.
+on:
+  schedule:
+    - cron: "23,53 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-run
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Remember what exists (for phone alerts)
+        run: python tools/run.py tools/notify.py snap
+      - name: Settle finished games
+        run: python tools/run.py tools/sports.py settle
+      - name: App data
+        run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
+      - name: Phone alert
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python tools/run.py tools/notify.py send
+      - name: Save results
+        run: |
+          git config user.name "paper-desk-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A state reports docs
+          git diff --cached --quiet || git commit -m "Sports results $(date -u +%FT%H:%MZ)"
+          git pull --rebase -q && git push
