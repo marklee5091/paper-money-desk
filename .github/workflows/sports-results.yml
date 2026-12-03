@@ -30,6 +30,8 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python tools/run.py tools/sports.py settle --scan
+      - name: Stock desk (Nasdaq 100 + TSX, 200-day rule)
+        run: python tools/run.py tools/stocks.py run
       - name: App data
         run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
       - name: Phone alert

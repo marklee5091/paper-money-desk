@@ -73,7 +73,8 @@ def extras():
         c = {}
     m, ch = c.get("money") or {}, c.get("charts") or {}
     return {"money": {"mode": "real" if m.get("mode") == "real" else "paper", "real_start": float(m.get("real_start") or 0)},
-            "charts": {"crypto_from": ch.get("crypto_from") or None, "sports_from": ch.get("sports_from") or None}}
+            "charts": {"crypto_from": ch.get("crypto_from") or None, "stocks_from": ch.get("stocks_from") or None,
+                       "sports_from": ch.get("sports_from") or None}}
 DEFAULT_BOOKS = ["fanduel", "draftkings", "betmgm", "caesars", "betrivers", "betway", "888sport", "leovegas", "unibet"]
 
 
@@ -156,7 +157,7 @@ def parse_issue(body):
                 cfg["money"]["real_start"] = max(0.0, min(1e6, round(float(v.replace("$", "").replace(",", "")), 2)))
             except ValueError:
                 pass
-        elif k in ("crypto_chart_from", "sports_chart_from"):
+        elif k in ("crypto_chart_from", "stocks_chart_from", "sports_chart_from"):
             import datetime as _dt
             key = k.replace("_chart", "")
             if v in ("", "none", "all"):

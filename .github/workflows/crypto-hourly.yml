@@ -30,6 +30,8 @@ jobs:
         run: python tools/run.py tools/btc_trend.py daily
       - name: Meme coin sleeve
         run: python tools/run.py tools/memes.py daily
+      - name: Stock desk (Nasdaq 100 + TSX, 200-day rule)
+        run: python tools/run.py tools/stocks.py run
       - name: Sports results (finished games, no odds credits)
         run: python tools/run.py tools/sports.py settle
       - name: App data

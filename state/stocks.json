@@ -1,0 +1,64 @@
+{
+ "started": "2026-12-03T03:29:47+00:00",
+ "start_cash": 500.0,
+ "cash": 250.0,
+ "holdings": {
+  "XIC.TO": {
+   "qty": 4.409300555298493,
+   "cost": 250.0,
+   "since": "2026-12-03T03:29:49+00:00"
+  }
+ },
+ "trades": [
+  {
+   "time": "2026-12-03T03:29:49+00:00",
+   "symbol": "XIC.TO",
+   "side": "Buy",
+   "price": 56.6983,
+   "qty": 4.409301,
+   "value": 250.0,
+   "pnl": null,
+   "why": "TSX (S&P/TSX Composite) closed at 56.67, above its 200-day average (55.71). Uptrend: hold it."
+  }
+ ],
+ "history": [
+  {
+   "time": "2026-12-03T03:29:49+00:00",
+   "value": 499.88,
+   "bench": 500.0
+  },
+  {
+   "time": "2026-12-03T03:29:51+00:00",
+   "value": 499.88,
+   "bench": 500.0
+  }
+ ],
+ "signals": {
+  "QQQ": {
+   "date": "2026-12-02",
+   "close": 666.26,
+   "ma": 684.6412,
+   "above": false
+  },
+  "XIC.TO": {
+   "date": "2026-12-02",
+   "close": 56.67,
+   "ma": 55.709,
+   "above": true
+  }
+ },
+ "last_close": {
+  "QQQ": "2026-12-02",
+  "XIC.TO": "2026-12-02"
+ },
+ "bench": {
+  "QQQ": 0.26320769474093003,
+  "XIC.TO": 4.411505205576143
+ },
+ "fx": 1.4256,
+ "prices": {
+  "QQQ": 666.26,
+  "XIC.TO": 56.67
+ },
+ "last_run": "2026-12-03T03:29:51+00:00"
+}

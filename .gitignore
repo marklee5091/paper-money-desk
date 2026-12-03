@@ -12,3 +12,4 @@ __pycache__/
 .claude/skills/*
 !.claude/skills/crypto-regime-analyzer/
 .notify_snap.json
+reports/stocks/prices.json

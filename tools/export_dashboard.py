@@ -361,7 +361,7 @@ def sports_and_research():
                          open=sum(1 for x in rr if x["status"] == "Open"), open_stake=r2(sum(x["stake"] for x in rr if x["status"] == "Open")))]
     out["real_bets"] = [dict(id=x["id"], odds=x["odds"], stake=x["stake"], placed=x["placed"], status=x["status"], result=x["result"],
                              pnl=r2(x["pnl"]), pick=x["pick"], game=x["game"], book=x["book"], kickoff=x["kickoff"], sport=x["sport"]) for x in rr]
-    out["chart_from"] = [dict(crypto=ex["charts"]["crypto_from"], sports=ex["charts"]["sports_from"])]
+    out["chart_from"] = [dict(crypto=ex["charts"]["crypto_from"], stocks=ex["charts"].get("stocks_from"), sports=ex["charts"]["sports_from"])]
     chosen = set(RISK.books())
     out["books"] = [dict(id=i, name=n, feed="Yes" if o else "No", on="Yes" if i in chosen else "No") for i, n, o in RISK.BOOKS]
     out["risk_levels"] = [dict(kind=k, level=l, **{key: vals[l - 1] for key, vals in RISK.LEVELS[k].items()})
@@ -383,6 +383,37 @@ def sports_and_research():
                                      btc_hold_pct=r2((price / t["btc_start"] - 1) * 100))]
         out["trend_trades"] = [dict(id=f"trend-{i}", time=x["time"][:16].replace("T", " "), side=x["side"], price=r2(x["price"]),
                                     value=r2(x["value"]), pnl=r2(x.get("pnl")), why=x["why"]) for i, x in enumerate(t["trades"])]
+    return out
+
+
+def stocks_rows():
+    """Paper stock desk (CAD): summary, holdings with their trend check, trades, value history, research."""
+    out = {}
+    k = read_json("state", "stocks.json")
+    if k:
+        import stocks as SK
+        px, fx = k.get("prices", {}), k.get("fx") or 1.37
+        conv = lambda s: fx if SK.SLEEVES[s]["ccy"] == "USD" else 1
+        val = k["cash"] + sum(h["qty"] * px.get(s, 0) * conv(s) for s, h in k["holdings"].items())
+        last = (k.get("history") or [{}])[-1]
+        out["stocks_summary"] = [dict(as_of=k.get("last_run", k["started"]), started=k["started"][:10], start=k["start_cash"], value=r2(val),
+                                      pnl=r2(val - k["start_cash"]), ret=r2((val / k["start_cash"] - 1) * 100), cash=r2(k["cash"]),
+                                      bench=r2(last.get("bench")), fx=fx, held=len(k["holdings"]))]
+        rows = []
+        for s, cfg in SK.SLEEVES.items():
+            sig, h = k.get("signals", {}).get(s, {}), k["holdings"].get(s)
+            v = h["qty"] * px.get(s, 0) * conv(s) if h else 0
+            rows.append(dict(symbol=s.replace(".TO", ""), name=cfg["name"], ccy=cfg["ccy"], price=px.get(s), close=sig.get("close"), ma=sig.get("ma"),
+                             gap=r2((sig["close"] / sig["ma"] - 1) * 100) if sig.get("ma") else None, holding="Yes" if h else "No",
+                             value=r2(v), pnl=r2(v - h["cost"]) if h else None, since=h["since"][:10] if h else None, weight=int(cfg["weight"] * 100)))
+        out["stocks_positions"] = rows
+        out["stocks_trades"] = [dict(id=f"stk-{i}", time=t["time"][:16].replace("T", " "), symbol=t["symbol"].replace(".TO", ""), side=t["side"],
+                                     price=t["price"], value=r2(t["value"]), pnl=r2(t.get("pnl")), why=t["why"]) for i, t in enumerate(k["trades"])]
+        out["stocks_equity"] = [dict(time=x["time"][:19] + "Z", value=x["value"], bench=x.get("bench")) for x in k.get("history", [])]
+    rr = read_json("reports", "stocks", "research.json")
+    if rr:
+        out["stocks_research"] = [dict(strategy=r["strategy"], design_ret=r["design"]["cagr"], design_dd=r["design"]["max_dd"],
+                                       test_ret=r["test"]["cagr"], test_dd=r["test"]["max_dd"]) for r in rr["rows"]]
     return out
 
 
@@ -408,10 +439,13 @@ def scorecard_and_recap(p):
     cut = (now - dt.timedelta(hours=24)).isoformat()
     def sports_bank(before=None):
         return s.get("start", 0) + sum(b["pnl"] for b in bets if b["status"] == "settled" and (before is None or (b.get("settled") or "") <= before))
+    k = read_json("state", "stocks.json") or {}
     then = (_value_at(p.get("history"), "equity", cut, p["start_cash"]) + _value_at(t.get("history"), "value", cut, t.get("start_cash", 0))
-            + _value_at(m.get("history"), "value", cut, m.get("start_cash", 0)) + sports_bank(cut))
+            + _value_at(m.get("history"), "value", cut, m.get("start_cash", 0)) + sports_bank(cut)
+            + _value_at(k.get("history"), "value", cut, k.get("start_cash", 0)))
     total = (p["equity_mark"] + (t["history"][-1]["value"] if t.get("history") else t.get("start_cash", 0))
-             + (m["history"][-1]["value"] if m.get("history") else m.get("start_cash", 0)) + sports_bank())
+             + (m["history"][-1]["value"] if m.get("history") else m.get("start_cash", 0)) + sports_bank()
+             + (k["history"][-1]["value"] if k.get("history") else k.get("start_cash", 0)))
     done = [b for b in bets if b["status"] == "settled" and (b.get("settled") or "") > cut and b["result"] != "Void"]
     won = [b for b in done if b["result"] == "Won"]
     lost = [b for b in done if b["result"] == "Lost"]
@@ -477,6 +511,7 @@ def main():
         risk_per_trade=r2(p["equity_mark"] * P.RULES["risk_pct"] / 100))]
     out = dict(summary=summary, equity=equity, trades=trades, watchlist=watch, prices=prices, regime=regime)
     out.update(sports_and_research())
+    out.update(stocks_rows())
     out.update(scorecard_and_recap(p))
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:

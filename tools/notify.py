@@ -26,7 +26,7 @@ def _read(name):
 def snapshot():
     p, t, m, s = _read("portfolio.json"), _read("btc_trend.json"), _read("memes.json"), _read("sports.json")
     return dict(open=[x["id"] for x in p.get("open", [])], closed=[x["id"] for x in p.get("closed", [])],
-                trend=len(t.get("trades", [])), memes=len(m.get("trades", [])),
+                trend=len(t.get("trades", [])), memes=len(m.get("trades", [])), stocks=len(_read("stocks.json").get("trades", [])),
                 bets={b["id"]: b["status"] for b in s.get("bets", [])}, paused=sorted(s.get("paused", {})))
 
 
@@ -55,6 +55,11 @@ def changes(before):
                 lines.append(f"Sold {coin} ({label}) {money(x.get('pnl') or 0)}")
                 counts["pnl"] += x.get("pnl") or 0
             counts["trades"] += 1
+    for x in _read("stocks.json").get("trades", [])[before.get("stocks", 0):]:
+        sym = x["symbol"].replace(".TO", "")
+        lines.append(f"Bought {sym} (stocks) ${x['value']:,.2f}" if x["side"] == "Buy" else f"Sold {sym} (stocks) {money(x.get('pnl') or 0)}")
+        counts["trades"] += 1
+        counts["pnl"] += x.get("pnl") or 0
     for b in s.get("bets", []):
         old = before["bets"].get(b["id"])
         if old is None:
@@ -77,7 +82,7 @@ def title_for(c):
     if c["won"] or c["lost"]:
         parts.append(f"{c['won']} won, {c['lost']} lost")
     if c["trades"]:
-        parts.append(f"{c['trades']} crypto trade{'s' * (c['trades'] > 1)}")
+        parts.append(f"{c['trades']} trade{'s' * (c['trades'] > 1)}")
     t = "Sharpline: " + ", ".join(parts) if parts else "Sharpline update"
     if c["pnl"]:
         t += f" ({money(c['pnl'])})"

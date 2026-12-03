@@ -335,7 +335,7 @@ body {
 .pm-top { padding: 2px 2px 0; }
 .pm-tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 20; border-radius: 0; border: 0; border-top: 1px solid var(--color-border-line);
   background: color-mix(in srgb, var(--color-panel) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  grid-template-columns: repeat(4, 1fr); gap: 0;
+  grid-template-columns: repeat(5, 1fr); gap: 0;
   padding: 6px max(10px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-right, 0px)); }
 @media (min-width: 600px) { .pm-tabs { left: 50%; right: auto; width: 560px; transform: translateX(-50%); bottom: 14px; border: 1px solid var(--color-border-line); border-radius: 20px; box-shadow: var(--cds-shadow-popover); padding-bottom: 6px; } }
 .pm-tab { font-size: 11.5px; min-height: 52px; border-radius: 12px; gap: 3px; font-weight: 500; }
@@ -358,6 +358,8 @@ body {
 .pm-tile-ico.is-c { background: var(--brand-soft); color: var(--brand); }
 .pm-tile-ico.is-t { background: var(--warn-soft); color: var(--color-warn); }
 .pm-tile-ico.is-m { background: var(--bad-soft); color: var(--color-bad); }
+.pm-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pm-tile-ico.is-k { background: color-mix(in srgb, #7a4fd1 14%, transparent); color: #7a4fd1; }
 .pm-tile-ico.is-s { background: color-mix(in srgb, var(--brand-2) 14%, transparent); color: var(--brand-2); }
 .pm-status-ico { background: var(--brand-soft); border: 0; color: var(--brand); border-radius: 10px; }
 .pm-chip { border: 0; font-weight: 600; padding: 5px 11px; }
@@ -373,6 +375,7 @@ body {
 .pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
 .pm-coin summary { min-height: 52px; }
 .pm-foot { padding-bottom: 8px; }
+.pm-more summary { cursor: pointer; font-weight: 700; color: var(--brand); padding: 12px 0 4px; min-height: 32px; }
 .pm-fresh { margin: 6px 2px 0; font-size: 13px; color: var(--color-fg-muted); text-align: center; }
 .pm-fresh button { border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; text-decoration: underline; }
 .pm-realbox { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 8%, var(--color-panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent); }
@@ -435,6 +438,7 @@ body {
   <nav class="pm-tabs" role="tablist" aria-label="Sections">
     <button type="button" class="pm-tab is-on" role="tab" id="tab-home" aria-controls="home" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button type="button" class="pm-tab" role="tab" id="tab-crypto" aria-controls="crypto" aria-selected="false" tabindex="-1" data-tab="crypto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Crypto</button>
+    <button type="button" class="pm-tab" role="tab" id="tab-stocks" aria-controls="stocks" aria-selected="false" tabindex="-1" data-tab="stocks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stocks</button>
     <button type="button" class="pm-tab" role="tab" id="tab-sports" aria-controls="sports" aria-selected="false" tabindex="-1" data-tab="sports"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Sports</button>
     <button type="button" class="pm-tab" role="tab" id="tab-risk" aria-controls="risk" aria-selected="false" tabindex="-1" data-tab="risk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
   </nav>
@@ -466,6 +470,12 @@ body {
         <span class="pm-tile-name">Meme coins</span>
         <span class="pm-tile-val" data-draw="t-memes" data-source="memes_summary" data-field="value" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-memes-chg" data-source="memes_summary" data-field="pnl" data-row="0">—</span>
+      </button>
+      <button type="button" class="pm-tile" data-go="stocks" id="tile-stocks">
+        <span class="pm-tile-ico is-k" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+        <span class="pm-tile-name">Stocks</span>
+        <span class="pm-tile-val" data-draw="t-stocks" data-source="stocks_summary" data-field="value" data-row="0">—</span>
+        <span class="pm-tile-chg" data-draw="t-stocks-chg" data-source="stocks_summary" data-field="pnl" data-row="0">—</span>
       </button>
       <button type="button" class="pm-tile" data-go="sports" id="tile-sports">
         <span class="pm-tile-ico is-s" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span>
@@ -568,6 +578,41 @@ body {
     </div>
   </section>
 
+  <!-- STOCKS -->
+  <section class="pm-panel" id="stocks" data-tab-panel="stocks" role="tabpanel" aria-labelledby="tab-stocks" hidden>
+    <div class="pm-hero">
+      <span class="pm-label">Stocks · paper account (CAD)</span>
+      <span class="pm-big" data-draw="k-val" data-source="stocks_summary" data-field="value" data-row="0">—</span>
+      <p class="pm-sub"><span class="pm-chg" data-draw="k-pnl" data-source="stocks_summary" data-field="pnl" data-row="0">—</span> since starting with <b data-draw="k-start" data-source="stocks_summary" data-field="start" data-row="0">—</b></p>
+    </div>
+
+    <div class="pm-card" id="stocks-rule">
+      <h2 class="pm-h">The rule</h2>
+      <p class="pm-sub">Half the money follows the Nasdaq 100 (QQQ), half the TSX (XIC). Each half is owned only while its index closes above its 200-day average, and waits in cash when it's below. It's checked after every market close. In tests on 2017 to today it made 12.1% a year with a worst drop of 18%. Just holding both made more, 16.1% a year, but fell 33% at its worst.</p>
+      <div class="pm-list" data-draw="k-pos" data-source="stocks_positions"></div>
+    </div>
+
+    <div class="pm-card" id="stocks-chart">
+      <div class="pm-h-row"><h2 class="pm-h">Account vs just holding both</h2></div>
+      <div class="pm-legend"><span><i data-draw="leg0"></i>Paper account</span><span><i data-draw="leg1"></i>Holding both, no rule</span></div>
+      <div class="pm-chart" data-draw="k-chart" data-source="stocks_equity stocks_summary"></div>
+      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="k-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m" aria-label="6 months">6 mo</button><button type="button" data-range="all">All</button></div>
+      <p class="pm-range-chg" data-range-chg="k-chart"></p>
+      <p class="pm-fresh" data-fresh-for="k-chart" hidden></p>
+    </div>
+
+    <div class="pm-card" id="stocks-trades">
+      <h2 class="pm-h">Trades</h2>
+      <div class="pm-list" data-draw="k-trades" data-source="stocks_trades"></div>
+    </div>
+
+    <div class="pm-card" id="stocks-research">
+      <div class="pm-h-row"><h2 class="pm-h">What was tested</h2><span>Yearly return · worst drop</span></div>
+      <p class="pm-sub">Each idea was set up on 2006 to 2016, then judged on 2017 to today, which it had never seen. Most ideas did worse than simply holding the index.</p>
+      <div class="pm-list" data-draw="k-research" data-source="stocks_research"></div>
+    </div>
+  </section>
+
   <!-- SPORTS -->
   <section class="pm-panel" id="sports" data-tab-panel="sports" role="tabpanel" aria-labelledby="tab-sports" hidden>
     <div class="pm-hero">
@@ -631,7 +676,7 @@ body {
       <h2 class="pm-h">How it works</h2>
       <ul class="pm-info">
         <li>Everything here is paper money. Nothing is bought or bet for real.</li>
-        <li>Crypto is checked every hour: exits happen within the hour, and buys right after each day's close. Sports looks for bets and settles results every 30 minutes.</li>
+        <li>Crypto is checked every hour: exits happen within the hour, and buys right after each day's close. Stocks act after each market close. Sports looks for bets and settles results every 30 minutes.</li>
         <li>The desk only uses strategies that made money on years of data they had never seen.</li>
         <li>Every trade and bet has a reason, and a limit on how much it can lose.</li>
       </ul>
@@ -710,6 +755,11 @@ dash.loader('sports_research', { description: 'Takes the sports strategy researc
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
 dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
 dash.loader('risk_settings', { description: 'Takes the saved risk dials from desk.json.', fn: ({ answer }) => answer.risk_settings || [] });
+dash.loader('stocks_summary', { description: 'Takes the paper stock account summary (CAD) from desk.json.', fn: ({ answer }) => answer.stocks_summary || [] });
+dash.loader('stocks_positions', { description: 'Takes the two stock index halves and their 200-day trend check from desk.json.', fn: ({ answer }) => ({ columns: ['symbol', 'name', 'ccy', 'price', 'close', 'ma', 'gap', 'holding', 'value', 'pnl', 'since', 'weight'], rows: answer.stocks_positions || [] }) });
+dash.loader('stocks_trades', { description: 'Takes paper stock trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'symbol', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.stocks_trades || [] }) });
+dash.loader('stocks_equity', { description: 'Takes the stock account value history from desk.json.', fn: ({ answer }) => ({ columns: ['time', 'value', 'bench'], rows: answer.stocks_equity || [] }) });
+dash.loader('stocks_research', { description: 'Takes the stock strategy walk-forward results from desk.json.', fn: ({ answer }) => ({ columns: ['strategy', 'design_ret', 'design_dd', 'test_ret', 'test_dd'], rows: answer.stocks_research || [] }) });
 dash.loader('money', { description: 'Takes the money mode (paper or real) and the real-money bankroll from desk.json.', fn: ({ answer }) => answer.money || [] });
 dash.loader('real_bets', { description: 'Takes the real-money bets Mark placed himself from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'odds', 'stake', 'placed', 'status', 'result', 'pnl', 'pick', 'game', 'book', 'kickoff', 'sport'], rows: answer.real_bets || [] }) });
 dash.loader('chart_from', { description: 'Takes the chart fresh-start times from desk.json.', fn: ({ answer }) => answer.chart_from || [] });
@@ -725,14 +775,14 @@ dash.loader('memes_trades', { description: 'Takes meme sleeve trades from desk.j
 dash.loader('crypto_research', { description: 'Takes the crypto backtest and strategy research table from desk.json.', fn: ({ answer }) => answer.crypto_research || [] });
 
 dash.calc('totals', {
-  inputs: ['summary', 'sports_summary', 'trend_summary', 'memes_summary'],
+  inputs: ['summary', 'sports_summary', 'trend_summary', 'memes_summary', 'stocks_summary'],
   title: 'Total paper money',
   description: 'Crypto account value plus sports bankroll, and the change from what both started with.',
-  fn: (crypto, sports, trend, memes) => {
-    const c = crypto[0], s = sports[0], t = trend[0], m = memes[0];
+  fn: (crypto, sports, trend, memes, stocks) => {
+    const c = crypto[0], s = sports[0], t = trend[0], m = memes[0], k = stocks[0];
     if (!c) return [];
-    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0) + (m ? m.value : 0);
-    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0) + (m ? m.start : 0);
+    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0) + (m ? m.value : 0) + (k ? k.value : 0);
+    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0) + (m ? m.start : 0) + (k ? k.start : 0);
     return [{ total: Math.round(total * 100) / 100, start, pnl: Math.round((total - start) * 100) / 100 }];
   },
 });
@@ -771,7 +821,7 @@ dash.calc('totals', {
   });
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
   const start = (location.hash || '').replace('#', '');
-  if (['home', 'crypto', 'sports', 'risk'].includes(start)) show(start);
+  if (['home', 'crypto', 'stocks', 'sports', 'risk'].includes(start)) show(start);
   else if (start === 'info' || start === 'settings') show('risk');
   window.addEventListener('beforeprint', () => document.querySelectorAll('[data-tab-panel]').forEach((p) => { p.hidden = false; }));
   window.addEventListener('afterprint', () => show(document.querySelector('[data-tab].is-on')?.dataset.tab || 'home'));
@@ -1040,7 +1090,7 @@ dash.calc('totals', {
   const RANGE_WORDS = { hour: 'Past hour', day: 'Past day', month: 'Past month', '6m': 'Past 6 months', all: 'Since the start' };
   const rangeOf = (name) => { let v = null; try { v = localStorage.getItem('range-' + name); } catch (e) { /* no storage */ } return RANGES[v] ? v : 'day'; };
   const allTime = (name) => { try { return localStorage.getItem('alltime-' + name) === '1'; } catch (e) { return false; } };
-  const freshFrom = (name) => { const c = first('chart_from'); const v = c && c[name === 'c-chart' ? 'crypto' : 'sports']; return v ? new Date(v) : null; };
+  const freshFrom = (name) => { const c = first('chart_from'); const v = c && c[{ 'c-chart': 'crypto', 'k-chart': 'stocks', 'p-chart': 'sports' }[name]]; return v ? new Date(v) : null; };
   const inRange = (name, rows) => {
     const range = rangeOf(name), end = new Date(), fresh = allTime(name) ? null : freshFrom(name);
     let start = range === 'all' ? new Date(0) : new Date(end - RANGES[range]);
@@ -1089,6 +1139,8 @@ dash.calc('totals', {
     if (lo === hi) { lo -= Math.abs(lo) * 0.02 || 1; hi += Math.abs(hi) * 0.02 || 1; }
     const y = d3.scaleLinear().domain([lo - (hi - lo) * 0.1, hi + (hi - lo) * 0.1]).nice(4);
     const ticks = y.ticks(4);
+    const labs = ticks.map(cfg.yfmt);
+    if (new Set(labs).size < labs.length) cfg = { ...cfg, yfmt: (v) => '$' + d3.format(',.2f')(v) };
     const meas = svg.append('text').style('font-size', 'var(--cds-font-size-caption)');
     const left = Math.ceil(d3.max(ticks, (t) => { meas.text(cfg.yfmt(t)); return meas.node().getComputedTextLength(); })) + 10;
     meas.remove();
@@ -1137,6 +1189,63 @@ dash.calc('totals', {
     const pts = [...d3.rollup([{ _t: d3.isoParse(s.started), bank: s.start }].concat(done).sort((a, c) => a._t - c._t), (v) => v[v.length - 1], (r) => +r._t).values()];
     const w = inRange('p-chart', pts); rangeUi('p-chart', w, 'bank');
     lineChart(el, { rows: w.rows, domain: w.domain, step: true, ref: freshFrom('p-chart') && !allTime('p-chart') ? (w.rows[0] || {}).bank : s.start, label: 'Paper sports bankroll after each settled bet', series: [{ key: 'bank', name: 'Bankroll' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+  });
+
+  // ---------------- stocks
+  fig('t-stocks', 'stocks_summary', (el, r) => { el.textContent = usd(r.value); });
+  fig('t-stocks-chg', 'stocks_summary', (el, r) => { el.textContent = susd(r.pnl) + ' · ' + (r.held === 2 ? 'both held' : r.held === 1 ? 'half held' : 'cash'); tone(el, r.pnl); });
+  fig('k-val', 'stocks_summary', (el, r) => { el.textContent = usd(r.value); });
+  fig('k-pnl', 'stocks_summary', (el, r) => { el.textContent = susd(r.pnl); tone(el, r.pnl); });
+  fig('k-start', 'stocks_summary', (el, r) => { el.textContent = usd(r.start); });
+  dash.draw('k-pos', (el) => {
+    const d = dash.data('stocks_positions'); el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    d.data.forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const chip = mk('span', 'pm-chip ' + (r.holding === 'Yes' ? 'is-ok' : 'is-mute'), r.holding === 'Yes' ? 'Holding' : 'In cash');
+      const v = mk('span', 'pm-item-val', r.holding === 'Yes' ? usd(r.value) : '—');
+      const sub = mk('span', 'pm-item-sub');
+      sub.append(chip, ' ', r.gap == null ? 'Waiting for 200 days of prices' :
+        `${r.symbol} closed ${d3.format('.2f')(r.close)} ${r.ccy}, ${Math.abs(r.gap)}% ${r.gap >= 0 ? 'above' : 'below'} its 200-day average (${d3.format('.2f')(r.ma)}).` +
+        (r.holding === 'Yes' && r.pnl != null ? ` ${susd(r.pnl)} since ${r.since}.` : r.gap < 0 ? ' Buys back when it closes above.' : ''));
+      row.append(mk('span', 'pm-item-title', `${r.name} · ${r.weight}%`), v, sub);
+      el.appendChild(row);
+    });
+  });
+  dash.draw('k-chart', (el) => {
+    const e = dash.data('stocks_equity');
+    if (e.status !== 'ok' || !e.data.length) { el.textContent = '—'; return; }
+    const rows = e.data.map((r) => ({ ...r, _t: d3.isoParse(r.time) })).sort((a, b) => a._t - b._t);
+    const w = inRange('k-chart', rows); rangeUi('k-chart', w, 'value');
+    if (!w.rows.length) { el.textContent = 'No data in this range yet.'; return; }
+    const s = first('stocks_summary');
+    lineChart(el, { rows: w.rows, domain: w.domain, ref: freshFrom('k-chart') && !allTime('k-chart') ? (w.rows[0] || {}).value : (s ? s.start : null), label: 'Paper stock account compared with holding both indexes', series: [{ key: 'value', name: 'Account' }, { key: 'bench', name: 'Holding both' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+  });
+  dash.draw('k-trades', (el) => {
+    const t = dash.data('stocks_trades'); el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = '—'; return; }
+    if (!t.data.length) { el.appendChild(mk('p', 'pm-empty', 'No trades yet.')); return; }
+    t.data.slice().reverse().slice(0, 12).forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', r.side === 'Sell' && r.pnl != null ? susd(r.pnl) : usd(r.value)); if (r.side === 'Sell') tone(v, r.pnl);
+      row.append(mk('span', 'pm-item-title', (r.side === 'Buy' ? 'Bought ' : 'Sold ') + r.symbol), v, mk('span', 'pm-item-sub', when(r.time) + ' · ' + r.why));
+      el.appendChild(row);
+    });
+  });
+  dash.draw('k-research', (el) => {
+    const r = dash.data('stocks_research'); el.replaceChildren();
+    if (r.status !== 'ok') { el.textContent = '—'; return; }
+    const more = mk('details', 'pm-more'); more.appendChild(mk('summary', null, `Show all ${r.data.length - 2} other ideas tested`));
+    r.data.forEach((x, i) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', d3.format('.1f')(x.test_ret) + '%');
+      const chosen = /^CHOSEN/.test(x.strategy);
+      row.append(mk('span', 'pm-item-title', x.strategy.replace(/^CHOSEN: /, '')), v,
+        mk('span', 'pm-item-sub', (chosen ? 'In use · ' : '') + `2017 to today: ${d3.format('.1f')(x.test_ret)}%/yr, worst drop ${d3.format('.0f')(x.test_dd)}% · 2006 to 2016: ${d3.format('.1f')(x.design_ret)}%/yr, worst drop ${d3.format('.0f')(x.design_dd)}%`));
+      if (chosen) row.style.boxShadow = 'inset 3px 0 0 var(--brand)', row.style.paddingLeft = '10px';
+      (i < 2 ? el : more).appendChild(row);
+    });
+    if (r.data.length > 2) el.appendChild(more);
   });
 
   // ---------------- crypto lists
@@ -1475,7 +1584,7 @@ dash.calc('totals', {
     o.books = bk.status === 'ok' ? bk.data.filter((x) => x.on === 'Yes').map((x) => x.id).sort() : [];
     const mo = first('money'), cf = first('chart_from');
     o.money = { mode: mo ? mo.mode : 'paper', real_start: mo ? mo.real_start : 0 };
-    o.charts = { crypto_from: cf ? cf.crypto : null, sports_from: cf ? cf.sports : null };
+    o.charts = { crypto_from: cf ? cf.crypto : null, stocks_from: cf ? (cf.stocks || null) : null, sports_from: cf ? cf.sports : null };
     return o;
   };
   const riskChanged = () => { const sv = savedRisk(); return RISK.draft && (['crypto', 'sports'].some((k) => sv[k] && (sv[k].on !== RISK.draft[k].on || sv[k].level !== RISK.draft[k].level))
@@ -1486,7 +1595,7 @@ dash.calc('totals', {
     const d = RISK.draft;
     const body = `crypto_on: ${d.crypto.on}\ncrypto_level: ${d.crypto.level}\nsports_on: ${d.sports.on}\nsports_level: ${d.sports.level}\nbooks: ${(d.books || []).join(',')}` +
       (d.money ? `\nmoney_mode: ${d.money.mode}\nreal_start: ${d.money.real_start}` : '') +
-      (d.charts ? `\ncrypto_chart_from: ${d.charts.crypto_from || 'none'}\nsports_chart_from: ${d.charts.sports_from || 'none'}` : '') + '\n\nSent from the Paper Money Desk app.';
+      (d.charts ? `\ncrypto_chart_from: ${d.charts.crypto_from || 'none'}\nstocks_chart_from: ${d.charts.stocks_from || 'none'}\nsports_chart_from: ${d.charts.sports_from || 'none'}` : '') + '\n\nSent from the Paper Money Desk app.';
     const m = location.hostname.match(/^([^.]+)\.github\.io$/);
     const repo = m ? m[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || '') : 'marklee5091/paper-money-desk';
     const url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Set risk')}&body=${encodeURIComponent(body)}`;
@@ -1599,7 +1708,7 @@ dash.calc('totals', {
     {
       const card = mk('div', 'pm-card'); const dc = RISK.draft.charts;
       card.append(mk('h2', 'pm-h', 'Charts'), mk('p', 'pm-sub', 'Start a chart fresh from today. Nothing is deleted: tap Show all-time under the chart to see the full history.'));
-      [['crypto_from', 'Crypto chart'], ['sports_from', 'Sports bankroll chart']].forEach(([k, t]) => {
+      [['crypto_from', 'Crypto chart'], ['stocks_from', 'Stocks chart'], ['sports_from', 'Sports bankroll chart']].forEach(([k, t]) => {
         const row = mk('div', 'pm-chartrow'); const btns = mk('div', 'pm-btns'); const note = mk('small');
         const fresh = mk('button', 'pm-btn is-ghost', 'Start fresh'); fresh.type = 'button';
         const back = mk('button', 'pm-btn is-quiet', 'Undo'); back.type = 'button';
