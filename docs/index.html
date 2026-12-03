@@ -376,6 +376,9 @@ body {
 .pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
 .pm-coin summary { min-height: 52px; }
 .pm-foot { padding-bottom: 8px; }
+.pm-find { gap: 8px; }
+.pm-find .pm-btn { min-height: 52px; font-size: 17px; gap: 8px; width: 100%; }
+.pm-find .pm-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .pm-more summary { cursor: pointer; font-weight: 700; color: var(--brand); padding: 12px 0 4px; min-height: 32px; }
 .pm-fresh { margin: 6px 2px 0; font-size: 13px; color: var(--color-fg-muted); text-align: center; }
 .pm-fresh button { border: 0; background: none; color: var(--brand); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; text-decoration: underline; }
@@ -643,6 +646,11 @@ body {
       <div class="pm-stat"><span>Win rate</span><span data-draw="p-win" data-source="sports_summary" data-field="win_rate" data-row="0">—</span></div>
       <div class="pm-stat"><span>Return</span><span data-draw="p-roi" data-source="sports_summary" data-field="roi" data-row="0">—</span></div>
       <div class="pm-stat"><span>Bets done</span><span data-draw="p-settled" data-source="sports_summary" data-field="settled" data-row="0">—</span></div>
+    </div>
+
+    <div class="pm-card pm-find" id="find-bets">
+      <button type="button" class="pm-btn is-main" id="find-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Find bets now</button>
+      <p class="pm-help" data-draw="p-find" data-source="sports_summary"></p>
     </div>
 
     <div class="pm-record" id="sports-record" data-draw="p-record" data-source="sports_bets"></div>
@@ -1083,6 +1091,21 @@ dash.calc('totals', {
   };
   window.addEventListener('hashchange', openPlace);
   openPlace();
+  dash.draw('p-find', (el) => {
+    const s = first('sports_summary');
+    const left = s && /^\d+$/.test(String(s.odds_credits_left)) ? +s.odds_credits_left : null;
+    el.textContent = 'Checks every league with games in the next 36 hours right now and places any bet worth taking. Uses about 1 odds credit per league'
+      + (left != null ? ` (${left} left this month).` : '.') + ' Opens GitHub: tap Submit new issue. New bets show here in about 2 minutes.';
+    const btn = document.getElementById('find-btn');
+    if (btn) btn.disabled = left != null && left < 50;
+    if (left != null && left < 50) el.textContent = `Only ${left} odds credits left this month, kept for the automatic checks. The button comes back when credits reset.`;
+  });
+  (() => {
+    const btn = document.getElementById('find-btn');
+    if (btn) btn.addEventListener('click', () => openIssue('Find bets now', 'Check every league now and place any value bets.
+
+Sent from the Sharpline app.'));
+  })();
   dash.draw('p-real', (el) => {
     el.replaceChildren();
     const m = money(), rb = dash.data('real_bets');

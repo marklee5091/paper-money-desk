@@ -366,6 +366,10 @@ def value_scan(p, log, key):
     return placed
 
 
+NL = chr(10)
+FORCE_ALL = False  # "Find bets now": look at every league with games soon, not just today's paced share
+
+
 def pick_sports(p, log, key, sports):
     """Which leagues to price this run. Odds credits are spread evenly over the rest of the month; leagues with
     the soonest unbet games go first, and each league waits rescan_h hours between looks. Listing games is free."""
@@ -379,6 +383,8 @@ def pick_sports(p, log, key, sports):
         cd = dict(date=today.isoformat(), start=left, budget=3 if left is None else max(0, (left - RULES["min_credits"]) // days))
         p["credits_day"] = cd
     room = cd["budget"] - ((cd["start"] - left) if left is not None and cd.get("start") is not None else 0)
+    if FORCE_ALL:
+        room = (left - RULES["min_credits"]) if left is not None else len(sports)
     if room <= 0:
         log.append(f"Odds budget for today is used ({cd['budget']} credits/day keeps the free plan going all month). More bets tomorrow.")
         return []
@@ -386,7 +392,7 @@ def pick_sports(p, log, key, sports):
     queue = []
     for s in sports:
         last = p.get("scanned", {}).get(s)
-        if last and now() - dt.datetime.fromisoformat(last) < dt.timedelta(hours=RULES["rescan_h"]):
+        if last and now() - dt.datetime.fromisoformat(last) < dt.timedelta(hours=1 if FORCE_ALL else RULES["rescan_h"]):
             continue
         try:
             evs, _ = odds_get(f"sports/{s}/events", key)  # free
@@ -733,6 +739,8 @@ def cmd_settle(a):
             fn(p, log)
         except Exception as ex:
             log.append(f"{fn.__name__} failed: {ex}")
+    global FORCE_ALL
+    FORCE_ALL = bool(getattr(a, "all", False))
     if getattr(a, "scan", False):
         import risk as RISK
         import scorecard as SC
@@ -751,6 +759,15 @@ def cmd_settle(a):
                 log.append(f"value scan failed: {ex}")
     save(p)
     print("\n".join(log) or "No games finished since the last check.")
+    if FORCE_ALL:
+        placed = [x for x in log if x.startswith(("PAPER BET", "PAPER PARLAY"))]
+        looked = len([t for t in p.get("scanned", {}).values() if now() - dt.datetime.fromisoformat(t) < dt.timedelta(minutes=15)])
+        lines = [f"Checked {looked} leagues with games in the next 36 hours."]
+        lines += [f"{len(placed)} new bet{'s' * (len(placed) != 1)}:"] + ["- " + x.split(": ", 1)[1] for x in placed] if placed else \
+                 ["No new bets: no price beat Pinnacle's fair price by enough."]
+        lines.append(f"Odds credits left this month: {p.get('odds_credits_left')}.")
+        open(os.path.join(ROOT, ".scan_summary.txt"), "w", encoding="utf-8").write(NL.join(lines))
+        print(NL.join(lines))
 
 
 def main():
@@ -759,6 +776,7 @@ def main():
     i = sub.add_parser("init"); i.add_argument("--cash", type=float, default=500); i.add_argument("--force", action="store_true")
     sub.add_parser("daily"); sub.add_parser("status")
     st = sub.add_parser("settle"); st.add_argument("--scan", action="store_true", help="also look for new value bets")
+    st.add_argument("--all", action="store_true", help="look at every league with games in the next 36 hours now")
     a = ap.parse_args()
     if a.cmd == "init":
         cmd_init(a)

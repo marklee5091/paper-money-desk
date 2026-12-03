@@ -1,0 +1,54 @@
+name: Find bets now
+
+# The app's "Find bets now" button opens an issue titled "Find bets now"; this checks every league with
+# games in the next 36 hours (about 1 odds credit per league) and places any value bets it finds.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: daily-run
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Find bets'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Remember what exists (for phone alerts)
+        run: python tools/run.py tools/notify.py snap
+      - name: Check every league, place value bets
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python tools/run.py tools/sports.py settle --scan --all
+      - name: App data
+        run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
+      - name: Phone alert
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python tools/run.py tools/notify.py send
+      - name: Save results
+        run: |
+          git config user.name "paper-desk-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A state reports docs
+          git diff --cached --quiet || git commit -m "Find bets now $(date -u +%FT%H:%MZ)"
+          git pull --rebase -q && git push
+      - name: Report and close
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f .scan_summary.txt ]; then BODY="$(cat .scan_summary.txt) The app shows it in about a minute."; else BODY="The check didn't finish. Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; fi
+          gh issue close ${{ github.event.issue.number }} -R ${{ github.repository }} -c "$BODY"

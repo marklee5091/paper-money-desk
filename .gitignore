@@ -13,3 +13,4 @@ __pycache__/
 !.claude/skills/crypto-regime-analyzer/
 .notify_snap.json
 reports/stocks/prices.json
+.scan_summary.txt
