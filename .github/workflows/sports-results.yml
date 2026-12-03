@@ -1,7 +1,7 @@
-name: Sports results
+name: Sports results and new bets
 
-# Books finished games (Won/Lost, bankroll) without spending odds credits.
-# Runs twice an hour, away from the top of the hour when GitHub delays or drops scheduled runs.
+# Twice an hour: books finished games (free) and looks for new value bets any time of day.
+# Odds credits are paced so the free plan lasts the whole month. Off the top of the hour, when GitHub delays scheduled runs.
 on:
   schedule:
     - cron: "23,53 * * * *"
@@ -26,8 +26,10 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Remember what exists (for phone alerts)
         run: python tools/run.py tools/notify.py snap
-      - name: Settle finished games
-        run: python tools/run.py tools/sports.py settle
+      - name: Settle finished games, look for new value bets
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python tools/run.py tools/sports.py settle --scan
       - name: App data
         run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
       - name: Phone alert

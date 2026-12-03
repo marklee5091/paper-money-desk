@@ -33,7 +33,9 @@ RULES = {
     "props_min_credits": 2000,    # player props only run on a paid odds plan (free plan has 500/month)
     "props_max_events": 8,        # games per run; each costs ~4 credits (one per prop market)            # stop calling the odds service when this few monthly credits remain
     "value_max_edge": 0.10,       # bigger "edges" are almost always stale or mismatched prices
-    "value_stake_pct": 1.0,
+    "kelly_pct": 30,              # value bets: this % of the Kelly stake (full Kelly overbets when edges are estimates)
+    "max_bet_pct": 3.0,
+    "rescan_h": 3,                # look at each league again after this many hours (odds credits are paced per day)
     "max_daily_risk_pct": 10.0,   # never stake more than 10% of bankroll on one day's bets
     "default_american": -110,
 }
@@ -81,6 +83,15 @@ def save(p):
 
 def bankroll(p):
     return p["start"] + sum(b["pnl"] for b in p["bets"] if b["status"] == "settled")
+
+
+def kelly_stake(p, price, edge):
+    """Bet more when the edge is bigger and the odds shorter: Kelly = edge / (odds - 1), scaled down by the risk level.
+    Shrinks to fit the bankroll-riding limit. Returns 0 when there is no room."""
+    bank = bankroll(p)
+    want = bank * RULES["kelly_pct"] / 100 * edge / (price - 1)
+    stake = min(want, bank * RULES["max_bet_pct"] / 100, bank * RULES["max_daily_risk_pct"] / 100 - open_stake(p))
+    return round(stake, 2) if stake >= 1 else 0.0
 
 
 def open_stake(p):
@@ -237,9 +248,8 @@ def value_scan(p, log, key):
     except Exception as ex:
         log.append(f"Odds service unavailable: {ex}")
         return 0
-    for sport, (label, _) in VALUE_SPORTS.items():
-        if sport not in active:
-            continue
+    for sport in pick_sports(p, log, key, [s for s in VALUE_SPORTS if s in active]):
+        label = VALUE_SPORTS[sport][0]
         left = p.get("odds_credits_left")
         if left is not None and str(left).isdigit() and int(left) < RULES["min_credits"]:
             log.append(f"Odds credits low ({left} left this month): skipped the rest of today's value scan.")
@@ -251,6 +261,7 @@ def value_scan(p, log, key):
             log.append(f"{label} odds failed: {ex}")
             continue
         p["odds_credits_left"] = remaining
+        p.setdefault("scanned", {})[sport] = now().isoformat()
         for ev in events:
             ko = dt.datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00"))
             books = {bk["key"]: {o["name"]: o["price"] for m in bk["markets"] if m["key"] == "h2h" for o in m["outcomes"]}
@@ -291,9 +302,11 @@ def value_scan(p, log, key):
             outcome, prob, (price, bk), edge = best
             for _ in [0]:
                 bet_id = f"val-{ev['id']}-{outcome}"
-                stake = round(bankroll(p) * RULES["value_stake_pct"] / 100, 2)
-                if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
-                    log.append(f"Skipped {game} {outcome}: risk limit.")
+                if any(x["id"] == bet_id for x in p["bets"]):
+                    continue
+                stake = kelly_stake(p, price, edge)
+                if not stake:
+                    log.append(f"Skipped {game} {outcome}: bankroll-riding limit reached.")
                     continue
                 name = BOOK_NAMES.get(bk, bk)
                 p["bets"].append(dict(
@@ -303,10 +316,45 @@ def value_scan(p, log, key):
                     stake=stake, placed=now().isoformat(), risk_level=RULES.get("_level", 5), status="open", result="", pnl=0.0,
                     fair_prob=round(prob, 4), close_fair=round(prob, 4),
                     why=f"{name} pays {price:.2f}; Pinnacle's fair price is {1 / prob:.2f} "
-                        f"({prob * 100:.0f}% chance), a {edge * 100:.1f}% edge."))
+                        f"({prob * 100:.0f}% chance), a {edge * 100:.1f}% edge. Stake sized to the edge "
+                        f"({RULES['kelly_pct']:.0f}% Kelly)."))
                 placed += 1
                 log.append(f"PAPER BET: {label} {game} - {outcome} at {price:.2f} ({name}), ${stake:.2f}, edge {edge * 100:.1f}%")
     return placed
+
+
+def pick_sports(p, log, key, sports):
+    """Which leagues to price this run. Odds credits are spread evenly over the rest of the month; leagues with
+    the soonest unbet games go first, and each league waits rescan_h hours between looks. Listing games is free."""
+    import calendar
+    today = now().date()
+    left = p.get("odds_credits_left")
+    left = int(left) if left is not None and str(left).isdigit() else None
+    cd = p.get("credits_day") or {}
+    if cd.get("date") != today.isoformat() or left is None or left > (cd.get("start") or 0):
+        days = calendar.monthrange(today.year, today.month)[1] - today.day + 1
+        cd = dict(date=today.isoformat(), start=left, budget=3 if left is None else max(0, (left - RULES["min_credits"]) // days))
+        p["credits_day"] = cd
+    room = cd["budget"] - ((cd["start"] - left) if left is not None and cd.get("start") is not None else 0)
+    if room <= 0:
+        log.append(f"Odds budget for today is used ({cd['budget']} credits/day keeps the free plan going all month). More bets tomorrow.")
+        return []
+    have = {b.get("odds_event") for b in p["bets"]}
+    queue = []
+    for s in sports:
+        last = p.get("scanned", {}).get(s)
+        if last and now() - dt.datetime.fromisoformat(last) < dt.timedelta(hours=RULES["rescan_h"]):
+            continue
+        try:
+            evs, _ = odds_get(f"sports/{s}/events", key)  # free
+        except Exception:
+            continue
+        soon = [dt.datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00")) for e in evs if e["id"] not in have]
+        soon = [k for k in soon if 0 < (k - now()).total_seconds() / 3600 <= 36]
+        if soon:
+            queue.append((min(soon), s))
+    queue.sort()
+    return [s for _, s in queue[:room]]
 
 
 def _norm(name):
@@ -481,9 +529,9 @@ def props_scan(p, log, key):
                 bet_id = f"prop-{ev['id']}-{mkt}-{player}"
                 if any(x["id"] == bet_id for x in p["bets"]):
                     continue
-                stake = round(bankroll(p) * RULES["value_stake_pct"] / 100, 2)
-                if open_stake(p) + stake > bankroll(p) * RULES["max_daily_risk_pct"] / 100:
-                    log.append("Skipped further props: risk limit.")
+                stake = kelly_stake(p, price, edge)
+                if not stake:
+                    log.append("Skipped further props: bankroll-riding limit reached.")
                     return placed
                 stat_label, col = PROP_MARKETS[mkt]
                 name = BOOK_NAMES.get(bk, bk)
@@ -593,7 +641,7 @@ def cmd_daily(a):
     RULES["_level"] = lvl
     p = load()
     log = [f"# Sports paper desk {now():%Y-%m-%d %H:%M} UTC",
-           f"Risk level {lvl}: value bets {RULES['value_stake_pct']}% stake, {RULES['value_edge'] * 100:.1f}%+ edge, odds up to "
+           f"Risk level {lvl}: value bets at {RULES['kelly_pct']}% Kelly (max {RULES['max_bet_pct']}% per bet), {RULES['value_edge'] * 100:.1f}%+ edge, odds up to "
            f"{RULES['value_max_odds']}; wind bets {RULES['wind_stake_pct']}% at {RULES['wind_mph']}+ mph; max {RULES['max_daily_risk_pct']}% riding.", ""]
     nfl_settle(p, log)
     key = env_key("ODDS_API_KEY")
@@ -639,6 +687,22 @@ def cmd_settle(a):
             fn(p, log)
         except Exception as ex:
             log.append(f"{fn.__name__} failed: {ex}")
+    if getattr(a, "scan", False):
+        import risk as RISK
+        import scorecard as SC
+        RISK.apply_sports(RULES)
+        RULES["_level"] = RISK.level("sports")
+        key = env_key("ODDS_API_KEY")
+        paused = SC.update_pauses(p, now(), log)
+        if key and "Value vs Pinnacle" not in paused:
+            try:
+                n = value_scan(p, log, key)
+                if "Value parlay" not in paused:
+                    n += build_parlays(p, log)
+                if not n:
+                    log.append("No new value bets this check.")
+            except Exception as ex:
+                log.append(f"value scan failed: {ex}")
     save(p)
     print("\n".join(log) or "No games finished since the last check.")
 
@@ -647,7 +711,8 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("init"); i.add_argument("--cash", type=float, default=500); i.add_argument("--force", action="store_true")
-    sub.add_parser("daily"); sub.add_parser("status"); sub.add_parser("settle")
+    sub.add_parser("daily"); sub.add_parser("status")
+    st = sub.add_parser("settle"); st.add_argument("--scan", action="store_true", help="also look for new value bets")
     a = ap.parse_args()
     if a.cmd == "init":
         cmd_init(a)

@@ -1263,7 +1263,7 @@ dash.calc('totals', {
     crypto: [['risk_pct', 'Risk per breakout trade', (v) => v + '% of account'], ['max_total_risk_pct', 'Max risk across open trades', (v) => v + '%'],
       ['max_position_pct', 'Max in one coin', (v) => v + '%'], ['trade_when_risk_off', 'Trade breakouts in a risk-off market', (v) => v ? 'Yes, half size' : 'No'],
       ['trend_alloc_pct', 'Bitcoin trend sleeve invested when on', (v) => v + '%']],
-    sports: [['value_stake_pct', 'Value bet stake', (v) => v + '% of bankroll'], ['value_edge', 'Minimum edge vs Pinnacle', (v) => d3.format('.1f')(v * 100) + '%'],
+    sports: [['kelly_pct', 'Value bet size (share of Kelly stake)', (v) => v + '%'], ['max_bet_pct', 'Biggest single bet', (v) => v + '% of bankroll'], ['value_edge', 'Minimum edge vs Pinnacle', (v) => d3.format('.1f')(v * 100) + '%'],
       ['value_max_odds', 'Longest odds allowed', (v) => d3.format('.1f')(v)], ['wind_stake_pct', 'NFL wind bet stake', (v) => v + '%'],
       ['wind_mph', 'Wind needed for an Under', (v) => v + ' mph'], ['max_daily_risk_pct', 'Max bankroll riding at once', (v) => v + '%'],
       ['parlay_max_legs', 'Parlays (same book, value legs only)', (v) => v ? 'Up to ' + v + ' legs' : 'Off'], ['parlay_stake_pct', 'Parlay stake', (v) => v ? v + '%' : '—'], ['parlay_max_odds', 'Longest parlay odds', (v) => v ? d3.format('.0f')(v) : '—']],

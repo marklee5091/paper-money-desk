@@ -21,12 +21,13 @@ LEVELS = {
         "trend_alloc_pct":     [20, 40, 60, 80, 100, 100, 100, 100, 100, 100],          # Bitcoin trend sleeve, % invested when on
     },
     "sports": {
-        "value_stake_pct":     [0.25, 0.4, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0],
+        "kelly_pct":           [10, 15, 20, 25, 30, 40, 50, 60, 75, 100],               # value bets sized at this % of full Kelly
+        "max_bet_pct":         [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10],                      # never more than this % of bankroll on one bet
         "wind_stake_pct":      [0.5, 0.8, 1.2, 1.6, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0],
         "value_edge":          [0.07, 0.06, 0.05, 0.045, 0.04, 0.04, 0.035, 0.035, 0.03, 0.03],
         "value_max_odds":      [3.5, 4.0, 4.5, 5.0, 6.0, 6.0, 7.0, 8.0, 9.0, 10.0],
         "wind_mph":            [17, 16.5, 16, 15.5, 15, 15, 14.5, 14, 13.5, 13],
-        "max_daily_risk_pct":  [4, 5, 6, 8, 10, 12, 15, 18, 22, 25],                   # max % of bankroll riding at once
+        "max_daily_risk_pct":  [10, 12, 15, 20, 25, 30, 40, 50, 60, 75],               # max % of bankroll riding at once
         "parlay_stake_pct":    [0, 0, 0.25, 0.4, 0.5, 0.6, 0.75, 1.0, 1.25, 1.5],        # per parlay (0 = no parlays)
         "parlay_max_legs":     [0, 0, 2, 2, 2, 2, 3, 3, 3, 3],
         "parlay_max_odds":     [0, 0, 6, 8, 10, 12, 15, 20, 25, 30],                    # cap on combined odds (no lottery tickets)
