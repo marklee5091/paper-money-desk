@@ -372,6 +372,11 @@ body {
 .pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
 .pm-coin summary { min-height: 52px; }
 .pm-foot { padding-bottom: 8px; }
+.pm-ranges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-bg); margin-top: 10px; }
+.pm-ranges button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--color-fg-muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pm-ranges button[aria-pressed="true"] { background: var(--color-panel); color: var(--brand); box-shadow: var(--shadow-card); }
+.pm-range-chg { margin: 8px 2px 0; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); text-align: center; }
+.pm-range-chg:empty { display: none; }
 .pm-refresh { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-card); }
 .pm-refresh svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .pm-refresh:active { transform: scale(.97); }
@@ -501,6 +506,8 @@ body {
       <div class="pm-h-row"><h2 class="pm-h">Account vs holding Bitcoin</h2></div>
       <div class="pm-legend"><span><i data-draw="leg0"></i>Paper account</span><span><i data-draw="leg1"></i>Same money in Bitcoin</span></div>
       <div class="pm-chart" data-draw="c-chart" data-source="equity summary"></div>
+      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="c-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m">6 months</button></div>
+      <p class="pm-range-chg" data-range-chg="c-chart"></p>
     </div>
 
     <div class="pm-stats" id="crypto-stats">
@@ -544,6 +551,8 @@ body {
     <div class="pm-card" id="sports-chart" data-sbank-card>
       <h2 class="pm-h">Bankroll over time</h2>
       <div class="pm-chart" data-draw="p-chart" data-source="sports_bets sports_summary"></div>
+      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="p-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m">6 months</button></div>
+      <p class="pm-range-chg" data-range-chg="p-chart"></p>
     </div>
 
     <div class="pm-card" id="sports-open">
@@ -887,6 +896,36 @@ dash.calc('totals', {
     });
   });
 
+  // ---------------- chart time ranges (Hour / Day / Month / 6 months)
+  const RANGES = { hour: 3600e3, day: 864e5, month: 30 * 864e5, '6m': 182 * 864e5 };
+  const RANGE_WORDS = { hour: 'Past hour', day: 'Past day', month: 'Past month', '6m': 'Past 6 months' };
+  const rangeOf = (name) => { let v = null; try { v = localStorage.getItem('range-' + name); } catch (e) { /* no storage */ } return RANGES[v] ? v : 'day'; };
+  const inRange = (name, rows) => {
+    const range = rangeOf(name), end = new Date(), start = new Date(end - RANGES[range]);
+    const before = rows.filter((r) => r._t < start), seed = before[before.length - 1];
+    const out = (seed ? [{ ...seed, _t: start }] : []).concat(rows.filter((r) => r._t >= start && r._t <= end));
+    const last = out[out.length - 1];
+    if (last && last._t < end) out.push({ ...last, _t: end });
+    return { rows: out, domain: [seed ? start : (out[0] ? out[0]._t : start), end], range };
+  };
+  const rangeUi = (name, w, key) => {
+    document.querySelectorAll(`[data-range-for="${name}"] button`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === w.range)));
+    const note = document.querySelector(`[data-range-chg="${name}"]`);
+    if (!note) return;
+    note.replaceChildren();
+    const a = w.rows[0], z = w.rows[w.rows.length - 1];
+    if (!a || !z) return;
+    const ch = z[key] - a[key], v = mk('b', null, susd(ch));
+    tone(v, ch); note.append(RANGE_WORDS[w.range] + ': ', v);
+  };
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-range-for] button');
+    if (!b) return;
+    const name = b.closest('[data-range-for]').dataset.rangeFor;
+    try { localStorage.setItem('range-' + name, b.dataset.range); } catch (e) { /* no storage */ }
+    dash.draw(name);
+  });
+
   // ---------------- chart helper
   const lineChart = (el, cfg) => {
     const width = el.clientWidth, height = 200;
@@ -902,23 +941,24 @@ dash.calc('totals', {
     meas.remove();
     const m = { top: 8, right: 10, bottom: 24, left };
     y.range([height - m.bottom, m.top]);
-    const x = d3.scaleUtc().domain(d3.extent(cfg.rows, (r) => r._t)).range([m.left, width - m.right]);
+    const x = d3.scaleUtc().domain(cfg.domain || d3.extent(cfg.rows, (r) => r._t)).range([m.left, width - m.right]);
     if (+x.domain()[0] === +x.domain()[1]) x.domain([d3.utcHour.offset(x.domain()[0], -12), d3.utcHour.offset(x.domain()[0], 12)]);
     svg.append('g').attr('transform', `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((width - left) / 100))).tickSizeOuter(0));
     svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(cfg.yfmt).tickSize(-(width - m.left - m.right))).call((g) => g.select('.domain').remove());
     if (cfg.ref != null) svg.append('line').attr('x1', m.left).attr('x2', width - m.right).attr('y1', y(cfg.ref)).attr('y2', y(cfg.ref)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
     cfg.series.forEach((s, i) => {
       const pts = cfg.rows.filter((r) => r[s.key] != null);
-      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2.25).attr('stroke-linejoin', 'round').attr('d', d3.line().x((r) => x(r._t)).y((r) => y(r[s.key])));
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2.25).attr('stroke-linejoin', 'round').attr('d', d3.line().curve(cfg.step ? d3.curveStepAfter : d3.curveLinear).x((r) => x(r._t)).y((r) => y(r[s.key])));
       const last = pts[pts.length - 1];
       if (last) svg.append('circle').attr('cx', x(last._t)).attr('cy', y(last[s.key])).attr('r', 3.5).style('fill', dash.colors[i]);
     });
     const tip = d3.select(el).append('div').attr('class', 'pm-tip').style('display', 'none');
     const bis = d3.bisector((r) => r._t).center;
+    const tfmt = cfg.domain && cfg.domain[1] - cfg.domain[0] > 40 * 864e5 ? '%b %-d, %Y' : '%b %-d, %-I:%M %p';
     svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', Math.max(0, width - m.left - m.right)).attr('height', height - m.top - m.bottom).attr('fill', 'transparent')
       .on('pointermove', (ev) => {
         const r = cfg.rows[bis(cfg.rows, x.invert(d3.pointer(ev)[0]))]; if (!r) return;
-        tip.style('display', null).html(''); tip.append('strong').text(d3.timeFormat('%b %-d, %-I:%M %p')(r._t));
+        tip.style('display', null).html(''); tip.append('strong').text(d3.timeFormat(tfmt)(r._t));
         cfg.series.forEach((s) => tip.append('div').text(s.name + ': ' + (r[s.key] == null ? '—' : usd(r[s.key]))));
         const tw = tip.node().offsetWidth;
         tip.style('left', Math.max(0, Math.min(width - tw, x(r._t) + 10)) + 'px').style('top', '0px');
@@ -930,7 +970,9 @@ dash.calc('totals', {
     const e = dash.data('equity'), s = first('summary');
     if (e.status !== 'ok' || !e.data.length) { el.textContent = e.status === 'error' ? 'Chart failed to load.' : '—'; return; }
     const rows = e.data.map((r) => ({ ...r, _t: d3.isoParse(r.time) })).sort((a, b) => a._t - b._t);
-    lineChart(el, { rows, ref: s ? s.start_cash : null, label: 'Paper crypto account compared with holding Bitcoin', series: [{ key: 'equity', name: 'Account' }, { key: 'btc_hold', name: 'Bitcoin' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+    const w = inRange('c-chart', rows); rangeUi('c-chart', w, 'equity');
+    if (!w.rows.length) { el.textContent = 'No data in this range yet.'; return; }
+    lineChart(el, { rows: w.rows, domain: w.domain, ref: s ? s.start_cash : null, label: 'Paper crypto account compared with holding Bitcoin', series: [{ key: 'equity', name: 'Account' }, { key: 'btc_hold', name: 'Bitcoin' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
   });
   dash.draw('p-chart', (el) => {
     const b = dash.data('sports_bets'), s = first('sports_summary');
@@ -938,7 +980,10 @@ dash.calc('totals', {
     const done = b.data.filter((r) => r.status === 'Settled' && r.settled).map((r) => ({ _t: d3.utcParse('%Y-%m-%d %H:%M')(r.settled), bank: s.start + r.running }));
     el.replaceChildren();
     if (!done.length) return;
-    lineChart(el, { rows: [{ _t: d3.isoParse(s.started), bank: s.start }].concat(done).sort((a, c) => a._t - c._t), ref: s.start, label: 'Paper sports bankroll after each settled bet', series: [{ key: 'bank', name: 'Bankroll' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
+    // bets settled in the same minute: keep the bankroll after the last one
+    const pts = [...d3.rollup([{ _t: d3.isoParse(s.started), bank: s.start }].concat(done).sort((a, c) => a._t - c._t), (v) => v[v.length - 1], (r) => +r._t).values()];
+    const w = inRange('p-chart', pts); rangeUi('p-chart', w, 'bank');
+    lineChart(el, { rows: w.rows, domain: w.domain, step: true, ref: s.start, label: 'Paper sports bankroll after each settled bet', series: [{ key: 'bank', name: 'Bankroll' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
   });
 
   // ---------------- crypto lists
