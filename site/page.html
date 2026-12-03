@@ -956,9 +956,7 @@ dash.calc('totals', {
   });
   (() => {
     const btn = document.getElementById('find-btn');
-    if (btn) btn.addEventListener('click', () => openIssue('Find bets now', 'Check every league now and place any value bets.
-
-Sent from the Sharpline app.'));
+    if (btn) btn.addEventListener('click', () => openIssue('Find bets now', 'Check every league now and place any value bets.' + String.fromCharCode(10, 10) + 'Sent from the Sharpline app.'));
   })();
   dash.draw('p-real', (el) => {
     el.replaceChildren();
