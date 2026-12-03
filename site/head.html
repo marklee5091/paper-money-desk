@@ -112,13 +112,23 @@ body {
     setLink: (n) => { try { history.replaceState(null, '', '#' + n); } catch (e) { /* ignore */ } },
     params: () => ({}), setParams: () => {}, resetParams: () => {}, refresh: () => {},
   };
+  function load() {
+    return fetch('desk.json?v=' + Date.now(), { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((j) => {
+        answer = j; err = null;
+        Object.keys(cache).forEach((k) => delete cache[k]);
+        const old = document.querySelector('.site-error'); if (old) old.remove();
+        window.dispatchEvent(new Event('dash-reload'));
+        renderAll();
+      });
+  }
+  // Refresh button: fetch the newest desk.json and redraw everything. Keeps the old numbers if offline.
+  window.dash.reload = () => load();
   window.addEventListener('DOMContentLoaded', () => {
     renderAll();
-    fetch('desk.json?v=' + Date.now(), { cache: 'no-store' })
-      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then((j) => { answer = j; renderAll(); })
-      .catch((e) => {
-        err = 'The data file could not be loaded (' + e.message + '). Pull down to refresh, or check again after the next morning run.';
+    load().catch((e) => {
+        err = 'The data file could not be loaded (' + e.message + '). Tap Refresh to try again.';
         const box = document.createElement('p'); box.className = 'site-error'; box.textContent = err;
         document.body.prepend(box); renderAll();
       });
