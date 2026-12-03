@@ -213,7 +213,11 @@ def bet_look(b, s):
     if not home and " @ " in b.get("game", ""):
         away, home = b["game"].split(" @ ", 1)
     out = dict(family=fam, group=group, payout=r2(b["stake"] * b["odds_decimal"]), to_win=r2(b["stake"] * (b["odds_decimal"] - 1)),
-               home_logo=None, away_logo=None, home_name=home, away_name=away, legs_text="")
+               home_logo=None, away_logo=None, home_name=home, away_name=away, legs_text="",
+               espn_path=path, kickoff_iso=b["kickoff"], espn_event=b.get("event_id"),
+               bet_type={"Wind under": "under", "Prop value": "prop", "Value parlay": "parlay"}.get(b.get("strategy"), "moneyline"),
+               line=b.get("line") if b.get("line") is not None else b.get("point"),
+               final_home=(b.get("final") or {}).get("home"), final_away=(b.get("final") or {}).get("away"))
     if path:
         try:
             out["home_logo"], out["away_logo"] = LG.lookup(path, home), LG.lookup(path, away)

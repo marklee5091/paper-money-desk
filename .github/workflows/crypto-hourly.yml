@@ -30,6 +30,8 @@ jobs:
         run: python tools/run.py tools/btc_trend.py daily
       - name: Meme coin sleeve
         run: python tools/run.py tools/memes.py daily
+      - name: Sports results (finished games, no odds credits)
+        run: python tools/run.py tools/sports.py settle
       - name: App data
         run: python tools/run.py tools/export_dashboard.py --out docs/desk.json
       - name: Phone alert

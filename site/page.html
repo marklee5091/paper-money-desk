@@ -69,6 +69,25 @@
 .pm-seg button { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 0; background: var(--color-bg); color: var(--color-fg-muted); white-space: nowrap; cursor: pointer; }
 .pm-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
 .pm-sgroup { display: grid; gap: 10px; }
+.pm-score { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 1ch; color: var(--color-fg); }
+.pm-score:empty { display: none; }
+.pm-gstat { font-size: 12px; font-weight: 700; color: var(--color-fg-muted); display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: .03em; }
+.pm-gstat.is-live { color: var(--color-bad); }
+.pm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-bad); display: inline-block; animation: pm-pulse 1.4s ease-in-out infinite; }
+@keyframes pm-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pm-dot { animation: none; } }
+.pm-pick { justify-content: space-between; }
+.pm-pick-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.pm-badge { flex: none; }
+.pm-badge.is-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pm-pulse 1.4s ease-in-out infinite; }
+.pm-record { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+.pm-record div { border-radius: 14px; padding: 12px; display: grid; gap: 2px; text-align: center; }
+.pm-record strong { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pm-record span { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.pm-record .is-w { background: var(--ok-soft); color: var(--color-ok); }
+.pm-record .is-l { background: var(--bad-soft); color: var(--color-bad); }
+.pm-record .is-o { background: var(--color-panel); color: var(--color-fg-muted); box-shadow: var(--shadow-card); }
+.pm-record .is-o strong { color: var(--color-fg); }
 .pm-sgroup + .pm-sgroup { margin-top: 14px; }
 .pm-shead { display: flex; align-items: center; gap: 10px; }
 .pm-shead h3 { margin: 0; font-size: 16px; font-weight: 700; }
@@ -76,14 +95,15 @@
 .pm-sico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; color: var(--fam); background: color-mix(in srgb, var(--fam) 15%, transparent); }
 .pm-sico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pm-bet { border: 1px solid var(--color-border-line); border-left: 4px solid var(--fam); border-radius: 14px; padding: 12px; display: grid; gap: 10px; background: var(--color-panel); }
-.pm-match { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.pm-team { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.25; }
-.pm-team.is-home { flex-direction: row-reverse; text-align: right; }
-.pm-team span { overflow-wrap: anywhere; }
+.pm-bet-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pm-match { display: grid; gap: 6px; }
+.pm-team { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; min-width: 0; font-weight: 600; font-size: 15px; line-height: 1.25; }
+.pm-team span { min-width: 0; }
+.pm-team em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--color-fg-muted); margin-left: 6px; }
 .pm-team.is-pick span { color: var(--brand); }
+.pm-team.is-pick span::after { content: "PICK"; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #fff; background: var(--brand); border-radius: 5px; padding: 2px 5px; margin-left: 8px; vertical-align: 2px; }
 .pm-logo { width: 34px; height: 34px; flex: none; object-fit: contain; }
 .pm-logo-x { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--color-bg); color: var(--color-fg-muted); font-size: 11px; font-weight: 700; }
-.pm-at { color: var(--color-fg-muted); font-size: 12px; font-weight: 600; }
 .pm-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
 .pm-pick b { font-weight: 700; }
 .pm-pick small { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
@@ -361,6 +381,8 @@
       <div class="pm-stat"><span>Bets done</span><span data-draw="p-settled" data-source="sports_summary" data-field="settled" data-row="0">—</span></div>
     </div>
 
+    <div class="pm-record" id="sports-record" data-draw="p-record" data-source="sports_bets"></div>
+
     <div class="pm-card" id="sports-chart" data-sbank-card>
       <h2 class="pm-h">Bankroll over time</h2>
       <div class="pm-chart" data-draw="p-chart" data-source="sports_bets sports_summary"></div>
@@ -447,7 +469,7 @@ dash.loader('watchlist', { description: 'Takes the ranked watchlist from desk.js
 dash.loader('prices', { description: 'Takes 180 days of daily closes and moving averages per coin from desk.json.', fn: ({ answer }) => answer.prices });
 dash.loader('regime', { description: 'Takes the six market regime components from desk.json.', fn: ({ answer }) => answer.regime });
 dash.loader('sports_summary', { description: 'Takes the sports bankroll summary row from desk.json.', fn: ({ answer }) => answer.sports_summary || [] });
-dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text'], rows: answer.sports_bets || [] }) });
+dash.loader('sports_bets', { description: 'Takes every paper sports bet from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'sport', 'strategy', 'game', 'kickoff', 'pick', 'book', 'odds', 'american', 'stake', 'status', 'result', 'pnl', 'running', 'settled', 'why', 'note', 'chance', 'family', 'group', 'payout', 'to_win', 'home_logo', 'away_logo', 'home_name', 'away_name', 'legs_text', 'espn_path', 'kickoff_iso', 'espn_event', 'bet_type', 'line', 'final_home', 'final_away'], rows: answer.sports_bets || [] }) });
 dash.loader('sports_watch', { description: 'Takes the NFL wind watch list from desk.json.', fn: ({ answer }) => ({ columns: ['game', 'venue', 'kickoff', 'total', 'wind', 'gust', 'hours', 'status'], rows: answer.sports_watch || [] }) });
 dash.loader('sports_research', { description: 'Takes the sports strategy research table from desk.json.', fn: ({ answer }) => answer.sports_research || [] });
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
@@ -792,6 +814,107 @@ dash.calc('totals', {
   });
 
   // ---------------- sports lists
+  // ---------------- live scores (ESPN, read straight from the phone; refreshes every minute)
+  const LIVE = {};
+  let liveAt = 0, liveBusy = false;
+  const jn = (n) => (n || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '').replace(/afc|fc|cf/g, '');
+  const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+  const sameTeam = (c, name) => {
+    const t = c.team || {}, n = jn(name);
+    if (!n) return false;
+    if ((t.abbreviation || '').toUpperCase() === (name || '').trim().toUpperCase()) return true;
+    return [t.displayName, t.shortDisplayName].some((x) => { const k = jn(x); return k && k.length >= 4 && (k === n || k.includes(n) || n.includes(k)); });
+  };
+  const fetchLive = async () => {
+    const b = dash.data('sports_bets');
+    if (b.status !== 'ok' || liveBusy) return;
+    const want = b.data.filter((r) => r.status === 'Open' && r.espn_path && r.bet_type !== 'prop' && r.bet_type !== 'parlay' && r.home_name && r.away_name);
+    if (!want.length) return;
+    liveBusy = true;
+    const urls = new Map();
+    want.forEach((r) => {
+      const ko = new Date(r.kickoff_iso);
+      [new Date(ko - 8 * 3600e3), ko].forEach((d) => {
+        const u = `https://site.api.espn.com/apis/site/v2/sports/${r.espn_path}/scoreboard?dates=${ymd(d)}` + (r.espn_path.includes('college') ? '&groups=50&limit=400' : '');
+        if (!urls.has(u)) urls.set(u, []);
+        urls.get(u).push(r);
+      });
+    });
+    await Promise.all([...urls].map(async ([u, rows]) => {
+      try {
+        const js = await (await fetch(u)).json();
+        rows.forEach((r) => {
+          for (const e of js.events || []) {
+            const comp = e.competitions[0], cs = comp.competitors;
+            const hc = cs.find((c) => sameTeam(c, r.home_name)), ac = cs.find((c) => sameTeam(c, r.away_name));
+            if (hc && ac && hc !== ac) {
+              const st = comp.status.type;
+              LIVE[r.id] = { state: st.state, detail: st.shortDetail || st.detail || '', hs: +hc.score || 0, as: +ac.score || 0 };
+              break;
+            }
+          }
+        });
+      } catch (err) { /* offline or blocked: keep the last scores */ }
+    }));
+    liveBusy = false;
+    paintLive();
+  };
+  const ensureLive = () => {
+    const now = Date.now();
+    if (now - liveAt < 50e3) { paintLive(); return; }
+    liveAt = now;
+    fetchLive();
+  };
+  setInterval(() => { if (document.visibilityState === 'visible') ensureLive(); }, 60e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ensureLive(); });
+
+  // status badge: Won / Lost / Push / Void for settled bets; Open / Live winning / Live losing / Final for open ones
+  const badgeFor = (r) => {
+    if (r.status !== 'Open') {
+      const cls = r.result === 'Won' ? 'is-ok' : r.result === 'Lost' ? 'is-bad' : 'is-mute';
+      return { text: r.result === 'Won' ? 'Won' : r.result === 'Lost' ? 'Lost' : r.result, cls };
+    }
+    const L = LIVE[r.id];
+    if (!L || L.state === 'pre') return { text: 'Open', cls: 'is-mute' };
+    let ahead = null;
+    if (r.bet_type === 'under' && r.line != null) ahead = L.hs + L.as < r.line ? true : false;
+    else if (r.bet_type === 'moneyline') {
+      if (r.pick === 'Draw') ahead = L.hs === L.as;
+      else if (r.pick === r.home_name) ahead = L.hs > L.as ? true : L.hs === L.as ? null : false;
+      else if (r.pick === r.away_name) ahead = L.as > L.hs ? true : L.as === L.hs ? null : false;
+    }
+    if (L.state === 'in') return { text: ahead === true ? 'Live · winning' : ahead === false ? 'Live · losing' : 'Live · tied', cls: ahead === true ? 'is-ok' : ahead === false ? 'is-bad' : 'is-warn', live: true };
+    return { text: ahead === true ? 'Final · won' : ahead === false ? 'Final · lost' : 'Final', cls: ahead === true ? 'is-ok' : ahead === false ? 'is-bad' : 'is-mute', note: 'Paper result books within the hour' };
+  };
+  const paintLive = () => {
+    const b = dash.data('sports_bets');
+    if (b.status !== 'ok') return;
+    const byId = new Map(b.data.map((r) => [r.id, r]));
+    document.querySelectorAll('[data-bet]').forEach((card) => {
+      const r = byId.get(card.dataset.bet);
+      if (!r) return;
+      const L = LIVE[r.id];
+      const bd = badgeFor(r), badge = card.querySelector('.pm-badge');
+      if (badge) {
+        badge.className = 'pm-chip pm-badge ' + bd.cls + (bd.live ? ' is-live' : '');
+        badge.textContent = bd.text;
+        if (bd.note) badge.title = bd.note;
+      }
+      let hs = null, as = null, line = '';
+      if (r.status !== 'Open' && r.final_home != null) { hs = r.final_home; as = r.final_away; line = 'Final'; }
+      else if (L && L.state !== 'pre') { hs = L.hs; as = L.as; line = L.detail; }
+      else line = when(r.kickoff);
+      const sh = card.querySelector('.pm-score[data-side="home"]'), sa = card.querySelector('.pm-score[data-side="away"]');
+      if (sh && sa) { sh.textContent = hs == null ? '' : d3.format('d')(hs); sa.textContent = as == null ? '' : d3.format('d')(as); }
+      const st = card.querySelector('.pm-gstat');
+      if (st) {
+        st.replaceChildren();
+        if (L && L.state === 'in') { st.append(mk('i', 'pm-dot'), 'LIVE · ' + line); st.className = 'pm-gstat is-live'; }
+        else { st.textContent = r.status !== 'Open' ? 'Final' : (L && L.state === 'post' ? 'Final · result books within the hour' : line); st.className = 'pm-gstat'; }
+      }
+    });
+  };
+
   // ---------------- sports bets, grouped by sport
   const FAM = {
     basketball: { c: '#e2772e', svg: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.2 3.2 3.2 9.6 0 12.8M18.4 5.6c-3.2 3.2-3.2 9.6 0 12.8"/>' },
@@ -816,19 +939,28 @@ dash.calc('totals', {
     return m;
   };
   const betCard = (r) => {
-    const card = mk('div', 'pm-bet'); card.style.setProperty('--fam', famOf(r).c);
+    const card = mk('div', 'pm-bet'); card.style.setProperty('--fam', famOf(r).c); card.dataset.bet = r.id;
+    const bd = badgeFor(r);
+    const top = mk('div', 'pm-bet-top');
+    const gst = mk('div', 'pm-gstat', r.status === 'Open' ? when(r.kickoff) : 'Final');
+    top.append(gst, mk('span', 'pm-chip pm-badge ' + bd.cls, bd.text));
+    card.appendChild(top);
     if (r.family !== 'parlay' && r.home_name && r.away_name) {
       const m = mk('div', 'pm-match');
       const team = (name, url, home) => {
-        const t = mk('div', 'pm-team' + (home ? ' is-home' : '') + (r.pick && r.pick.indexOf(name) === 0 ? ' is-pick' : ''));
-        t.append(logoEl(url, name), mk('span', null, name)); return t;
+        const t = mk('div', 'pm-team' + (r.pick && r.pick.indexOf(name) === 0 ? ' is-pick' : ''));
+        const sc = mk('b', 'pm-score'); sc.dataset.side = home ? 'home' : 'away';
+        const nm = mk('span', null, name);
+        if (home) nm.appendChild(mk('em', null, 'home'));
+        t.append(logoEl(url, name), nm, sc); return t;
       };
-      m.append(team(r.away_name, r.away_logo, false), mk('span', 'pm-at', '@'), team(r.home_name, r.home_logo, true));
+      m.append(team(r.away_name, r.away_logo, false), team(r.home_name, r.home_logo, true));
       card.appendChild(m);
     }
-    const pk = mk('div', 'pm-pick');
+    const pk = mk('div', 'pm-pick'), pm = mk('div', 'pm-pick-main');
     const pb = mk('span'); pb.append('Pick: ', mk('b', null, r.pick));
-    pk.append(pb, mk('small', null, 'odds ' + d3.format('.2f')(r.odds) + ' at ' + r.book + ' · ' + when(r.kickoff)));
+    pm.append(pb, mk('small', null, 'odds ' + d3.format('.2f')(r.odds) + ' at ' + r.book));
+    pk.append(pm);
     card.appendChild(pk);
     if (r.status === 'Open') {
       const win = mk('strong', null, susd(r.to_win)); win.classList.add('pm-good');
@@ -869,6 +1001,7 @@ dash.calc('totals', {
     const open = b.data.filter((r) => r.status === 'Open').sort((a, c) => (a.kickoff < c.kickoff ? -1 : 1));
     if (!open.length) { const p = mk('p', 'pm-empty'); p.append(mk('b', null, 'None right now. '), 'Every game is checked each morning. A bet is placed only when the price is worth the risk.'); el.appendChild(p); return; }
     sportGroups(el, open, true);
+    ensureLive();
   });
   dash.draw('p-done', (el) => {
     const b = dash.data('sports_bets'); el.replaceChildren();
@@ -876,6 +1009,14 @@ dash.calc('totals', {
     const done = b.data.filter((r) => r.status === 'Settled').sort((a, c) => (a.settled < c.settled ? 1 : -1));
     if (!done.length) { el.appendChild(mk('p', 'pm-empty', 'No finished bets yet. Results settle each morning.')); return; }
     sportGroups(el, done, false);
+    paintLive();
+  });
+  dash.draw('p-record', (el) => {
+    const b = dash.data('sports_bets'); el.replaceChildren();
+    if (b.status !== 'ok') return;
+    const n = (f) => b.data.filter(f).length;
+    [['is-w', 'Won', n((r) => r.result === 'Won')], ['is-l', 'Lost', n((r) => r.result === 'Lost')], ['is-o', 'Open', n((r) => r.status === 'Open')]]
+      .forEach(([c, k, v]) => { const d = mk('div', c); d.append(mk('strong', null, String(v)), mk('span', null, k)); el.appendChild(d); });
   });
   dash.draw('p-wind', (el) => {
     const w = dash.data('sports_watch'); el.replaceChildren();

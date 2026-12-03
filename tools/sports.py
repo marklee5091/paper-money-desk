@@ -179,6 +179,8 @@ def nfl_settle(p, log):
         if not comp["status"]["type"].get("completed"):
             continue
         total = sum(float(t["score"]) for t in comp["competitors"])
+        sc = {t.get("homeAway"): float(t["score"]) for t in comp["competitors"]}
+        b["final"] = dict(home=sc.get("home"), away=sc.get("away"))
         settle(b, total < b["line"], total == b["line"], f"Final total {total:.0f}")
         log.append(f"SETTLED {b['game']} {b['pick']}: {b['result']} ({b['pnl']:+.2f})")
 
@@ -308,7 +310,7 @@ def value_scan(p, log, key):
 
 
 def _norm(name):
-    n = "".join(ch for ch in name.lower() if ch.isalnum())
+    n = "".join(ch for ch in name.lower().replace("&", "and") if ch.isalnum())
     for junk in ("afc", "fc", "cf"):
         n = n.replace(junk, "")
     return n
@@ -347,6 +349,7 @@ def value_settle(p, log):
         e, hc, ac = found
         hs, as_ = float(hc["score"]), float(ac["score"])
         winner = "Draw" if hs == as_ else (b["home"] if hs > as_ else b["away"])
+        b["final"] = dict(home=hs, away=as_)
         settle(b, b["pick"] == winner, False, f"{b['home']} {hs:.0f}-{as_:.0f} {b['away']}")
         b["clv"] = round(b["odds_decimal"] * b.get("close_fair", b["fair_prob"]) - 1, 4)
         log.append(f"SETTLED {b['game']} {b['pick']}: {b['result']} ({b['pnl']:+.2f})")
@@ -627,16 +630,31 @@ def cmd_daily(a):
     print("\n".join(log))
 
 
+def cmd_settle(a):
+    """Hourly: settle finished games only (ESPN, no odds credits). New bets are still placed once a day."""
+    p = load()
+    log = []
+    for fn in (nfl_settle, value_settle, props_settle, parlay_settle):
+        try:
+            fn(p, log)
+        except Exception as ex:
+            log.append(f"{fn.__name__} failed: {ex}")
+    save(p)
+    print("\n".join(log) or "No games finished since the last check.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("init"); i.add_argument("--cash", type=float, default=500); i.add_argument("--force", action="store_true")
-    sub.add_parser("daily"); sub.add_parser("status")
+    sub.add_parser("daily"); sub.add_parser("status"); sub.add_parser("settle")
     a = ap.parse_args()
     if a.cmd == "init":
         cmd_init(a)
     elif a.cmd == "daily":
         cmd_daily(a)
+    elif a.cmd == "settle":
+        cmd_settle(a)
     else:
         print(fmt(load()))
 
