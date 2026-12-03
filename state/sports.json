@@ -207,7 +207,7 @@
       "result": "",
       "pnl": 0.0,
       "fair_prob": 0.1532,
-      "close_fair": 0.1532,
+      "close_fair": 0.1479,
       "why": "Betway pays 7.00; Pinnacle's fair price is 6.53 (15% chance), a 7.3% edge."
     }
   ],
@@ -313,7 +313,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-02T21:02:33.618842+00:00",
-  "odds_credits_left": "445",
+  "odds_credits_left": "440",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -497,5 +497,19 @@
       "why": "BetMGM pays 2.90; Pinnacle's fair price is 2.54 (39% chance), a 14.0% edge.",
       "void_reason": "Data error: compared a 3-way regulation price or a stale price with Pinnacle's 2-way line. Scanner fixed 2026-12-02."
     }
-  ]
+  ],
+  "paused": {},
+  "restarted": {},
+  "credits_day": {
+    "date": "2026-12-03",
+    "start": 445,
+    "budget": 13
+  },
+  "scanned": {
+    "basketball_ncaab": "2026-12-03T02:43:39.654237+00:00",
+    "basketball_nba": "2026-12-03T02:43:39.899671+00:00",
+    "soccer_epl": "2026-12-03T02:43:40.036361+00:00",
+    "icehockey_nhl": "2026-12-03T02:43:40.213555+00:00",
+    "americanfootball_nfl": "2026-12-03T02:43:40.369768+00:00"
+  }
 }
