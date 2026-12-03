@@ -312,14 +312,21 @@
       "stake": 3.64,
       "placed": "2026-12-03T14:50:00.499182+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -3.64,
       "fair_prob": 0.2666,
       "close_fair": 0.2666,
       "why": "BetMGM pays 3.90; Pinnacle's fair price is 3.75 (27% chance), a 4.0% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.683,
-      "min_odds": 3.89
+      "min_odds": 3.89,
+      "final": {
+        "home": 0.0,
+        "away": 2.0
+      },
+      "settled": "2026-12-03T22:30:39.304520+00:00",
+      "result_note": "Real Jaen 0-2 Valencia",
+      "clv": 0.0397
     },
     {
       "id": "val-30ee5ae0bc59c273c7af14e8d87d3e05-North Dakota State Bison",
@@ -368,14 +375,17 @@
       "stake": 4.0,
       "placed": "2026-12-03T14:50:02.849006+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -4.0,
       "fair_prob": 0.152,
       "close_fair": 0.152,
       "why": "2 value legs at BetMGM, each paying more than Pinnacle's fair price: UT Rio Grande Valley Vaqueros (UT Rio Grande Valley Vaqueros @ Nicholls St Colonels) 1.85; Real Jaen (Valencia @ Real Jaen) 3.90. Combined edge 9.7%. Wins only if every leg wins.",
       "stake_pct": 0.751,
-      "min_odds": 6.81
+      "min_odds": 6.81,
+      "settled": "2026-12-03T22:30:39.304618+00:00",
+      "result_note": "A leg lost",
+      "clv": 0.097
     }
   ],
   "watch": {

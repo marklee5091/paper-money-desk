@@ -1,27 +1,8 @@
 {
  "started": "2026-12-03T14:31:04+00:00",
  "start_cash": 500.0,
- "cash": 5.684341886080802e-14,
- "holdings": {
-  "SPY": {
-   "qty": 0.15864334939893365,
-   "cost": 166.66666666666666,
-   "entry": 736.2636190000001,
-   "day": "2026-12-03"
-  },
-  "IWM": {
-   "qty": 0.4245641268330667,
-   "cost": 166.66666666666666,
-   "entry": 275.1135086,
-   "day": "2026-12-03"
-  },
-  "XIU.TO": {
-   "qty": 3.1568479194260277,
-   "cost": 166.66666666666666,
-   "entry": 52.795279,
-   "day": "2026-12-03"
-  }
- },
+ "cash": 501.9635839109279,
+ "holdings": {},
  "trades": [
   {
    "time": "2026-12-03T14:57:46+00:00",
@@ -49,6 +30,33 @@
    "value": 166.67,
    "pnl": null,
    "why": "TSX 60 opened -0.6% below yesterday's close. Buy the dip, sell by the close."
+  },
+  {
+   "time": "2026-12-03T22:30:40+00:00",
+   "symbol": "SPY",
+   "side": "Sell",
+   "price": 739.1061,
+   "value": 167.27,
+   "pnl": 0.61,
+   "why": "End of day: day trades never stay open overnight."
+  },
+  {
+   "time": "2026-12-03T22:30:40+00:00",
+   "symbol": "IWM",
+   "side": "Sell",
+   "price": 276.6823,
+   "value": 167.58,
+   "pnl": 0.92,
+   "why": "End of day: day trades never stay open overnight."
+  },
+  {
+   "time": "2026-12-03T22:30:40+00:00",
+   "symbol": "XIU.TO",
+   "side": "Sell",
+   "price": 52.9347,
+   "value": 167.11,
+   "pnl": 0.44,
+   "why": "End of day: day trades never stay open overnight."
   }
  ],
  "history": [
@@ -63,6 +71,10 @@
   {
    "time": "2026-12-03T17:41:36+00:00",
    "value": 501.85
+  },
+  {
+   "time": "2026-12-03T22:30:40+00:00",
+   "value": 501.96
   }
  ],
  "days": {
@@ -75,6 +87,6 @@
    ]
   }
  },
- "fx": 1.4268,
- "last_run": "2026-12-03T17:41:36+00:00"
+ "fx": 1.4266,
+ "last_run": "2026-12-03T22:30:40+00:00"
 }
