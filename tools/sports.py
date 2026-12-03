@@ -33,7 +33,10 @@ RULES = {
     "min_credits": 40,
     "props_min_credits": 2000,    # player props only run on a paid odds plan (free plan has 500/month)
     "props_max_events": 8,        # games per run; each costs ~4 credits (one per prop market)            # stop calling the odds service when this few monthly credits remain
-    "value_max_edge": 0.10,       # bigger "edges" are almost always stale or mismatched prices
+    "value_max_edge": 0.10,
+    "value_max_margin": 0.05,     # skip games where Pinnacle's own margin is over 5% (thin market, less trustworthy price)
+    "pin_fresh_min": 30,          # Pinnacle's price must have updated in the last 30 minutes
+    "close_window_min": 75,       # re-read Pinnacle's price this close to kickoff to measure closing line value       # bigger "edges" are almost always stale or mismatched prices
     "kelly_pct": 30,              # value bets: this % of the Kelly stake (full Kelly overbets when edges are estimates)
     "max_bet_pct": 3.0,
     "rescan_h": 3,                # look at each league again after this many hours (odds credits are paced per day)
@@ -83,7 +86,7 @@ def _enrich(p):
             continue
         b["stake_pct"] = round(b["stake"] / bank * 100, 3) if bank > 0 else None
         if b.get("fair_prob"):
-            b["min_odds"] = round(math.ceil((1 + RULES["value_edge"]) / b["fair_prob"] * 100) / 100, 2)
+            b["min_odds"] = round(math.ceil((1 + edge_needed(p)) / b["fair_prob"] * 100) / 100, 2)
         elif b.get("odds_decimal"):
             b["min_odds"] = round(b["odds_decimal"] * 0.97, 2)  # wind unders: within ~3% of the price taken
 
@@ -275,9 +278,94 @@ def odds_get(path, key, **params):
 
 
 def fair_probs(book_prices):
+    """Pinnacle's price with its margin removed by the power method: fair p = (1/odds)^k, k chosen so they sum to 1.
+    Simple division gives longshots too high a chance (the favourite-longshot bias); on 53,000 soccer matches the
+    power method raised closing line value in both the design and the unseen test seasons (reports/sports/pro_methods.md)."""
     inv = {k: 1 / v for k, v in book_prices.items() if v and v > 1}
-    tot = sum(inv.values())
-    return {k: v / tot for k, v in inv.items()}
+    if sum(inv.values()) <= 1:
+        tot = sum(inv.values())
+        return {k: v / tot for k, v in inv.items()}
+    lo, hi = 1.0, 3.0
+    for _ in range(60):
+        k = (lo + hi) / 2
+        if sum(x ** k for x in inv.values()) > 1:
+            lo = k
+        else:
+            hi = k
+    raw = {o: x ** ((lo + hi) / 2) for o, x in inv.items()}
+    tot = sum(raw.values())
+    return {o: v / tot for o, v in raw.items()}
+
+
+def margin(book_prices):
+    return sum(1 / v for v in book_prices.values() if v and v > 1) - 1
+
+
+def book_use(p, days=14):
+    """How many bets each sportsbook got lately (spread real bets around so no account looks like a sharp)."""
+    cut = (now() - dt.timedelta(days=days)).isoformat()
+    use = {}
+    for b in p["bets"]:
+        if b.get("placed", "") >= cut:
+            use[b.get("book")] = use.get(b.get("book"), 0) + 1
+    return use
+
+
+def edge_needed(p):
+    """The level's minimum edge, raised automatically if the desk's bets stop beating the closing price."""
+    return RULES["value_edge"] + (p.get("audit") or {}).get("bump", 0)
+
+
+def audit(p, log):
+    """Pros judge themselves by closing line value, not wins. After 30+ bets with a real closing price:
+    average CLV below 0 -> demand 1 point more edge; below -2% -> 2 points. Back to normal once it recovers."""
+    done = [b for b in p["bets"] if b["status"] == "settled" and b.get("strategy") == "Value vs Pinnacle"
+            and b.get("close_at") and b.get("clv") is not None]
+    done = done[-100:]
+    a = dict(n=len(done), avg_clv=round(sum(b["clv"] for b in done) / len(done) * 100, 2) if done else None,
+             beat=round(sum(1 for b in done if b["clv"] > 0) / len(done) * 100, 1) if done else None, bump=0)
+    if len(done) >= 30:
+        a["bump"] = 0.02 if a["avg_clv"] < -2 else 0.01 if a["avg_clv"] < 0 else 0
+    old = (p.get("audit") or {}).get("bump", 0)
+    if a["bump"] != old:
+        log.append(f"Self-check: last {a['n']} bets averaged {a['avg_clv']:+.2f}% vs the closing price, so the desk now needs "
+                   f"{(RULES['value_edge'] + a['bump']) * 100:.1f}% edge to bet.")
+    p["audit"] = a
+
+
+def closing_check(p, log, key):
+    """Shortly before kickoff, read Pinnacle's price again (Pinnacle only: 1 credit per league) so every bet gets
+    a true closing line value - the measure that shows skill long before wins and losses do."""
+    left = p.get("odds_credits_left")
+    if left is not None and str(left).isdigit() and int(left) < 15:
+        return
+    due = {}
+    for b in p["bets"]:
+        if b["status"] != "open" or b.get("strategy") != "Value vs Pinnacle" or not b.get("sport_key"):
+            continue
+        mins = (dt.datetime.fromisoformat(b["kickoff"].replace("Z", "+00:00")) - now()).total_seconds() / 60
+        last = b.get("close_at")
+        if 0 < mins <= RULES["close_window_min"] and not (last and now() - dt.datetime.fromisoformat(last) < dt.timedelta(minutes=25)):
+            due.setdefault(b["sport_key"], []).append(b)
+    for sport, bl in due.items():
+        try:
+            events, remaining = odds_get(f"sports/{sport}/odds", key, markets="h2h", oddsFormat="decimal", bookmakers="pinnacle",
+                                         eventIds=",".join(sorted({b["odds_event"] for b in bl})))
+        except Exception as ex:
+            log.append(f"Closing price check failed for {VALUE_SPORTS.get(sport, (sport,))[0]}: {ex}")
+            continue
+        p["odds_credits_left"] = remaining
+        for ev in events:
+            pin = next(({o["name"]: o["price"] for m in bk["markets"] if m["key"] == "h2h" for o in m["outcomes"]}
+                        for bk in ev.get("bookmakers", []) if bk["key"] == "pinnacle"), None)
+            if not pin:
+                continue
+            fair = fair_probs(pin)
+            for b in bl:
+                if b["odds_event"] == ev["id"] and b["pick"] in fair:
+                    b["close_fair"], b["close_at"] = round(fair[b["pick"]], 4), now().isoformat(timespec="seconds")
+                    log.append(f"Closing check: {b['pick']} {b['odds_decimal']:.2f} vs fair {1 / fair[b['pick']]:.2f} now "
+                               f"({b['odds_decimal'] * fair[b['pick']] * 100 - 100:+.1f}%)")
 
 
 def value_scan(p, log, key):
@@ -305,8 +393,11 @@ def value_scan(p, log, key):
             continue
         p["odds_credits_left"] = remaining
         p.setdefault("scanned", {})[sport] = now().isoformat()
+        use = book_use(p)
+        need = edge_needed(p)
         for ev in events:
             ko = dt.datetime.fromisoformat(ev["commence_time"].replace("Z", "+00:00"))
+            pin_upd = next((bk.get("last_update") for bk in ev.get("bookmakers", []) if bk["key"] == "pinnacle"), None)
             books = {bk["key"]: {o["name"]: o["price"] for m in bk["markets"] if m["key"] == "h2h" for o in m["outcomes"]}
                      for bk in ev.get("bookmakers", [])}
             pin = books.get("pinnacle")
@@ -320,6 +411,10 @@ def value_scan(p, log, key):
                     b["close_fair"] = round(fair[b["pick"]], 4)
             if not (0 < (ko - now()).total_seconds() / 3600 <= 36):
                 continue
+            if margin(pin) > RULES["value_max_margin"]:
+                continue  # thin market: Pinnacle itself isn't sure
+            if pin_upd and now() - dt.datetime.fromisoformat(pin_upd.replace("Z", "+00:00")) > dt.timedelta(minutes=RULES["pin_fresh_min"]):
+                continue  # Pinnacle's price is stale, so the "fair" price may be out of date
             # Only compare books offering exactly Pinnacle's outcomes (a 3-way "regulation" hockey market
             # with a Draw is a different bet from Pinnacle's 2-way moneyline) with a sane margin (0-15%).
             comparable = [bk for bk in ONTARIO_BOOKS if bk in books and set(books[bk]) == set(pin)
@@ -331,12 +426,14 @@ def value_scan(p, log, key):
                 offers = [(books[bk][outcome], bk) for bk in comparable]
                 if not offers:
                     continue
-                price, bk = max(offers)
+                top = max(offers)[0]
+                # same price (within 1%) at several apps: use the one that got the fewest bets lately
+                price, bk = min((o for o in offers if o[0] >= top * 0.99), key=lambda o: (use.get(BOOK_NAMES.get(o[1], o[1]), 0), -o[0]))
                 edge = price * prob - 1
                 if edge > RULES["value_max_edge"]:
                     log.append(f"Ignored {game} {outcome} at {price:.2f} ({BOOK_NAMES.get(bk, bk)}): {edge * 100:.0f}% edge is too big to be real (stale or wrong price).")
                     continue
-                if edge < RULES["value_edge"] or price > RULES["value_max_odds"]:
+                if edge < need or price > RULES["value_max_odds"]:
                     continue
                 if best is None or edge > best[3]:
                     best = (outcome, prob, (price, bk), edge)
@@ -359,9 +456,10 @@ def value_scan(p, log, key):
                     stake=stake, placed=now().isoformat(), risk_level=RULES.get("_level", 5), status="open", result="", pnl=0.0,
                     fair_prob=round(prob, 4), close_fair=round(prob, 4),
                     why=f"{name} pays {price:.2f}; Pinnacle's fair price is {1 / prob:.2f} "
-                        f"({prob * 100:.0f}% chance), a {edge * 100:.1f}% edge. Stake sized to the edge "
+                        f"({prob * 100:.0f}% chance, margin removed the way pros do it), a {edge * 100:.1f}% edge. Stake sized to the edge "
                         f"({RULES['kelly_pct']:.0f}% Kelly)."))
                 placed += 1
+                use[name] = use.get(name, 0) + 1
                 log.append(f"PAPER BET: {label} {game} - {outcome} at {price:.2f} ({name}), ${stake:.2f}, edge {edge * 100:.1f}%")
     return placed
 
@@ -741,6 +839,18 @@ def cmd_settle(a):
             log.append(f"{fn.__name__} failed: {ex}")
     global FORCE_ALL
     FORCE_ALL = bool(getattr(a, "all", False))
+    audit(p, log)
+    try:
+        import risk as _R
+        _R.apply_sports(RULES)
+        p["rules_edge"] = round(edge_needed(p), 4)
+    except Exception:
+        pass
+    if env_key("ODDS_API_KEY"):
+        try:
+            closing_check(p, log, env_key("ODDS_API_KEY"))
+        except Exception as ex:
+            log.append(f"closing check failed: {ex}")
     if getattr(a, "scan", False):
         import risk as RISK
         import scorecard as SC

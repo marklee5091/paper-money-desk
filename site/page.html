@@ -507,6 +507,11 @@
       <p class="pm-help" data-draw="p-find" data-source="sports_summary"></p>
     </div>
 
+    <div class="pm-card" id="skill-check">
+      <h2 class="pm-h">Skill check</h2>
+      <p class="pm-help" data-draw="p-skill" data-source="sports_summary"></p>
+    </div>
+
     <div class="pm-record" id="sports-record" data-draw="p-record" data-source="sports_bets"></div>
 
     <div class="pm-card pm-realcard" id="real-money" data-real-card hidden>
@@ -945,6 +950,19 @@ dash.calc('totals', {
   };
   window.addEventListener('hashchange', openPlace);
   openPlace();
+  dash.draw('p-skill', (el) => {
+    const s = first('sports_summary');
+    if (!s) { el.textContent = '—'; return; }
+    const need = s.edge_needed != null ? `${s.edge_needed}%` : 'the level\'s';
+    const pct = (v) => (v > 0 ? '+' : '') + d3.format('.1f')(v) + '%';
+    let t = 'Pros judge a bettor by whether their bets beat the closing price (the odds just before the game), not by wins: '
+      + 'wins and losses are mostly luck for hundreds of bets. The desk re-checks each bet about an hour before kickoff. ';
+    if (!s.clv_n) t += 'No bet has been re-checked yet.';
+    else t += `So far ${s.clv_n} bet${s.clv_n === 1 ? '' : 's'}: ${pct(s.clv_avg)} average vs the closing price, `
+      + `${d3.format('.0f')(s.clv_beat)}% beat it. ` + (s.clv_n < 30 ? `The verdict needs 30+ bets.` : s.clv_avg > 0 ? 'That is the sign of a real edge.' : 'That is a warning sign.');
+    t += ` Needs ${need} edge to bet` + (s.edge_bump ? ` (raised ${s.edge_bump} points by the self-check).` : '.');
+    el.textContent = t;
+  });
   dash.draw('p-find', (el) => {
     const s = first('sports_summary');
     const left = s && /^\d+$/.test(String(s.odds_credits_left)) ? +s.odds_credits_left : null;

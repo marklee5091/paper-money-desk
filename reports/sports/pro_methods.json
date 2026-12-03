@@ -1,0 +1,442 @@
+{
+ "1. Removing the margin (bet365, edge 4%, odds up to 6)": {
+  "multiplicative": {
+   "design": {
+    "n": 873,
+    "roi": 1.72,
+    "clv": 1.81,
+    "avg_odds": 4.3
+   },
+   "test": {
+    "n": 254,
+    "roi": 3.86,
+    "clv": 0.62,
+    "avg_odds": 4.33
+   },
+   "kw": {
+    "devig": "multiplicative"
+   }
+  },
+  "power": {
+   "design": {
+    "n": 542,
+    "roi": -2.98,
+    "clv": 2.26,
+    "avg_odds": 3.95
+   },
+   "test": {
+    "n": 138,
+    "roi": 9.45,
+    "clv": 2.59,
+    "avg_odds": 3.78
+   },
+   "kw": {
+    "devig": "power"
+   }
+  },
+  "shin": {
+   "design": {
+    "n": 612,
+    "roi": 0.32,
+    "clv": 2.1,
+    "avg_odds": 4.07
+   },
+   "test": {
+    "n": 170,
+    "roi": 6.36,
+    "clv": 1.23,
+    "avg_odds": 3.97
+   },
+   "kw": {
+    "devig": "shin"
+   }
+  }
+ },
+ "1b. Same, best price across books (line shopping)": {
+  "multiplicative": {
+   "design": {
+    "n": 2112,
+    "roi": -1.99,
+    "clv": 2.79,
+    "avg_odds": 3.9
+   },
+   "test": {
+    "n": 1381,
+    "roi": 0.88,
+    "clv": 2.98,
+    "avg_odds": 4.05
+   },
+   "kw": {
+    "devig": "multiplicative",
+    "book": "mx"
+   }
+  },
+  "power": {
+   "design": {
+    "n": 1627,
+    "roi": -0.42,
+    "clv": 3.6,
+    "avg_odds": 3.36
+   },
+   "test": {
+    "n": 964,
+    "roi": 1.74,
+    "clv": 4.14,
+    "avg_odds": 3.46
+   },
+   "kw": {
+    "devig": "power",
+    "book": "mx"
+   }
+  },
+  "shin": {
+   "design": {
+    "n": 1704,
+    "roi": 0.23,
+    "clv": 3.43,
+    "avg_odds": 3.55
+   },
+   "test": {
+    "n": 1016,
+    "roi": 2.58,
+    "clv": 3.86,
+    "avg_odds": 3.66
+   },
+   "kw": {
+    "devig": "shin",
+    "book": "mx"
+   }
+  }
+ },
+ "2. Blend Pinnacle with the market average (power method)": {
+  "0% market average": {
+   "design": {
+    "n": 542,
+    "roi": -2.98,
+    "clv": 2.26,
+    "avg_odds": 3.95
+   },
+   "test": {
+    "n": 138,
+    "roi": 9.45,
+    "clv": 2.59,
+    "avg_odds": 3.78
+   },
+   "kw": {
+    "devig": "power",
+    "blend": 0.0
+   }
+  },
+  "25% market average": {
+   "design": {
+    "n": 450,
+    "roi": -0.37,
+    "clv": 2.48,
+    "avg_odds": 4.05
+   },
+   "test": {
+    "n": 72,
+    "roi": 6.96,
+    "clv": 3.1,
+    "avg_odds": 3.95
+   },
+   "kw": {
+    "devig": "power",
+    "blend": 0.25
+   }
+  },
+  "50% market average": {
+   "design": {
+    "n": 406,
+    "roi": -5.72,
+    "clv": 2.73,
+    "avg_odds": 4.1
+   },
+   "test": {
+    "n": 35,
+    "roi": -31.0,
+    "clv": 4.51,
+    "avg_odds": 4.08
+   },
+   "kw": {
+    "devig": "power",
+    "blend": 0.5
+   }
+  }
+ },
+ "3. Skip high-margin Pinnacle markets (power)": {
+  "no filter": {
+   "design": {
+    "n": 542,
+    "roi": -2.98,
+    "clv": 2.26,
+    "avg_odds": 3.95
+   },
+   "test": {
+    "n": 138,
+    "roi": 9.45,
+    "clv": 2.59,
+    "avg_odds": 3.78
+   },
+   "kw": {
+    "devig": "power"
+   }
+  },
+  "margin under 4%": {
+   "design": {
+    "n": 383,
+    "roi": -6.04,
+    "clv": 2.45,
+    "avg_odds": 3.88
+   },
+   "test": {
+    "n": 67,
+    "roi": 16.06,
+    "clv": 3.93,
+    "avg_odds": 4.01
+   },
+   "kw": {
+    "devig": "power",
+    "max_margin": 0.04
+   }
+  },
+  "margin under 3%": {
+   "design": {
+    "n": 145,
+    "roi": 0.39,
+    "clv": 1.93,
+    "avg_odds": 4.04
+   },
+   "test": {
+    "n": 13,
+    "roi": 107.38,
+    "clv": 2.55,
+    "avg_odds": 4.1
+   },
+   "kw": {
+    "devig": "power",
+    "max_margin": 0.03
+   }
+  }
+ },
+ "4. Edge threshold (power)": {
+  "2%+": {
+   "design": {
+    "n": 1614,
+    "roi": -0.12,
+    "clv": 1.42,
+    "avg_odds": 3.74
+   },
+   "test": {
+    "n": 456,
+    "roi": -1.73,
+    "clv": 1.08,
+    "avg_odds": 3.68
+   },
+   "kw": {
+    "devig": "power",
+    "edge": 0.02
+   }
+  },
+  "3%+": {
+   "design": {
+    "n": 944,
+    "roi": 2.46,
+    "clv": 1.84,
+    "avg_odds": 3.87
+   },
+   "test": {
+    "n": 245,
+    "roi": 4.18,
+    "clv": 1.78,
+    "avg_odds": 3.79
+   },
+   "kw": {
+    "devig": "power",
+    "edge": 0.03
+   }
+  },
+  "4%+": {
+   "design": {
+    "n": 542,
+    "roi": -2.98,
+    "clv": 2.26,
+    "avg_odds": 3.95
+   },
+   "test": {
+    "n": 138,
+    "roi": 9.45,
+    "clv": 2.59,
+    "avg_odds": 3.78
+   },
+   "kw": {
+    "devig": "power",
+    "edge": 0.04
+   }
+  },
+  "5%+": {
+   "design": {
+    "n": 310,
+    "roi": 11.02,
+    "clv": 2.59,
+    "avg_odds": 4.11
+   },
+   "test": {
+    "n": 77,
+    "roi": 10.53,
+    "clv": 2.97,
+    "avg_odds": 3.76
+   },
+   "kw": {
+    "devig": "power",
+    "edge": 0.05
+   }
+  },
+  "6%+": {
+   "design": {
+    "n": 176,
+    "roi": 16.8,
+    "clv": 3.86,
+    "avg_odds": 4.25
+   },
+   "test": {
+    "n": 39,
+    "roi": -31.15,
+    "clv": 1.66,
+    "avg_odds": 3.61
+   },
+   "kw": {
+    "devig": "power",
+    "edge": 0.06
+   }
+  }
+ },
+ "4b. Odds range (power, edge 4%)": {
+  "1.0-2.5": {
+   "design": {
+    "n": 15,
+    "roi": -30.53,
+    "clv": -1.55,
+    "avg_odds": 2.1
+   },
+   "test": {
+    "n": 4,
+    "roi": 8.75,
+    "clv": 4.87,
+    "avg_odds": 2.23
+   },
+   "kw": {
+    "devig": "power",
+    "max_odds": 2.5
+   }
+  },
+  "2.5-4.0": {
+   "design": {
+    "n": 330,
+    "roi": 2.65,
+    "clv": 2.37,
+    "avg_odds": 3.45
+   },
+   "test": {
+    "n": 95,
+    "roi": -8.11,
+    "clv": 2.02,
+    "avg_odds": 3.36
+   },
+   "kw": {
+    "devig": "power",
+    "min_odds": 2.5,
+    "max_odds": 4.0
+   }
+  },
+  "4.0-6.0": {
+   "design": {
+    "n": 236,
+    "roi": -13.28,
+    "clv": 2.31,
+    "avg_odds": 4.78
+   },
+   "test": {
+    "n": 44,
+    "roi": 53.16,
+    "clv": 3.76,
+    "avg_odds": 4.85
+   },
+   "kw": {
+    "devig": "power",
+    "min_odds": 4.0,
+    "max_odds": 6.0
+   }
+  },
+  "6.0-10": {
+   "design": {
+    "n": 145,
+    "roi": 2.41,
+    "clv": 4.35,
+    "avg_odds": 7.42
+   },
+   "test": {
+    "n": 41,
+    "roi": -37.8,
+    "clv": -1.91,
+    "avg_odds": 7.35
+   },
+   "kw": {
+    "devig": "power",
+    "min_odds": 6.0,
+    "max_odds": 10.0
+   }
+  },
+  "1.0-6.0": {
+   "design": {
+    "n": 542,
+    "roi": -2.98,
+    "clv": 2.26,
+    "avg_odds": 3.95
+   },
+   "test": {
+    "n": 138,
+    "roi": 9.45,
+    "clv": 2.59,
+    "avg_odds": 3.78
+   },
+   "kw": {
+    "devig": "power"
+   }
+  }
+ },
+ "staking": {
+  "current desk (multiplicative) / flat 1%": {
+   "end": 1.056,
+   "worst_drop": 17.9
+  },
+  "current desk (multiplicative) / 30% Kelly, max 3%": {
+   "end": 0.984,
+   "worst_drop": 13.4
+  },
+  "current desk (multiplicative) / 50% Kelly, max 3%": {
+   "end": 0.958,
+   "worst_drop": 20.7
+  },
+  "current desk (multiplicative) / 100% Kelly, max 5%": {
+   "end": 0.85,
+   "worst_drop": 38.3
+  },
+  "power method / flat 1%": {
+   "end": 1.115,
+   "worst_drop": 14.1
+  },
+  "power method / 30% Kelly, max 3%": {
+   "end": 0.992,
+   "worst_drop": 13.3
+  },
+  "power method / 50% Kelly, max 3%": {
+   "end": 0.971,
+   "worst_drop": 19.6
+  },
+  "power method / 100% Kelly, max 5%": {
+   "end": 0.898,
+   "worst_drop": 35.1
+  }
+ }
+}

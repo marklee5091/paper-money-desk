@@ -700,5 +700,12 @@
     "soccer_spain_la_liga": "2026-12-03T14:50:02.580083+00:00",
     "soccer_portugal_primeira_liga": "2026-12-03T14:50:02.733920+00:00",
     "americanfootball_ncaaf": "2026-12-03T14:50:02.848760+00:00"
-  }
+  },
+  "audit": {
+    "n": 0,
+    "avg_clv": null,
+    "beat": null,
+    "bump": 0
+  },
+  "rules_edge": 0.035
 }

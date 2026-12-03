@@ -252,6 +252,11 @@ def sports_and_research():
             avg_clv=r2(sum(b["clv"] for b in st if b.get("clv") is not None) / max(1, sum(1 for b in st if b.get("clv") is not None)) * 100)
             if any(b.get("clv") is not None for b in st) else None,
             odds_credits_left=s.get("odds_credits_left"),
+            # skill check: closing line value from bets re-priced just before kickoff (tools/sports.py audit)
+            clv_n=(s.get("audit") or {}).get("n", 0), clv_avg=(s.get("audit") or {}).get("avg_clv"),
+            clv_beat=(s.get("audit") or {}).get("beat"),
+            edge_needed=r2((s.get("rules_edge") or 0) * 100) if s.get("rules_edge") else None,
+            edge_bump=r2((s.get("audit") or {}).get("bump", 0) * 100),
             soccer_on="Yes" if any(b.get("sport_key") for b in s["bets"]) or "ODDS_API_KEY=" in
             (open(os.path.join(P.ROOT, ".env"), encoding="utf-8").read() if os.path.exists(os.path.join(P.ROOT, ".env")) else "") else "No")]
         bets, run = [], 0.0
