@@ -226,8 +226,8 @@
 .pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
 .pm-coin summary { min-height: 52px; }
 .pm-foot { padding-bottom: 8px; }
-.pm-ranges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-bg); margin-top: 10px; }
-.pm-ranges button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--color-fg-muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pm-ranges { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-bg); margin-top: 10px; }
+.pm-ranges button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--color-fg-muted); font: inherit; font-size: 13px; padding: 0 2px; white-space: nowrap; font-weight: 700; cursor: pointer; }
 .pm-ranges button[aria-pressed="true"] { background: var(--color-panel); color: var(--brand); box-shadow: var(--shadow-card); }
 .pm-range-chg { margin: 8px 2px 0; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); text-align: center; }
 .pm-range-chg:empty { display: none; }
@@ -360,7 +360,7 @@
       <div class="pm-h-row"><h2 class="pm-h">Account vs holding Bitcoin</h2></div>
       <div class="pm-legend"><span><i data-draw="leg0"></i>Paper account</span><span><i data-draw="leg1"></i>Same money in Bitcoin</span></div>
       <div class="pm-chart" data-draw="c-chart" data-source="equity summary"></div>
-      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="c-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m">6 months</button></div>
+      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="c-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m" aria-label="6 months">6 mo</button><button type="button" data-range="all">All</button></div>
       <p class="pm-range-chg" data-range-chg="c-chart"></p>
     </div>
 
@@ -405,7 +405,7 @@
     <div class="pm-card" id="sports-chart" data-sbank-card>
       <h2 class="pm-h">Bankroll over time</h2>
       <div class="pm-chart" data-draw="p-chart" data-source="sports_bets sports_summary"></div>
-      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="p-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m">6 months</button></div>
+      <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="p-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m" aria-label="6 months">6 mo</button><button type="button" data-range="all">All</button></div>
       <p class="pm-range-chg" data-range-chg="p-chart"></p>
     </div>
 
@@ -751,11 +751,11 @@ dash.calc('totals', {
   });
 
   // ---------------- chart time ranges (Hour / Day / Month / 6 months)
-  const RANGES = { hour: 3600e3, day: 864e5, month: 30 * 864e5, '6m': 182 * 864e5 };
-  const RANGE_WORDS = { hour: 'Past hour', day: 'Past day', month: 'Past month', '6m': 'Past 6 months' };
+  const RANGES = { hour: 3600e3, day: 864e5, month: 30 * 864e5, '6m': 182 * 864e5, all: Infinity };
+  const RANGE_WORDS = { hour: 'Past hour', day: 'Past day', month: 'Past month', '6m': 'Past 6 months', all: 'Since the start' };
   const rangeOf = (name) => { let v = null; try { v = localStorage.getItem('range-' + name); } catch (e) { /* no storage */ } return RANGES[v] ? v : 'day'; };
   const inRange = (name, rows) => {
-    const range = rangeOf(name), end = new Date(), start = new Date(end - RANGES[range]);
+    const range = rangeOf(name), end = new Date(), start = range === 'all' ? new Date(0) : new Date(end - RANGES[range]);
     const before = rows.filter((r) => r._t < start), seed = before[before.length - 1];
     const out = (seed ? [{ ...seed, _t: start }] : []).concat(rows.filter((r) => r._t >= start && r._t <= end));
     const last = out[out.length - 1];
