@@ -78,12 +78,19 @@
       "stake": 7.5,
       "placed": "2026-12-02T20:31:52.132702+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 20.25,
       "fair_prob": 0.2866,
       "close_fair": 0.2866,
-      "why": "BetRivers pays 3.70; Pinnacle's fair price is 3.49 (29% chance), a 6.0% edge."
+      "why": "BetRivers pays 3.70; Pinnacle's fair price is 3.49 (29% chance), a 6.0% edge.",
+      "final": {
+        "home": 119.0,
+        "away": 103.0
+      },
+      "settled": "2026-12-03T02:36:10.129067+00:00",
+      "result_note": "Philadelphia 76ers 119-103 Denver Nuggets",
+      "clv": 0.0604
     },
     {
       "id": "val-749305b68ed1c25245131da31a6544c1-Detroit Mercy Titans",
@@ -104,12 +111,19 @@
       "stake": 7.5,
       "placed": "2026-12-02T20:31:54.065093+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 45.0,
       "fair_prob": 0.1483,
       "close_fair": 0.1483,
-      "why": "Betway pays 7.00; Pinnacle's fair price is 6.74 (15% chance), a 3.8% edge."
+      "why": "Betway pays 7.00; Pinnacle's fair price is 6.74 (15% chance), a 3.8% edge.",
+      "final": {
+        "home": 58.0,
+        "away": 65.0
+      },
+      "settled": "2026-12-03T02:36:10.397061+00:00",
+      "result_note": "Fort Wayne Mastodons 58-65 Detroit Mercy Titans",
+      "clv": 0.0381
     },
     {
       "id": "val-5846bfa8bdc8537f95d434dece96e9db-George Mason Patriots",
@@ -130,12 +144,19 @@
       "stake": 7.5,
       "placed": "2026-12-02T20:31:54.065161+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -7.5,
       "fair_prob": 0.3714,
       "close_fair": 0.3747,
-      "why": "FanDuel pays 2.80; Pinnacle's fair price is 2.69 (37% chance), a 4.0% edge."
+      "why": "FanDuel pays 2.80; Pinnacle's fair price is 2.69 (37% chance), a 4.0% edge.",
+      "final": {
+        "home": 72.0,
+        "away": 49.0
+      },
+      "settled": "2026-12-03T02:36:10.397956+00:00",
+      "result_note": "High Point Panthers 72-49 George Mason Patriots",
+      "clv": 0.0492
     },
     {
       "id": "val-20caafb28642d5facde418736bf29eee-Stanford Cardinal",
