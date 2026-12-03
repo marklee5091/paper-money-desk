@@ -45,4 +45,4 @@ jobs:
           SETTINGS: ${{ steps.save.outputs.settings }}
         run: |
           gh issue close ${{ github.event.issue.number }} -R ${{ github.repository }} \
-            -c "Saved: $SETTINGS. The app shows it in about a minute, and the desk uses it from the next morning run."
+            -c "Saved: $SETTINGS. The app shows it in about a minute, and the desk uses it from its next check."

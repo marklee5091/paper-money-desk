@@ -349,6 +349,8 @@ def sports_and_research():
     import risk as RISK
     cfg = RISK.load()
     out["risk_settings"] = [dict(kind=k, on="Yes" if cfg[k]["on"] else "No", level=cfg[k]["level"], effective=RISK.level(k)) for k in ("crypto", "sports")]
+    chosen = set(RISK.books())
+    out["books"] = [dict(id=i, name=n, feed="Yes" if o else "No", on="Yes" if i in chosen else "No") for i, n, o in RISK.BOOKS]
     out["risk_levels"] = [dict(kind=k, level=l, **{key: vals[l - 1] for key, vals in RISK.LEVELS[k].items()})
                           for k in ("crypto", "sports") for l in range(1, 11)]
     for r in read_json("reports", "sports", "early_odds_model.json") or []:

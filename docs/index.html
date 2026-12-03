@@ -372,6 +372,14 @@ body {
 .pm-save { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; min-height: 52px; font-size: 16px; }
 .pm-coin summary { min-height: 52px; }
 .pm-foot { padding-bottom: 8px; }
+.pm-books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pm-book { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 12px; background: var(--color-bg); font-weight: 600; font-size: 15px; cursor: pointer; }
+.pm-book input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+.pm-book:has(input:checked) { box-shadow: inset 0 0 0 2px var(--brand); }
+.pm-book.is-nofeed span { color: var(--color-fg-muted); }
+.pm-books-head { grid-column: 1 / -1; margin: 8px 2px 0; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); }
+.pm-books-count { margin: 0; font-size: 14px; font-weight: 700; color: var(--brand); }
+.pm-books-count.is-bad { color: var(--color-bad); }
 .pm-ranges { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-bg); margin-top: 10px; }
 .pm-ranges button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--color-fg-muted); font: inherit; font-size: 13px; padding: 0 2px; white-space: nowrap; font-weight: 700; cursor: pointer; }
 .pm-ranges button[aria-pressed="true"] { background: var(--color-panel); color: var(--brand); box-shadow: var(--shadow-card); }
@@ -567,7 +575,7 @@ body {
 
     <div class="pm-card" id="soccer" data-soccer-off>
       <h2 class="pm-h">Value bets are off</h2>
-      <p class="pm-sub">This strategy compares NHL, NBA, NFL, MLB and soccer odds at 9 Ontario sportsbooks against Pinnacle's fair price, and it needs live odds to run. It turns on once an odds key from the-odds-api.com is added to the project's GitHub secrets.</p>
+      <p class="pm-sub">This strategy compares NHL, NBA, NFL, MLB and soccer odds at your Ontario sportsbook apps against Pinnacle's fair price, and it needs live odds to run. It turns on once an odds key from the-odds-api.com is added to the project's GitHub secrets.</p>
     </div>
   </section>
 
@@ -578,9 +586,9 @@ body {
       <h2 class="pm-title">Risk dials</h2>
       <p class="pm-sub">Turn a dial on and pick 1 to 10. Off, or 5, uses the researched rules. Higher means bigger bets and looser filters, which means bigger swings both ways. A higher level doesn't create an edge.</p>
     </div>
-    <div data-draw="risk-ui" data-source="risk_settings risk_levels"></div>
+    <div data-draw="risk-ui" data-source="risk_settings risk_levels books"></div>
     <button type="button" class="pm-save" id="risk-save" disabled>Save on GitHub</button>
-    <p class="pm-sub" style="font-size: var(--cds-font-size-caption)">Saving opens GitHub with your settings filled in. Tap <b>Submit new issue</b>. The desk updates within about a minute, and the new level applies from the next morning run. Only your GitHub account can change these.</p>
+    <p class="pm-sub" style="font-size: var(--cds-font-size-caption)">Saving opens GitHub with your settings filled in. Tap <b>Submit new issue</b>. The app shows the change in about a minute, and the desk uses it from its next check (every 30 minutes). Only your GitHub account can change these.</p>
   </section>
 
   <!-- INFO -->
@@ -589,7 +597,7 @@ body {
       <h2 class="pm-h">How it works</h2>
       <ul class="pm-info">
         <li>Everything here is paper money. Nothing is bought or bet for real.</li>
-        <li>Crypto is checked every hour: exits happen within the hour, and buys right after each day's close. Sports runs every morning.</li>
+        <li>Crypto is checked every hour: exits happen within the hour, and buys right after each day's close. Sports looks for bets and settles results every 30 minutes.</li>
         <li>The desk only uses strategies that made money on years of data they had never seen.</li>
         <li>Every trade and bet has a reason, and a limit on how much it can lose.</li>
       </ul>
@@ -668,6 +676,7 @@ dash.loader('sports_research', { description: 'Takes the sports strategy researc
 dash.loader('trend_summary', { description: 'Takes the Bitcoin trend sleeve summary from desk.json.', fn: ({ answer }) => answer.trend_summary || [] });
 dash.loader('trend_trades', { description: 'Takes the Bitcoin trend sleeve trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.trend_trades || [] }) });
 dash.loader('risk_settings', { description: 'Takes the saved risk dials from desk.json.', fn: ({ answer }) => answer.risk_settings || [] });
+dash.loader('books', { description: 'Takes the Ontario sportsbook apps and which ones Mark has an account with from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'name', 'feed', 'on'], rows: answer.books || [] }) });
 dash.loader('risk_levels', { description: 'Takes what each risk level does from desk.json.', fn: ({ answer }) => answer.risk_levels || [] });
 dash.loader('recap', { description: 'Takes the last-24-hours recap row from desk.json.', fn: ({ answer }) => answer.recap || [] });
 dash.loader('recap_lines', { description: 'Takes the recap sentences from desk.json.', fn: ({ answer }) => ({ columns: ['i', 'text'], rows: answer.recap_lines || [] }) });
@@ -1314,12 +1323,18 @@ dash.calc('totals', {
       ['parlay_max_legs', 'Parlays (same book, value legs only)', (v) => v ? 'Up to ' + v + ' legs' : 'Off'], ['parlay_stake_pct', 'Parlay stake', (v) => v ? v + '%' : '—'], ['parlay_max_odds', 'Longest parlay odds', (v) => v ? d3.format('.0f')(v) : '—']],
   };
   const saveBtn = document.getElementById('risk-save');
-  const savedRisk = () => { const r = dash.data('risk_settings'); const o = {}; if (r.status === 'ok') r.data.forEach((x) => { o[x.kind] = { on: x.on === 'Yes', level: x.level }; }); return o; };
-  const riskChanged = () => { const sv = savedRisk(); return RISK.draft && ['crypto', 'sports'].some((k) => sv[k] && (sv[k].on !== RISK.draft[k].on || sv[k].level !== RISK.draft[k].level)); };
+  const savedRisk = () => {
+    const r = dash.data('risk_settings'), bk = dash.data('books'); const o = {};
+    if (r.status === 'ok') r.data.forEach((x) => { o[x.kind] = { on: x.on === 'Yes', level: x.level }; });
+    o.books = bk.status === 'ok' ? bk.data.filter((x) => x.on === 'Yes').map((x) => x.id).sort() : [];
+    return o;
+  };
+  const riskChanged = () => { const sv = savedRisk(); return RISK.draft && (['crypto', 'sports'].some((k) => sv[k] && (sv[k].on !== RISK.draft[k].on || sv[k].level !== RISK.draft[k].level))
+    || (RISK.draft.books || []).slice().sort().join() !== sv.books.join()); };
   if (saveBtn) saveBtn.addEventListener('click', () => {
     if (!RISK.draft) return;
     const d = RISK.draft;
-    const body = `crypto_on: ${d.crypto.on}\ncrypto_level: ${d.crypto.level}\nsports_on: ${d.sports.on}\nsports_level: ${d.sports.level}\n\nSent from the Paper Money Desk app.`;
+    const body = `crypto_on: ${d.crypto.on}\ncrypto_level: ${d.crypto.level}\nsports_on: ${d.sports.on}\nsports_level: ${d.sports.level}\nbooks: ${(d.books || []).join(',')}\n\nSent from the Paper Money Desk app.`;
     const m = location.hostname.match(/^([^.]+)\.github\.io$/);
     const repo = m ? m[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || '') : 'marklee5091/paper-money-desk';
     const url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Set risk')}&body=${encodeURIComponent(body)}`;
@@ -1365,6 +1380,42 @@ dash.calc('totals', {
       wrap.appendChild(card);
       paint();
     });
+    // ---- sportsbook apps
+    const bk = dash.data('books');
+    if (bk.status === 'ok' && bk.data.length) {
+      if (!RISK.draft.books) RISK.draft.books = saved.books.slice();
+      const card = mk('div', 'pm-card');
+      card.append(mk('h2', 'pm-h', 'Your sportsbook apps'),
+        mk('p', 'pm-sub', 'Tick the Ontario apps you have an account with. The desk only places bets at these apps.'));
+      const count = mk('p', 'pm-books-count');
+      const list = mk('div', 'pm-books');
+      const sortRows = bk.data.slice().sort((a, b) => (a.feed === b.feed ? 0 : a.feed === 'Yes' ? -1 : 1));
+      const paintCount = () => {
+        const on = new Set(RISK.draft.books), priced = sortRows.filter((x) => x.feed === 'Yes' && on.has(x.id)).length;
+        count.textContent = on.size + ' picked · the desk can compare prices at ' + priced + (priced === 1 ? ' of them' : ' of them');
+        count.className = 'pm-books-count' + (priced ? '' : ' is-bad');
+        if (!priced) count.textContent += '. Pick at least one with live odds or no bets are placed.';
+        if (saveBtn) saveBtn.disabled = !riskChanged();
+      };
+      let shownNoFeedHead = false;
+      sortRows.forEach((x) => {
+        if (x.feed === 'No' && !shownNoFeedHead) {
+          shownNoFeedHead = true;
+          list.appendChild(mk('p', 'pm-books-head', 'No live odds feed yet. You can tick them, but the desk can\'t price bets there.'));
+        }
+        const lab = mk('label', 'pm-book' + (x.feed === 'No' ? ' is-nofeed' : ''));
+        const cb = mk('input'); cb.type = 'checkbox'; cb.checked = RISK.draft.books.includes(x.id);
+        cb.addEventListener('change', () => {
+          const s = new Set(RISK.draft.books); if (cb.checked) s.add(x.id); else s.delete(x.id);
+          RISK.draft.books = [...s]; paintCount();
+        });
+        lab.append(cb, mk('span', null, x.name));
+        list.appendChild(lab);
+      });
+      card.append(count, list);
+      wrap.appendChild(card);
+      paintCount();
+    }
     el.appendChild(wrap);
   });
 

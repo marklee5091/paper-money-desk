@@ -210,7 +210,8 @@ def settle(b, won, push, note):
 
 # ---------------------------------------------------------------- value bets vs Pinnacle, all sports (needs ODDS_API_KEY)
 # Ontario-licensed books the odds service covers (keys it doesn't know are simply absent from answers).
-ONTARIO_BOOKS = ["draftkings", "fanduel", "betmgm", "betrivers", "williamhill_us", "betway", "sport888", "unibet_eu", "leovegas"]
+import risk as _RISK
+ONTARIO_BOOKS = _RISK.odds_books()  # only the apps Mark has an account with (Settings in the app)
 # odds-service sport key -> (label, ESPN scoreboard path used for settling)
 VALUE_SPORTS = {
     "icehockey_nhl": ("NHL", "hockey/nhl"), "basketball_nba": ("NBA", "basketball/nba"),
@@ -223,7 +224,7 @@ VALUE_SPORTS = {
     "soccer_uefa_champs_league": ("Champions League", "soccer/uefa.champions"),
     "basketball_ncaab": ("College basketball", "basketball/mens-college-basketball"),
 }
-BOOK_NAMES = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "betrivers": "BetRivers",
+BOOK_NAMES = {"betvictor": "BetVictor", "casumo": "Casumo", "ballybet": "Bally Bet", "draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "betrivers": "BetRivers",
               "williamhill_us": "Caesars", "betway": "Betway", "sport888": "888sport", "unibet_eu": "Unibet", "leovegas": "LeoVegas"}
 
 
@@ -247,6 +248,9 @@ def value_scan(p, log, key):
         active = {x["key"] for x in listing if x.get("active")}
     except Exception as ex:
         log.append(f"Odds service unavailable: {ex}")
+        return 0
+    if not ONTARIO_BOOKS:
+        log.append("No value bets: none of your chosen sportsbook apps has a live odds feed. Pick at least one in Settings.")
         return 0
     for sport in pick_sports(p, log, key, [s for s in VALUE_SPORTS if s in active]):
         label = VALUE_SPORTS[sport][0]
@@ -354,7 +358,8 @@ def pick_sports(p, log, key, sports):
         if soon:
             queue.append((min(soon), s))
     queue.sort()
-    return [s for _, s in queue[:room]]
+    per = -(-(len(ONTARIO_BOOKS) + 1) // 10)  # odds service: 1 credit per 10 bookmakers per league
+    return [s for _, s in queue[:max(0, room // per)]]
 
 
 def _norm(name):

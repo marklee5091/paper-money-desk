@@ -35,6 +35,35 @@ LEVELS = {
 }
 
 
+# Ontario-licensed sportsbook apps (iGaming Ontario). odds = The Odds API key, None = no live odds feed for it.
+BOOKS = [
+    ("bet365", "bet365", None), ("fanduel", "FanDuel", "fanduel"), ("draftkings", "DraftKings", "draftkings"),
+    ("betmgm", "BetMGM", "betmgm"), ("thescore", "theScore Bet", None), ("caesars", "Caesars Sportsbook", "williamhill_us"),
+    ("betrivers", "BetRivers", "betrivers"), ("pointsbet", "PointsBet", None), ("betway", "Betway", "betway"),
+    ("888sport", "888sport", "sport888"), ("leovegas", "LeoVegas", "leovegas"), ("unibet", "Unibet", "unibet_eu"),
+    ("betvictor", "BetVictor", "betvictor"), ("casumo", "Casumo", "casumo"), ("ballybet", "Bally Bet", "ballybet"),
+    ("sportsinteraction", "Sports Interaction", None), ("proline", "PROLINE+ (OLG)", None), ("northstar", "NorthStar Bets", None),
+    ("bet99", "BET99", None), ("tonybet", "TonyBet", None), ("betano", "Betano", None),
+]
+BOOK_IDS = [b[0] for b in BOOKS]
+DEFAULT_BOOKS = ["fanduel", "draftkings", "betmgm", "caesars", "betrivers", "betway", "888sport", "leovegas", "unibet"]
+
+
+def books():
+    """Apps Mark has an account with (ids)."""
+    try:
+        sel = json.load(open(PATH, encoding="utf-8")).get("books")
+    except (OSError, ValueError):
+        sel = None
+    return [b for b in BOOK_IDS if b in sel] if isinstance(sel, list) else list(DEFAULT_BOOKS)
+
+
+def odds_books():
+    """Odds-service keys for the chosen apps the desk can price."""
+    on = set(books())
+    return [o for i, _, o in BOOKS if i in on and o]
+
+
 def load():
     try:
         cfg = json.load(open(PATH, encoding="utf-8"))
@@ -74,6 +103,7 @@ def apply_sports(rules):
 def save(cfg):
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
     clean = {k: {"on": bool(cfg[k]["on"]), "level": min(10, max(1, int(cfg[k]["level"])))} for k in DEFAULT}
+    clean["books"] = [b for b in BOOK_IDS if b in cfg.get("books", books())]
     json.dump(clean, open(PATH, "w", encoding="utf-8"), indent=2)
     return clean
 
@@ -81,10 +111,13 @@ def save(cfg):
 def parse_issue(body):
     """Read 'crypto_on: true / crypto_level: 7 / sports_on: ... / sports_level: ...' from a GitHub issue."""
     cfg = load()
+    cfg["books"] = books()
     for line in (body or "").splitlines():
         if ":" not in line:
             continue
         k, v = (x.strip().lower() for x in line.split(":", 1))
+        if k == "books":
+            cfg["books"] = [b for b in BOOK_IDS if b in {x.strip() for x in v.split(",")}]
         for kind in ("crypto", "sports"):
             if k == f"{kind}_on":
                 cfg[kind]["on"] = v in ("true", "yes", "on", "1")
