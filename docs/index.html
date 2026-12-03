@@ -210,7 +210,8 @@ body {
 .pm-h-row .pm-recap-chg, .pm-recap-chg { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pm-recap p { margin: 0; line-height: 1.55; }
 .pm-recap ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; }
-.pm-seg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.pm-card, .pm-card > *, .pm-panel > * { min-width: 0; }
+.pm-seg { display: flex; flex-wrap: wrap; gap: 6px; overflow-x: auto; max-width: 100%; scrollbar-width: none; padding-bottom: 2px; }
 .pm-seg::-webkit-scrollbar { display: none; }
 .pm-seg button { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 0; background: var(--color-bg); color: var(--color-fg-muted); white-space: nowrap; cursor: pointer; }
 .pm-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
