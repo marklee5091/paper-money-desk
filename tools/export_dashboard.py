@@ -197,8 +197,8 @@ def read_json(*parts):
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else None
 
 
-FAMILY = [("Parlay", "parlay"), ("basketball", "basketball"), ("NBA", "basketball"), ("NHL", "hockey"), ("NFL", "football"),
-          ("MLB", "baseball")]
+FAMILY = [("Parlay", "parlay"), ("basketball", "basketball"), ("NBA", "basketball"), ("WNBA", "basketball"), ("NHL", "hockey"),
+          ("NFL", "football"), ("College football", "football"), ("CFL", "football"), ("MLB", "baseball")]
 
 
 def bet_look(b, s):
@@ -410,6 +410,16 @@ def stocks_rows():
         out["stocks_trades"] = [dict(id=f"stk-{i}", time=t["time"][:16].replace("T", " "), symbol=t["symbol"].replace(".TO", ""), side=t["side"],
                                      price=t["price"], value=r2(t["value"]), pnl=r2(t.get("pnl")), why=t["why"]) for i, t in enumerate(k["trades"])]
         out["stocks_equity"] = [dict(time=x["time"][:19] + "Z", value=x["value"], bench=x.get("bench")) for x in k.get("history", [])]
+    dtp = read_json("state", "daytrade.json")
+    if dtp:
+        last = (dtp.get("history") or [{}])[-1]
+        val = last.get("value", dtp["start_cash"])
+        sells = [t for t in dtp["trades"] if t["side"] == "Sell"]
+        out["day_summary"] = [dict(value=r2(val), start=dtp["start_cash"], pnl=r2(val - dtp["start_cash"]), ret=r2((val / dtp["start_cash"] - 1) * 100),
+                                   trades=len(sells), won=sum(1 for t in sells if (t.get("pnl") or 0) > 0), open=len(dtp["holdings"]),
+                                   days=len(dtp.get("days", {})), as_of=dtp.get("last_run", dtp["started"]))]
+        out["day_trades"] = [dict(id=f"day-{i}", time=t["time"][:16].replace("T", " "), symbol=t["symbol"].replace(".TO", ""), side=t["side"],
+                                  value=r2(t["value"]), pnl=r2(t.get("pnl")), why=t["why"]) for i, t in enumerate(dtp["trades"])]
     rr = read_json("reports", "stocks", "research.json")
     if rr:
         out["stocks_research"] = [dict(strategy=r["strategy"], design_ret=r["design"]["cagr"], design_dd=r["design"]["max_dd"],
@@ -440,12 +450,15 @@ def scorecard_and_recap(p):
     def sports_bank(before=None):
         return s.get("start", 0) + sum(b["pnl"] for b in bets if b["status"] == "settled" and (before is None or (b.get("settled") or "") <= before))
     k = read_json("state", "stocks.json") or {}
+    dtp = read_json("state", "daytrade.json") or {}
     then = (_value_at(p.get("history"), "equity", cut, p["start_cash"]) + _value_at(t.get("history"), "value", cut, t.get("start_cash", 0))
             + _value_at(m.get("history"), "value", cut, m.get("start_cash", 0)) + sports_bank(cut)
-            + _value_at(k.get("history"), "value", cut, k.get("start_cash", 0)))
+            + _value_at(k.get("history"), "value", cut, k.get("start_cash", 0))
+            + _value_at(dtp.get("history"), "value", cut, dtp.get("start_cash", 0)))
     total = (p["equity_mark"] + (t["history"][-1]["value"] if t.get("history") else t.get("start_cash", 0))
              + (m["history"][-1]["value"] if m.get("history") else m.get("start_cash", 0)) + sports_bank()
-             + (k["history"][-1]["value"] if k.get("history") else k.get("start_cash", 0)))
+             + (k["history"][-1]["value"] if k.get("history") else k.get("start_cash", 0))
+             + (dtp["history"][-1]["value"] if dtp.get("history") else dtp.get("start_cash", 0)))
     done = [b for b in bets if b["status"] == "settled" and (b.get("settled") or "") > cut and b["result"] != "Void"]
     won = [b for b in done if b["result"] == "Won"]
     lost = [b for b in done if b["result"] == "Lost"]

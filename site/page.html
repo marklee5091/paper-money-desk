@@ -213,6 +213,7 @@
 .pm-tile-ico.is-t { background: var(--warn-soft); color: var(--color-warn); }
 .pm-tile-ico.is-m { background: var(--bad-soft); color: var(--color-bad); }
 .pm-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pm-tile-ico.is-d { background: color-mix(in srgb, #c8372d 12%, transparent); color: #c8372d; }
 .pm-tile-ico.is-k { background: color-mix(in srgb, #7a4fd1 14%, transparent); color: #7a4fd1; }
 .pm-tile-ico.is-s { background: color-mix(in srgb, var(--brand-2) 14%, transparent); color: var(--brand-2); }
 .pm-status-ico { background: var(--brand-soft); border: 0; color: var(--brand); border-radius: 10px; }
@@ -330,6 +331,12 @@
         <span class="pm-tile-name">Stocks</span>
         <span class="pm-tile-val" data-draw="t-stocks" data-source="stocks_summary" data-field="value" data-row="0">—</span>
         <span class="pm-tile-chg" data-draw="t-stocks-chg" data-source="stocks_summary" data-field="pnl" data-row="0">—</span>
+      </button>
+      <button type="button" class="pm-tile" data-go="stocks" id="tile-day">
+        <span class="pm-tile-ico is-d" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="pm-tile-name">Day trading (test)</span>
+        <span class="pm-tile-val" data-draw="t-day" data-source="day_summary" data-field="value" data-row="0">—</span>
+        <span class="pm-tile-chg" data-draw="t-day-chg" data-source="day_summary" data-field="pnl" data-row="0">—</span>
       </button>
       <button type="button" class="pm-tile" data-go="sports" id="tile-sports">
         <span class="pm-tile-ico is-s" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span>
@@ -453,6 +460,17 @@
       <div class="pm-ranges" role="group" aria-label="Chart time range" data-range-for="k-chart"><button type="button" data-range="hour">Hour</button><button type="button" data-range="day">Day</button><button type="button" data-range="month">Month</button><button type="button" data-range="6m" aria-label="6 months">6 mo</button><button type="button" data-range="all">All</button></div>
       <p class="pm-range-chg" data-range-chg="k-chart"></p>
       <p class="pm-fresh" data-fresh-for="k-chart" hidden></p>
+    </div>
+
+    <div class="pm-card" id="day-trading">
+      <div class="pm-h-row"><h2 class="pm-h">Day trading (experiment)</h2><span class="pm-chip is-warn">Failed the test</span></div>
+      <p class="pm-sub">A separate $500. Each morning, if the S&amp;P 500, Nasdaq 100, Russell 2000 or TSX 60 opens more than 0.5% below yesterday's close, it buys and sells by the close. Never held overnight. In the tests this was the least-bad day-trading rule, and nearly every day-trading rule lost money on the unseen year while simply holding made 16 to 22%. It runs so you can judge it on real days.</p>
+      <div class="pm-stats">
+        <div class="pm-stat"><span>Value</span><span data-draw="d-val" data-source="day_summary" data-field="value" data-row="0">—</span></div>
+        <div class="pm-stat"><span>Profit</span><span data-draw="d-pnl" data-source="day_summary" data-field="pnl" data-row="0">—</span></div>
+        <div class="pm-stat"><span>Trades won</span><span data-draw="d-won" data-source="day_summary" data-field="won" data-row="0">—</span></div>
+      </div>
+      <div class="pm-list" data-draw="d-trades" data-source="day_trades"></div>
     </div>
 
     <div class="pm-card" id="stocks-trades">
@@ -613,6 +631,8 @@ dash.loader('stocks_summary', { description: 'Takes the paper stock account summ
 dash.loader('stocks_positions', { description: 'Takes the two stock index halves and their 200-day trend check from desk.json.', fn: ({ answer }) => ({ columns: ['symbol', 'name', 'ccy', 'price', 'close', 'ma', 'gap', 'holding', 'value', 'pnl', 'since', 'weight'], rows: answer.stocks_positions || [] }) });
 dash.loader('stocks_trades', { description: 'Takes paper stock trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'symbol', 'side', 'price', 'value', 'pnl', 'why'], rows: answer.stocks_trades || [] }) });
 dash.loader('stocks_equity', { description: 'Takes the stock account value history from desk.json.', fn: ({ answer }) => ({ columns: ['time', 'value', 'bench'], rows: answer.stocks_equity || [] }) });
+dash.loader('day_summary', { description: 'Takes the day-trading experiment summary from desk.json.', fn: ({ answer }) => answer.day_summary || [] });
+dash.loader('day_trades', { description: 'Takes the day-trading experiment trades from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'time', 'symbol', 'side', 'value', 'pnl', 'why'], rows: answer.day_trades || [] }) });
 dash.loader('stocks_research', { description: 'Takes the stock strategy walk-forward results from desk.json.', fn: ({ answer }) => ({ columns: ['strategy', 'design_ret', 'design_dd', 'test_ret', 'test_dd'], rows: answer.stocks_research || [] }) });
 dash.loader('money', { description: 'Takes the money mode (paper or real) and the real-money bankroll from desk.json.', fn: ({ answer }) => answer.money || [] });
 dash.loader('real_bets', { description: 'Takes the real-money bets Mark placed himself from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'odds', 'stake', 'placed', 'status', 'result', 'pnl', 'pick', 'game', 'book', 'kickoff', 'sport'], rows: answer.real_bets || [] }) });
@@ -629,14 +649,14 @@ dash.loader('memes_trades', { description: 'Takes meme sleeve trades from desk.j
 dash.loader('crypto_research', { description: 'Takes the crypto backtest and strategy research table from desk.json.', fn: ({ answer }) => answer.crypto_research || [] });
 
 dash.calc('totals', {
-  inputs: ['summary', 'sports_summary', 'trend_summary', 'memes_summary', 'stocks_summary'],
+  inputs: ['summary', 'sports_summary', 'trend_summary', 'memes_summary', 'stocks_summary', 'day_summary'],
   title: 'Total paper money',
   description: 'Crypto account value plus sports bankroll, and the change from what both started with.',
-  fn: (crypto, sports, trend, memes, stocks) => {
-    const c = crypto[0], s = sports[0], t = trend[0], m = memes[0], k = stocks[0];
+  fn: (crypto, sports, trend, memes, stocks, day) => {
+    const c = crypto[0], s = sports[0], t = trend[0], m = memes[0], k = stocks[0], dd = day[0];
     if (!c) return [];
-    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0) + (m ? m.value : 0) + (k ? k.value : 0);
-    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0) + (m ? m.start : 0) + (k ? k.start : 0);
+    const total = c.equity + (s ? s.bankroll : 0) + (t ? t.value : 0) + (m ? m.value : 0) + (k ? k.value : 0) + (dd ? dd.value : 0);
+    const start = c.start_cash + (s ? s.start : 0) + (t ? t.start : 0) + (m ? m.start : 0) + (k ? k.start : 0) + (dd ? dd.start : 0);
     return [{ total: Math.round(total * 100) / 100, start, pnl: Math.round((total - start) * 100) / 100 }];
   },
 });
@@ -1075,6 +1095,22 @@ dash.calc('totals', {
     const s = first('stocks_summary');
     lineChart(el, { rows: w.rows, domain: w.domain, ref: freshFrom('k-chart') && !allTime('k-chart') ? (w.rows[0] || {}).value : (s ? s.start : null), label: 'Paper stock account compared with holding both indexes', series: [{ key: 'value', name: 'Account' }, { key: 'bench', name: 'Holding both' }], yfmt: (v) => '$' + d3.format(',.0f')(v) });
   });
+  fig('t-day', 'day_summary', (el, r) => { el.textContent = usd(r.value); });
+  fig('t-day-chg', 'day_summary', (el, r) => { el.textContent = susd(r.pnl) + ' · ' + (r.open ? r.open + ' open now' : r.trades + ' trades'); tone(el, r.pnl); });
+  fig('d-val', 'day_summary', (el, r) => { el.textContent = usd(r.value); });
+  fig('d-pnl', 'day_summary', (el, r) => { el.textContent = susd(r.pnl); tone(el, r.pnl); });
+  fig('d-won', 'day_summary', (el, r) => { el.textContent = r.trades ? r.won + ' of ' + r.trades : '—'; });
+  dash.draw('d-trades', (el) => {
+    const t = dash.data('day_trades'); el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = '—'; return; }
+    if (!t.data.length) { el.appendChild(mk('p', 'pm-empty', 'No day trades yet. It checks after the 9:30 am open and closes everything by 4 pm New York time.')); return; }
+    t.data.slice().reverse().slice(0, 10).forEach((r) => {
+      const row = mk('div', 'pm-item');
+      const v = mk('span', 'pm-item-val', r.side === 'Sell' && r.pnl != null ? susd(r.pnl) : usd(r.value)); if (r.side === 'Sell') tone(v, r.pnl);
+      row.append(mk('span', 'pm-item-title', (r.side === 'Buy' ? 'Bought ' : 'Sold ') + r.symbol), v, mk('span', 'pm-item-sub', when(r.time) + ' · ' + r.why));
+      el.appendChild(row);
+    });
+  });
   dash.draw('k-trades', (el) => {
     const t = dash.data('stocks_trades'); el.replaceChildren();
     if (t.status !== 'ok') { el.textContent = '—'; return; }
@@ -1197,7 +1233,8 @@ dash.calc('totals', {
               const st = comp.status.type;
               LIVE[r.id] = { state: st.state, detail: st.shortDetail || st.detail || '', hs: +hc.score || 0, as: +ac.score || 0 };
               if (st.completed && st.state === 'post') {
-                const res = finalResult(r, +hc.score || 0, +ac.score || 0);
+                const xt = /AET|PEN/.test(st.name || '');  // extra time / penalties: the 90-minute result was a draw
+                const res = finalResult(r, xt ? 0 : +hc.score || 0, xt ? 0 : +ac.score || 0);
                 if (res && !window.EARLY[r.id]) { window.EARLY[r.id] = { result: res, hs: +hc.score || 0, as: +ac.score || 0 }; changed = true; }
               }
               break;

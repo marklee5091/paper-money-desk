@@ -238,6 +238,30 @@ VALUE_SPORTS = {
     "soccer_portugal_primeira_liga": ("Primeira Liga", "soccer/por.1"),
     "soccer_uefa_champs_league": ("Champions League", "soccer/uefa.champions"),
     "basketball_ncaab": ("College basketball", "basketball/mens-college-basketball"),
+    # worldwide (each costs 1 odds credit per look; leagues with the soonest games go first)
+    "basketball_wncaab": ("Women's college basketball", "basketball/womens-college-basketball"),
+    "basketball_wnba": ("WNBA", "basketball/wnba"),
+    "americanfootball_ncaaf": ("College football", "football/college-football"),
+    "americanfootball_cfl": ("CFL", "football/cfl"),
+    "soccer_england_league1": ("League One", "soccer/eng.3"), "soccer_england_league2": ("League Two", "soccer/eng.4"),
+    "soccer_fa_cup": ("FA Cup", "soccer/eng.fa"), "soccer_england_efl_cup": ("League Cup", "soccer/eng.league_cup"),
+    "soccer_spl": ("Scottish Premiership", "soccer/sco.1"),
+    "soccer_germany_bundesliga2": ("2. Bundesliga", "soccer/ger.2"), "soccer_germany_dfb_pokal": ("German Cup", "soccer/ger.dfb_pokal"),
+    "soccer_spain_segunda_division": ("La Liga 2", "soccer/esp.2"), "soccer_spain_copa_del_rey": ("Copa del Rey", "soccer/esp.copa_del_rey"),
+    "soccer_italy_serie_b": ("Serie B", "soccer/ita.2"), "soccer_italy_coppa_italia": ("Coppa Italia", "soccer/ita.coppa_italia"),
+    "soccer_france_ligue_two": ("Ligue 2", "soccer/fra.2"), "soccer_france_coupe_de_france": ("Coupe de France", "soccer/fra.coupe_de_france"),
+    "soccer_belgium_first_div": ("Belgian Pro League", "soccer/bel.1"), "soccer_turkey_super_league": ("Turkish Super Lig", "soccer/tur.1"),
+    "soccer_greece_super_league": ("Greek Super League", "soccer/gre.1"), "soccer_austria_bundesliga": ("Austrian Bundesliga", "soccer/aut.1"),
+    "soccer_switzerland_superleague": ("Swiss Super League", "soccer/sui.1"), "soccer_denmark_superliga": ("Danish Superliga", "soccer/den.1"),
+    "soccer_sweden_allsvenskan": ("Allsvenskan", "soccer/swe.1"), "soccer_norway_eliteserien": ("Eliteserien", "soccer/nor.1"),
+    "soccer_uefa_europa_league": ("Europa League", "soccer/uefa.europa"),
+    "soccer_uefa_europa_conference_league": ("Conference League", "soccer/uefa.europa.conf"),
+    "soccer_conmebol_copa_libertadores": ("Copa Libertadores", "soccer/conmebol.libertadores"),
+    "soccer_conmebol_copa_sudamericana": ("Copa Sudamericana", "soccer/conmebol.sudamericana"),
+    "soccer_brazil_campeonato": ("Brasileirao", "soccer/bra.1"), "soccer_argentina_primera_division": ("Argentine Primera", "soccer/arg.1"),
+    "soccer_mexico_ligamx": ("Liga MX", "soccer/mex.1"), "soccer_usa_mls": ("MLS", "soccer/usa.1"),
+    "soccer_japan_j_league": ("J.League", "soccer/jpn.1"), "soccer_australia_aleague": ("A-League", "soccer/aus.1"),
+    "soccer_saudi_arabia_pro_league": ("Saudi Pro League", "soccer/ksa.1"), "soccer_china_superleague": ("Chinese Super League", "soccer/chn.1"),
 }
 BOOK_NAMES = {"betvictor": "BetVictor", "casumo": "Casumo", "ballybet": "Bally Bet", "draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "betrivers": "BetRivers",
               "williamhill_us": "Caesars", "betway": "Betway", "sport888": "888sport", "unibet_eu": "Unibet", "leovegas": "LeoVegas"}
@@ -416,7 +440,9 @@ def value_settle(p, log):
             continue
         e, hc, ac = found
         hs, as_ = float(hc["score"]), float(ac["score"])
-        winner = "Draw" if hs == as_ else (b["home"] if hs > as_ else b["away"])
+        st_name = found[0]["competitions"][0]["status"]["type"].get("name", "")
+        # match-result bets settle on 90 minutes: a cup game decided in extra time or on penalties was a draw
+        winner = "Draw" if hs == as_ or "AET" in st_name or "PEN" in st_name else (b["home"] if hs > as_ else b["away"])
         b["final"] = dict(home=hs, away=as_)
         settle(b, b["pick"] == winner, False, f"{b['home']} {hs:.0f}-{as_:.0f} {b['away']}")
         b["clv"] = round(b["odds_decimal"] * b.get("close_fair", b["fair_prob"]) - 1, 4)

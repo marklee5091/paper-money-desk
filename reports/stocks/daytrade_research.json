@@ -1,0 +1,478 @@
+[
+ {
+  "rule": "Intraday momentum, long+short (first hour sets direction of the last bar)",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -7.6,
+   "max_dd": 11.9,
+   "trades": 359,
+   "win": 44
+  },
+  "test": {
+   "ret": -6.7,
+   "max_dd": 11.2,
+   "trades": 360,
+   "win": 39
+  }
+ },
+ {
+  "rule": "Intraday momentum, long only",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -3.6,
+   "max_dd": 5.9,
+   "trades": 201,
+   "win": 47
+  },
+  "test": {
+   "ret": -4.4,
+   "max_dd": 7.9,
+   "trades": 201,
+   "win": 35
+  }
+ },
+ {
+  "rule": "Opening drive: first hour up -> hold to close",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 6.4,
+   "max_dd": 5.1,
+   "trades": 187,
+   "win": 59
+  },
+  "test": {
+   "ret": -5.8,
+   "max_dd": 10.5,
+   "trades": 186,
+   "win": 54
+  }
+ },
+ {
+  "rule": "Opening drive, long+short",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 7.2,
+   "max_dd": 7.2,
+   "trades": 359,
+   "win": 55
+  },
+  "test": {
+   "ret": -6.8,
+   "max_dd": 14.7,
+   "trades": 360,
+   "win": 48
+  }
+ },
+ {
+  "rule": "Gap down over 0.5%: buy open, sell close",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 5.4,
+   "max_dd": 5.0,
+   "trades": 47,
+   "win": 55
+  },
+  "test": {
+   "ret": 1.5,
+   "max_dd": 4.1,
+   "trades": 38,
+   "win": 45
+  }
+ },
+ {
+  "rule": "Gap up over 0.5%: short open, cover close",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 3.0,
+   "max_dd": 4.4,
+   "trades": 59,
+   "win": 39
+  },
+  "test": {
+   "ret": 3.0,
+   "max_dd": 4.5,
+   "trades": 59,
+   "win": 56
+  }
+ },
+ {
+  "rule": "Every day: buy open, sell close (baseline)",
+  "sym": "SPY",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -2.3,
+   "max_dd": 19.3,
+   "trades": 359,
+   "win": 51
+  },
+  "test": {
+   "ret": -10.4,
+   "max_dd": 19.3,
+   "trades": 360,
+   "win": 49
+  }
+ },
+ {
+  "rule": "Intraday momentum, long+short (first hour sets direction of the last bar)",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -8.7,
+   "max_dd": 13.0,
+   "trades": 359,
+   "win": 43
+  },
+  "test": {
+   "ret": -5.5,
+   "max_dd": 9.5,
+   "trades": 360,
+   "win": 43
+  }
+ },
+ {
+  "rule": "Intraday momentum, long only",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -3.8,
+   "max_dd": 6.8,
+   "trades": 195,
+   "win": 45
+  },
+  "test": {
+   "ret": -2.8,
+   "max_dd": 5.6,
+   "trades": 192,
+   "win": 44
+  }
+ },
+ {
+  "rule": "Opening drive: first hour up -> hold to close",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 11.5,
+   "max_dd": 5.7,
+   "trades": 183,
+   "win": 59
+  },
+  "test": {
+   "ret": -3.4,
+   "max_dd": 12.5,
+   "trades": 181,
+   "win": 55
+  }
+ },
+ {
+  "rule": "Opening drive, long+short",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 18.2,
+   "max_dd": 8.0,
+   "trades": 359,
+   "win": 54
+  },
+  "test": {
+   "ret": -3.3,
+   "max_dd": 17.2,
+   "trades": 360,
+   "win": 51
+  }
+ },
+ {
+  "rule": "Gap down over 0.5%: buy open, sell close",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 1.2,
+   "max_dd": 5.1,
+   "trades": 59,
+   "win": 58
+  },
+  "test": {
+   "ret": -7.0,
+   "max_dd": 16.7,
+   "trades": 75,
+   "win": 48
+  }
+ },
+ {
+  "rule": "Gap up over 0.5%: short open, cover close",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 5.3,
+   "max_dd": 7.0,
+   "trades": 89,
+   "win": 43
+  },
+  "test": {
+   "ret": -1.0,
+   "max_dd": 12.9,
+   "trades": 96,
+   "win": 53
+  }
+ },
+ {
+  "rule": "Every day: buy open, sell close (baseline)",
+  "sym": "QQQ",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -4.2,
+   "max_dd": 25.1,
+   "trades": 359,
+   "win": 52
+  },
+  "test": {
+   "ret": -13.0,
+   "max_dd": 25.0,
+   "trades": 360,
+   "win": 50
+  }
+ },
+ {
+  "rule": "Intraday momentum, long+short (first hour sets direction of the last bar)",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -3.3,
+   "max_dd": 7.4,
+   "trades": 359,
+   "win": 49
+  },
+  "test": {
+   "ret": -5.2,
+   "max_dd": 9.6,
+   "trades": 360,
+   "win": 45
+  }
+ },
+ {
+  "rule": "Intraday momentum, long only",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -2.9,
+   "max_dd": 6.8,
+   "trades": 188,
+   "win": 53
+  },
+  "test": {
+   "ret": -2.0,
+   "max_dd": 4.6,
+   "trades": 192,
+   "win": 48
+  }
+ },
+ {
+  "rule": "Opening drive: first hour up -> hold to close",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 1.5,
+   "max_dd": 12.8,
+   "trades": 167,
+   "win": 50
+  },
+  "test": {
+   "ret": -0.5,
+   "max_dd": 10.3,
+   "trades": 183,
+   "win": 52
+  }
+ },
+ {
+  "rule": "Opening drive, long+short",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -1.9,
+   "max_dd": 15.2,
+   "trades": 359,
+   "win": 50
+  },
+  "test": {
+   "ret": -1.6,
+   "max_dd": 13.6,
+   "trades": 360,
+   "win": 51
+  }
+ },
+ {
+  "rule": "Gap down over 0.5%: buy open, sell close",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 12.5,
+   "max_dd": 3.1,
+   "trades": 78,
+   "win": 53
+  },
+  "test": {
+   "ret": 6.4,
+   "max_dd": 7.1,
+   "trades": 63,
+   "win": 49
+  }
+ },
+ {
+  "rule": "Gap up over 0.5%: short open, cover close",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 12.3,
+   "max_dd": 8.4,
+   "trades": 103,
+   "win": 53
+  },
+  "test": {
+   "ret": -0.4,
+   "max_dd": 9.3,
+   "trades": 85,
+   "win": 54
+  }
+ },
+ {
+  "rule": "Every day: buy open, sell close (baseline)",
+  "sym": "IWM",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -11.5,
+   "max_dd": 30.8,
+   "trades": 359,
+   "win": 48
+  },
+  "test": {
+   "ret": -6.5,
+   "max_dd": 23.6,
+   "trades": 360,
+   "win": 47
+  }
+ },
+ {
+  "rule": "Intraday momentum, long+short (first hour sets direction of the last bar)",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -1.9,
+   "max_dd": 3.9,
+   "trades": 361,
+   "win": 46
+  },
+  "test": {
+   "ret": -3.8,
+   "max_dd": 5.8,
+   "trades": 362,
+   "win": 42
+  }
+ },
+ {
+  "rule": "Intraday momentum, long only",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 1.4,
+   "max_dd": 1.3,
+   "trades": 196,
+   "win": 54
+  },
+  "test": {
+   "ret": -0.3,
+   "max_dd": 2.4,
+   "trades": 205,
+   "win": 44
+  }
+ },
+ {
+  "rule": "Opening drive: first hour up -> hold to close",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 5.0,
+   "max_dd": 5.3,
+   "trades": 184,
+   "win": 49
+  },
+  "test": {
+   "ret": -0.0,
+   "max_dd": 5.6,
+   "trades": 187,
+   "win": 53
+  }
+ },
+ {
+  "rule": "Opening drive, long+short",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": -0.4,
+   "max_dd": 13.7,
+   "trades": 361,
+   "win": 46
+  },
+  "test": {
+   "ret": -5.6,
+   "max_dd": 10.7,
+   "trades": 362,
+   "win": 49
+  }
+ },
+ {
+  "rule": "Gap down over 0.5%: buy open, sell close",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 8.2,
+   "max_dd": 3.2,
+   "trades": 37,
+   "win": 59
+  },
+  "test": {
+   "ret": 0.6,
+   "max_dd": 5.6,
+   "trades": 41,
+   "win": 44
+  }
+ },
+ {
+  "rule": "Gap up over 0.5%: short open, cover close",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 0.5,
+   "max_dd": 4.6,
+   "trades": 41,
+   "win": 41
+  },
+  "test": {
+   "ret": -1.4,
+   "max_dd": 4.7,
+   "trades": 43,
+   "win": 42
+  }
+ },
+ {
+  "rule": "Every day: buy open, sell close (baseline)",
+  "sym": "XIU.TO",
+  "split": "2025-06-20",
+  "design": {
+   "ret": 6.6,
+   "max_dd": 5.7,
+   "trades": 361,
+   "win": 55
+  },
+  "test": {
+   "ret": 2.8,
+   "max_dd": 10.7,
+   "trades": 362,
+   "win": 53
+  }
+ }
+]
