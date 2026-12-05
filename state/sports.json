@@ -417,7 +417,7 @@
       "kickoff": "2026-12-06T18:00Z",
       "pick": "Under 41.5",
       "line": 41.5,
-      "closing_line": 41.5,
+      "closing_line": 40.5,
       "odds_american": -110,
       "odds_decimal": 1.9091,
       "book": "Draft Kings",
@@ -440,7 +440,7 @@
       "kickoff": "2026-12-06T18:00Z",
       "pick": "Under 43.5",
       "line": 43.5,
-      "closing_line": 43.5,
+      "closing_line": 42.5,
       "odds_american": -110,
       "odds_decimal": 1.9091,
       "book": "Draft Kings",
@@ -536,14 +536,21 @@
       "stake": 2.33,
       "placed": "2026-12-05T18:18:16.810147+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 5.59,
       "fair_prob": 0.3003,
       "close_fair": 0.3003,
       "why": "BetRivers pays 3.40; Pinnacle's fair price is 3.33 (30% chance, margin removed the way pros do it), a 2.1% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.441,
-      "min_odds": 3.4
+      "min_odds": 3.4,
+      "final": {
+        "home": 0.0,
+        "away": 2.0
+      },
+      "settled": "2026-12-05T21:54:34.436137+00:00",
+      "result_note": "Strasbourg 0-2 Lorient",
+      "clv": 0.021
     },
     {
       "id": "val-0816061f0dc3656169e35cd247c66de2-FC Machida Zelvia",
@@ -684,6 +691,29 @@
       "why": "2 value legs at BetMGM, each paying more than Pinnacle's fair price: Draw (AE Kifisia FC @ Asteras Tripolis) 3.20; Draw (Levadiakos @ Kalamata FC) 3.30. Combined edge 5.7%. Wins only if every leg wins.",
       "stake_pct": 0.749,
       "min_odds": 10.19
+    },
+    {
+      "id": "nfl-401873107-under",
+      "sport": "NFL",
+      "strategy": "Wind under",
+      "event_id": "401873107",
+      "game": "HOU @ PIT",
+      "kickoff": "2026-12-07T01:20Z",
+      "pick": "Under 36.5",
+      "line": 36.5,
+      "closing_line": 36.5,
+      "odds_american": -110,
+      "odds_decimal": 1.9091,
+      "book": "DraftKings",
+      "stake": 16.03,
+      "placed": "2026-12-05T21:54:40.420516+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "why": "Forecast wind 17 mph (gusts 47) at open-air Acrisure Stadium. Strong wind cuts passing and kicking; unders in 15+ mph wind won 55.9% from 2016-25 (+8% ROI).",
+      "stake_pct": 3.001,
+      "min_odds": 1.85
     }
   ],
   "watch": {
@@ -691,81 +721,81 @@
       "game": "JAX @ CHI",
       "kickoff": "2026-12-06T18:00Z",
       "venue": "Soldier Field",
-      "total": 44.5,
-      "wind": 6.8,
-      "gust": 14.1,
-      "hours_to_kickoff": 44.0,
-      "checked": "2026-12-04T21:59:54.521783+00:00"
+      "total": 43.5,
+      "wind": 14.4,
+      "gust": 29.8,
+      "hours_to_kickoff": 20.1,
+      "checked": "2026-12-05T21:54:35.449974+00:00"
     },
     "nfl-401873097-under": {
       "game": "CIN @ CLE",
       "kickoff": "2026-12-06T18:00Z",
       "venue": "Huntington Bank Field",
-      "total": 41.5,
-      "wind": 17.7,
-      "gust": 46.8,
-      "hours_to_kickoff": 44.0,
-      "checked": "2026-12-04T21:59:55.268972+00:00"
+      "total": 40.5,
+      "wind": 8.5,
+      "gust": 23.5,
+      "hours_to_kickoff": 20.1,
+      "checked": "2026-12-05T21:54:36.160708+00:00"
     },
     "nfl-401873102-under": {
       "game": "WSH @ TEN",
       "kickoff": "2026-12-06T18:00Z",
       "venue": "Nissan Stadium",
-      "total": 43.5,
-      "wind": 14.6,
-      "gust": 37.4,
-      "hours_to_kickoff": 44.0,
-      "checked": "2026-12-04T21:59:56.019762+00:00"
+      "total": 42.5,
+      "wind": 12.5,
+      "gust": 37.8,
+      "hours_to_kickoff": 20.1,
+      "checked": "2026-12-05T21:54:36.879140+00:00"
     },
     "nfl-401873095-under": {
       "game": "SF @ NYG",
       "kickoff": "2026-12-06T18:00Z",
       "venue": "MetLife Stadium",
       "total": 46.5,
-      "wind": 10.4,
-      "gust": 19.2,
-      "hours_to_kickoff": 44.0,
-      "checked": "2026-12-04T21:59:56.756461+00:00"
+      "wind": 7.4,
+      "gust": 17.0,
+      "hours_to_kickoff": 20.1,
+      "checked": "2026-12-05T21:54:37.596031+00:00"
     },
     "nfl-401873101-under": {
       "game": "LAC @ TB",
       "kickoff": "2026-12-06T18:00Z",
       "venue": "Raymond James Stadium",
       "total": 41.5,
-      "wind": 8.5,
-      "gust": 12.1,
-      "hours_to_kickoff": 44.0,
-      "checked": "2026-12-04T21:59:57.513064+00:00"
+      "wind": 7.8,
+      "gust": 14.3,
+      "hours_to_kickoff": 20.1,
+      "checked": "2026-12-05T21:54:38.309423+00:00"
     },
     "nfl-401873103-under": {
       "game": "MIA @ DEN",
       "kickoff": "2026-12-06T21:05Z",
       "venue": "Empower Field at Mile High",
       "total": 36.5,
-      "wind": 3.7,
-      "gust": 4.9,
-      "hours_to_kickoff": 47.1,
-      "checked": "2026-12-04T21:59:58.260576+00:00"
+      "wind": 2.5,
+      "gust": 8.3,
+      "hours_to_kickoff": 23.2,
+      "checked": "2026-12-05T21:54:39.020511+00:00"
     },
     "nfl-401873105-under": {
       "game": "BUF @ NE",
       "kickoff": "2026-12-06T21:25Z",
       "venue": "Gillette Stadium",
       "total": 44.5,
-      "wind": 5.2,
-      "gust": 15.4,
-      "hours_to_kickoff": 47.4,
-      "checked": "2026-12-04T21:59:59.012678+00:00"
+      "wind": 5.0,
+      "gust": 13.9,
+      "hours_to_kickoff": 23.5,
+      "checked": "2026-12-05T21:54:39.731215+00:00"
     },
     "nfl-401873107-under": {
       "game": "HOU @ PIT",
       "kickoff": "2026-12-07T01:20Z",
       "venue": "Acrisure Stadium",
-      "total": 37.5,
-      "wind": 13.0,
-      "gust": 36.0,
-      "hours_to_kickoff": 51.3,
-      "checked": "2026-12-04T21:59:59.750780+00:00"
+      "total": 36.5,
+      "wind": 16.6,
+      "gust": 46.8,
+      "hours_to_kickoff": 27.4,
+      "checked": "2026-12-05T21:54:40.420470+00:00"
     },
     "nfl-401873108-under": {
       "game": "DAL @ SEA",
@@ -773,9 +803,9 @@
       "venue": "Lumen Field",
       "total": 51.5,
       "wind": 9.3,
-      "gust": 23.9,
-      "hours_to_kickoff": 75.3,
-      "checked": "2026-12-04T22:00:00.543978+00:00"
+      "gust": 22.4,
+      "hours_to_kickoff": 51.3,
+      "checked": "2026-12-05T21:54:41.136403+00:00"
     }
   },
   "rules": {
@@ -787,7 +817,7 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-04T22:00:00.694011+00:00",
+  "last_run": "2026-12-05T21:54:41.322632+00:00",
   "odds_credits_left": "325",
   "voided": [
     {
