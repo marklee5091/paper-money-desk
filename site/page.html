@@ -1479,7 +1479,12 @@ dash.calc('totals', {
     const t = c.team || {}, n = jn(name);
     if (!n) return false;
     if ((t.abbreviation || '').toUpperCase() === (name || '').trim().toUpperCase()) return true;
-    return [t.displayName, t.shortDisplayName].some((x) => { const k = jn(x); return k && k.length >= 4 && (k === n || k.includes(n) || n.includes(k)); });
+    if ([t.displayName, t.shortDisplayName].some((x) => { const k = jn(x); return k && k.length >= 4 && (k === n || k.includes(n) || n.includes(k)); })) return true;
+    // "Nicholls St Colonels" vs "Nicholls Colonels": same first and last word once St/State/FC are dropped
+    const words = (x) => (x || '').toLowerCase().replace(/&/g, ' and ').replace(/\./g, ' ').split(/\s+/).map((w) => w.replace(/[^a-z0-9]/g, ''))
+      .filter((w) => w && !['st', 'state', 'the', 'university', 'univ', 'fc', 'afc', 'cf', 'sc'].includes(w));
+    const a = words(name), b = words(t.displayName);
+    return a.length >= 2 && b.length >= 2 && a[0] === b[0] && a[a.length - 1] === b[b.length - 1];
   };
   const fetchLive = async () => {
     const b = dash.data('sports_bets');
@@ -1492,9 +1497,14 @@ dash.calc('totals', {
     want.forEach((r) => {
       const ko = new Date(r.kickoff_iso);
       [new Date(ko - 8 * 3600e3), ko].forEach((d) => {
-        const u = `https://site.api.espn.com/apis/site/v2/sports/${r.espn_path}/scoreboard?dates=${ymd(d)}` + (r.espn_path.includes('college') ? '&groups=50&limit=400' : '');
-        if (!urls.has(u)) urls.set(u, []);
-        urls.get(u).push(r);
+        // college basketball: Division I; college football: FBS and FCS
+        const qs = r.espn_path.startsWith('basketball/') && r.espn_path.includes('college') ? ['&groups=50&limit=400']
+          : r.espn_path === 'football/college-football' ? ['&limit=400', '&groups=81&limit=400'] : [''];
+        qs.forEach((q) => {
+          const u = `https://site.api.espn.com/apis/site/v2/sports/${r.espn_path}/scoreboard?dates=${ymd(d)}${q}`;
+          if (!urls.has(u)) urls.set(u, []);
+          urls.get(u).push(r);
+        });
       });
     });
     await Promise.all([...urls].map(async ([u, rows]) => {
@@ -1550,6 +1560,22 @@ dash.calc('totals', {
         await dash.reload();
         liveAt = 0; await fetchLive();
         note.textContent = 'Up to date · ' + d3.timeFormat('%-I:%M %p')(new Date());
+        // GitHub's timer only runs the desk every few hours, so Refresh also starts a desk run (needs the GitHub token
+        // from Settings with Actions permission). At most once every 10 minutes; the app reloads itself when it's done.
+        const tok = LS.get('gh-token'), last = +(LS.get('desk-run-at') || 0);
+        if (tok && Date.now() - last > 10 * 60e3) {
+          const r = await fetch(`https://api.github.com/repos/${ghRepo()}/actions/workflows/sports-results.yml/dispatches`, { method: 'POST',
+            headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'main' }) });
+          if (r.status === 204) {
+            LS.set('desk-run-at', String(Date.now()));
+            note.textContent = 'Checking games and prices now. New results appear in about 2 minutes.';
+            [150e3, 240e3].forEach((t) => setTimeout(() => { dash.reload().catch(() => {}); liveAt = 0; }, t));
+          } else if (r.status === 403 || r.status === 404) {
+            note.textContent += '. To also run the desk on Refresh, give your GitHub token Actions permission (Settings → Connect this phone).';
+          }
+        } else if (tok) {
+          note.textContent += ' · desk ran ' + Math.max(1, Math.round((Date.now() - last) / 60e3)) + ' min ago';
+        }
       } catch (e) {
         note.className = 'pm-refresh-note is-bad';
         note.textContent = 'Could not refresh. Check your connection and try again.';
@@ -1874,7 +1900,7 @@ dash.calc('totals', {
     {
       const card = mk('div', 'pm-card'); card.id = 'connect-card';
       card.append(mk('h2', 'pm-h', 'Connect this phone'),
-        mk('p', 'pm-sub', 'Lets Find bets now search from the app and lets Yes add a bet without leaving it. Both keys stay on this phone only. They are never put in the desk, the website or GitHub files. Anyone using this phone\'s browser could use them, so remove them if you lend it out.'));
+        mk('p', 'pm-sub', 'Lets Find bets now search from the app, lets Yes add a bet without leaving it, and lets Refresh run the desk right away. Both keys stay on this phone only. They are never put in the desk, the website or GitHub files. Anyone using this phone\'s browser could use them, so remove them if you lend it out.'));
       const field = (key, label, help, place) => {
         const lab = mk('label', 'pm-moneyin'); const inp = mk('input'); inp.type = 'password'; inp.autocomplete = 'off'; inp.spellcheck = false;
         inp.placeholder = LS.get(key) ? 'Saved ✓ (paste to replace)' : place;
@@ -1897,8 +1923,8 @@ dash.calc('totals', {
       const h2 = mk('p', 'pm-help');
       h2.append('Optional. Without it, Yes opens a GitHub page and you tap Submit. To make one: ');
       const a2 = mk('a', null, 'GitHub → new fine-grained token'); a2.href = 'https://github.com/settings/personal-access-tokens/new'; a2.target = '_blank'; a2.rel = 'noopener';
-      h2.append(a2, '. Repository access: Only select repositories → paper-money-desk. Permissions: Issues → Read and write. Nothing else. Pick an expiry (e.g. 1 year).');
-      card.append(field('odds-key', 'Odds key', h1, 'Paste your odds key'), field('gh-token', 'GitHub token (for Yes)', h2, 'Paste a GitHub token'));
+      h2.append(a2, '. Repository access: Only select repositories → paper-money-desk. Permissions: Issues → Read and write, and Actions → Read and write (lets Refresh start the desk). Nothing else. Pick an expiry (e.g. 1 year).');
+      card.append(field('odds-key', 'Odds key', h1, 'Paste your odds key'), field('gh-token', 'GitHub token (for Yes and Refresh)', h2, 'Paste a GitHub token'));
       wrap.appendChild(card);
     }
     // ---- charts: fresh start

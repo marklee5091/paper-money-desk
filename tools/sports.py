@@ -512,6 +512,32 @@ def _norm(name):
     return n
 
 
+SKIP_WORDS = {"st", "state", "the", "university", "univ", "fc", "afc", "cf", "sc"}
+
+
+def _words(name):
+    w = ["".join(ch for ch in x if ch.isalnum()) for x in name.lower().replace("&", " and ").replace(".", " ").split()]
+    return [x for x in w if x and x not in SKIP_WORDS]
+
+
+def same_team(ours, espn):
+    """The odds service and ESPN spell teams differently ("Nicholls St Colonels" vs "Nicholls Colonels")."""
+    a, b = _norm(ours), _norm(espn)
+    if a and b and (a in b or b in a):
+        return True
+    wa, wb = _words(ours), _words(espn)
+    return len(wa) >= 2 and len(wb) >= 2 and wa[0] == wb[0] and wa[-1] == wb[-1]
+
+
+def espn_queries(path):
+    """College basketball needs Division I (groups=50); college football needs FBS (default) and FCS (groups=81)."""
+    if path.startswith("basketball/") and "college" in path:
+        return ["&groups=50&limit=400"]
+    if path == "football/college-football":
+        return ["&limit=400", "&groups=81&limit=400"]
+    return [""]
+
+
 def value_settle(p, log):
     """Settle value bets from ESPN final scores (free, saves odds-service credits)."""
     pending = [b for b in p["bets"] if b["status"] == "open" and b.get("strategy") == "Value vs Pinnacle"
@@ -524,17 +550,18 @@ def value_settle(p, log):
         found = None
         for d in sorted({(ko - dt.timedelta(hours=8)).strftime("%Y%m%d"), ko.strftime("%Y%m%d")}):
             if (path, d) not in cache:
-                try:
-                    cache[(path, d)] = get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d}" + ("&groups=50&limit=400" if "college" in path else "")).get("events", [])
-                except Exception:
-                    cache[(path, d)] = []
+                cache[(path, d)] = []
+                for q in espn_queries(path):
+                    try:
+                        cache[(path, d)] += get_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d}{q}").get("events", [])
+                    except Exception:
+                        pass
             for e in cache[(path, d)]:
                 comps = e["competitions"][0]["competitors"]
 
-                def match(n):
-                    return next((c for c in comps if _norm(c["team"].get("displayName", "")) and
-                                 (_norm(c["team"]["displayName"]) in n or n in _norm(c["team"]["displayName"]))), None)
-                hc, ac = match(h), match(a)
+                def match(name):
+                    return next((c for c in comps if c["team"].get("displayName") and same_team(name, c["team"]["displayName"])), None)
+                hc, ac = match(b["home"]), match(b["away"])
                 if hc and ac and hc is not ac:
                     found = (e, hc, ac)
                     break
