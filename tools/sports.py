@@ -34,7 +34,9 @@ RULES = {
     "props_min_credits": 2000,    # player props only run on a paid odds plan (free plan has 500/month)
     "props_max_events": 8,        # games per run; each costs ~4 credits (one per prop market)            # stop calling the odds service when this few monthly credits remain
     "value_max_edge": 0.10,
-    "value_max_margin": 0.05,     # skip games where Pinnacle's own margin is over 5% (thin market, less trustworthy price)
+    "value_max_margin": 0.05,
+    "daily_target": 10,           # Mark wants about 10 bets a day: below this, edges down to edge_floor are taken
+    "edge_floor": 0.02,     # skip games where Pinnacle's own margin is over 5% (thin market, less trustworthy price)
     "pin_fresh_min": 30,          # Pinnacle's price must have updated in the last 30 minutes
     "close_window_min": 75,       # re-read Pinnacle's price this close to kickoff to measure closing line value       # bigger "edges" are almost always stale or mismatched prices
     "kelly_pct": 30,              # value bets: this % of the Kelly stake (full Kelly overbets when edges are estimates)
@@ -311,9 +313,27 @@ def book_use(p, days=14):
     return use
 
 
+def bets_today(p):
+    """Value bets placed today (Toronto date), including ones Mark said yes to in the app."""
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("America/Toronto")
+    except Exception:
+        tz = dt.timezone(dt.timedelta(hours=-5))
+    today = now().astimezone(tz).date()
+    return sum(1 for b in p["bets"] if b.get("strategy") == "Value vs Pinnacle" and b.get("placed")
+               and dt.datetime.fromisoformat(b["placed"]).astimezone(tz).date() == today)
+
+
 def edge_needed(p):
-    """The level's minimum edge, raised automatically if the desk's bets stop beating the closing price."""
-    return RULES["value_edge"] + (p.get("audit") or {}).get("bump", 0)
+    """The level's minimum edge, raised automatically if the desk's bets stop beating the closing price.
+    Until the day's target (10 bets) is reached, edges down to 2% are taken: in testing 2%+ edges still beat the
+    closing price (smaller edge, so Kelly makes the stake smaller). Never below 2%, never a bet without an edge."""
+    bump = (p.get("audit") or {}).get("bump", 0)
+    base = RULES["value_edge"] + bump
+    if bets_today(p) < RULES["daily_target"]:
+        return min(base, RULES["edge_floor"] + bump)
+    return base
 
 
 def audit(p, log):
@@ -433,7 +453,7 @@ def value_scan(p, log, key):
                 if edge > RULES["value_max_edge"]:
                     log.append(f"Ignored {game} {outcome} at {price:.2f} ({BOOK_NAMES.get(bk, bk)}): {edge * 100:.0f}% edge is too big to be real (stale or wrong price).")
                     continue
-                if edge < need or price > RULES["value_max_odds"]:
+                if edge < edge_needed(p) or price > RULES["value_max_odds"]:
                     continue
                 if best is None or edge > best[3]:
                     best = (outcome, prob, (price, bk), edge)
@@ -490,7 +510,7 @@ def pick_sports(p, log, key, sports):
     queue = []
     for s in sports:
         last = p.get("scanned", {}).get(s)
-        if last and now() - dt.datetime.fromisoformat(last) < dt.timedelta(hours=1 if FORCE_ALL else RULES["rescan_h"]):
+        if last and now() - dt.datetime.fromisoformat(last) < (dt.timedelta(minutes=5) if FORCE_ALL else dt.timedelta(hours=RULES["rescan_h"])):
             continue
         try:
             evs, _ = odds_get(f"sports/{s}/events", key)  # free

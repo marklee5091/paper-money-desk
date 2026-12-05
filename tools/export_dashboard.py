@@ -376,7 +376,7 @@ def sports_and_research():
         out["find_cfg"] = [dict(
             leagues=[[k, v[0]] for k, v in S.VALUE_SPORTS.items()],
             books=[[k, S.BOOK_NAMES.get(k, k), RISK.book_link(S.BOOK_NAMES.get(k, k))] for k in RISK.odds_books()],
-            edge=round(S.RULES["value_edge"] + bump, 4), max_edge=S.RULES["value_max_edge"], max_odds=S.RULES["value_max_odds"],
+            edge=round(S.edge_needed(sp), 4) if sp else round(S.RULES["value_edge"] + bump, 4), bets_today=S.bets_today(sp) if sp else 0, daily_target=S.RULES["daily_target"], max_edge=S.RULES["value_max_edge"], max_odds=S.RULES["value_max_odds"],
             max_margin=S.RULES["value_max_margin"], fresh_min=S.RULES["pin_fresh_min"], kelly_pct=S.RULES["kelly_pct"],
             max_bet_pct=S.RULES["max_bet_pct"], max_daily_risk_pct=S.RULES["max_daily_risk_pct"],
             bankroll=r2(S.bankroll(sp)) if sp else None, open_stake=r2(S.open_stake(sp)) if sp else 0,

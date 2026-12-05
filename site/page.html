@@ -1045,7 +1045,7 @@ dash.calc('totals', {
     const ageMin = pinUpd ? (Date.now() - pinUpd) / 60000 : 0;
     const no = [];
     if (best.edge > cfg.max_edge) no.push(`A ${pctTxt(best.edge, 0)} edge is too good to be true: usually a stale or wrong price.`);
-    else if (best.edge < need) no.push(`The edge (${pctTxt(best.edge)}) is under the ${pctTxt(need)} your risk level needs.`);
+    else if (best.edge < need) no.push(`The edge (${pctTxt(best.edge)}) is under the ${pctTxt(need)} the desk needs right now.`);
     if (best.price > cfg.max_odds) no.push(`Odds over ${cfg.max_odds}: long shots like this lost money in testing.`);
     if (margin > cfg.max_margin) no.push(`Thin market: Pinnacle's own margin is ${pctTxt(margin)}, so its price is less reliable.`);
     if (ageMin > cfg.fresh_min) no.push(`Pinnacle's price is ${Math.round(ageMin)} minutes old, so the fair price may have moved.`);
@@ -1202,7 +1202,7 @@ dash.calc('totals', {
     const takes = FIND.results.filter((c) => c.would).length;
     note.textContent = `Checked ${FIND.looked} league${FIND.looked === 1 ? '' : 's'} at ${d3.timeFormat('%-I:%M %p')(new Date(FIND.at))}. `
       + (FIND.results.length ? `${FIND.results.length} bet${FIND.results.length === 1 ? '' : 's'} worth a look, ${takes} I would take.` : "No price beat Pinnacle's fair price. Prices move all day: try again later.")
-      + (left != null ? ` ${left} odds credits left.` : '');
+      + (cfg.daily_target ? ` Today: ${cfg.bets_today} of ${cfg.daily_target} bets.` : '') + (left != null ? ` ${left} odds credits left.` : '');
     el.appendChild(note);
     const list = mk('div', 'pm-finds');
     FIND.results.forEach((c) => list.appendChild(findCard(c, cfg)));
