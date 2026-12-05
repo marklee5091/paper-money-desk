@@ -256,14 +256,21 @@
       "stake": 17.27,
       "placed": "2026-12-03T14:21:47.596796+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 14.68,
       "fair_prob": 0.5703,
       "close_fair": 0.5703,
       "why": "BetMGM pays 1.85; Pinnacle's fair price is 1.75 (57% chance), a 5.5% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 3.242,
-      "min_odds": 1.82
+      "min_odds": 1.82,
+      "final": {
+        "home": 72.0,
+        "away": 77.0
+      },
+      "settled": "2026-12-05T18:08:50.827420+00:00",
+      "result_note": "Nicholls St Colonels 72-77 UT Rio Grande Valley Vaqueros",
+      "clv": 0.0551
     },
     {
       "id": "val-8710b631f69438db26a552b01d05929e-Washington Wizards",
@@ -354,14 +361,21 @@
       "stake": 4.8,
       "placed": "2026-12-03T14:50:02.848877+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -4.8,
       "fair_prob": 0.2946,
       "close_fair": 0.2365,
       "why": "FanDuel pays 3.55; Pinnacle's fair price is 3.39 (29% chance), a 4.6% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.901,
-      "min_odds": 3.52
+      "min_odds": 3.52,
+      "final": {
+        "home": 30.0,
+        "away": 27.0
+      },
+      "settled": "2026-12-05T18:08:51.038810+00:00",
+      "result_note": "New Mexico Lobos 30-27 North Dakota State Bison",
+      "clv": -0.1604
     },
     {
       "id": "par-2026-12-03-BetMGM-2-c14dc886",
