@@ -459,14 +459,21 @@
       "stake": 3.67,
       "placed": "2026-12-05T00:15:20.875981+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -3.67,
       "fair_prob": 0.246,
       "close_fair": 0.246,
       "why": "BetRivers pays 4.25; Pinnacle's fair price is 4.06 (25% chance, margin removed the way pros do it), a 4.6% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.703,
-      "min_odds": 4.21
+      "min_odds": 4.21,
+      "final": {
+        "home": 1.0,
+        "away": 1.0
+      },
+      "settled": "2026-12-05T08:04:17.600668+00:00",
+      "result_note": "Cerezo Osaka 1-1 Mito HollyHock",
+      "clv": 0.0455
     }
   ],
   "watch": {
