@@ -367,6 +367,23 @@ def sports_and_research():
     out["real_bets"] = [dict(id=x["id"], odds=x["odds"], stake=x["stake"], placed=x["placed"], status=x["status"], result=x["result"],
                              pnl=r2(x["pnl"]), pick=x["pick"], game=x["game"], book=x["book"], kickoff=x["kickoff"], sport=x["sport"]) for x in rr]
     out["chart_from"] = [dict(crypto=ex["charts"]["crypto_from"], stocks=ex["charts"].get("stocks_from"), sports=ex["charts"]["sports_from"])]
+    # settings for the app's own "Find bets now" search (runs on the phone with Mark's odds key)
+    try:
+        import sports as S
+        RISK.apply_sports(S.RULES)
+        sp = read_json("state", "sports.json") or {}
+        bump = (sp.get("audit") or {}).get("bump", 0)
+        out["find_cfg"] = [dict(
+            leagues=[[k, v[0]] for k, v in S.VALUE_SPORTS.items()],
+            books=[[k, S.BOOK_NAMES.get(k, k), RISK.book_link(S.BOOK_NAMES.get(k, k))] for k in RISK.odds_books()],
+            edge=round(S.RULES["value_edge"] + bump, 4), max_edge=S.RULES["value_max_edge"], max_odds=S.RULES["value_max_odds"],
+            max_margin=S.RULES["value_max_margin"], fresh_min=S.RULES["pin_fresh_min"], kelly_pct=S.RULES["kelly_pct"],
+            max_bet_pct=S.RULES["max_bet_pct"], max_daily_risk_pct=S.RULES["max_daily_risk_pct"],
+            bankroll=r2(S.bankroll(sp)) if sp else None, open_stake=r2(S.open_stake(sp)) if sp else 0,
+            have=sorted({b.get("odds_event") for b in sp.get("bets", []) if b.get("odds_event")}),
+            credits_left=sp.get("odds_credits_left"), min_credits=S.RULES["min_credits"])]
+    except Exception as ex:  # the app falls back to a message; the rest of the export must not fail
+        print(f"find_cfg skipped: {ex}")
     chosen = set(RISK.books())
     out["books"] = [dict(id=i, name=n, feed="Yes" if o else "No", on="Yes" if i in chosen else "No") for i, n, o in RISK.BOOKS]
     out["risk_levels"] = [dict(kind=k, level=l, **{key: vals[l - 1] for key, vals in RISK.LEVELS[k].items()})

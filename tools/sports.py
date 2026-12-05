@@ -880,11 +880,67 @@ def cmd_settle(a):
         print(NL.join(lines))
 
 
+def take_bet(p, d):
+    """Mark tapped Yes on a bet the app found. d = the app's numbers: event, sport, home, away, kickoff, pick, odds,
+    book (odds-service key), fair (Pinnacle fair chance). Returns (ok, message)."""
+    import risk as RISK
+    RISK.apply_sports(RULES)
+    RULES["_level"] = RISK.level("sports")
+    try:
+        ev, sport, pick, home, away = str(d["event"]), str(d["sport"]), str(d["pick"]), str(d["home"]), str(d["away"])
+        price, prob, ko = float(d["odds"]), float(d["fair"]), str(d["kickoff"])
+        kot = dt.datetime.fromisoformat(ko.replace("Z", "+00:00"))
+    except (KeyError, ValueError, TypeError) as ex:
+        return False, f"Couldn't read the bet ({ex})."
+    if sport not in VALUE_SPORTS:
+        return False, "That league isn't one the desk can settle."
+    if not (1.01 <= price <= 20 and 0.01 <= prob <= 0.99):
+        return False, "The odds or chance looked wrong, so nothing was added."
+    if kot <= now():
+        return False, "That game already started, so it wasn't added."
+    if any(x.get("odds_event") == ev for x in p["bets"]):
+        return False, "The desk already has a bet on that game (one bet per game)."
+    edge = price * prob - 1
+    bank = bankroll(p)
+    room = bank * RULES["max_daily_risk_pct"] / 100 - open_stake(p)
+    stake = kelly_stake(p, price, edge) if edge > 0 else 0.0
+    if not stake:
+        if room < 1:
+            return False, f"Not added: {RULES['max_daily_risk_pct']:.0f}% of the bankroll is already riding on open bets (your risk level's limit)."
+        stake = 1.0  # you chose it without much edge: smallest stake
+    label = VALUE_SPORTS[sport][0]
+    name = BOOK_NAMES.get(d.get("book"), d.get("book") or "Sportsbook")
+    game = f"{away} @ {home}"
+    p["bets"].append(dict(
+        id=f"val-{ev}-{pick}", sport=label, strategy="Value vs Pinnacle", odds_event=ev, sport_key=sport,
+        home=home, away=away, game=game, kickoff=ko, pick=pick, line=None, closing_line=None, odds_american=None,
+        odds_decimal=round(price, 3), book=name, stake=round(stake, 2), placed=now().isoformat(), risk_level=RULES.get("_level", 5),
+        status="open", result="", pnl=0.0, fair_prob=round(prob, 4), close_fair=round(prob, 4), picked="you",
+        why=f"You said yes in the app. {name} pays {price:.2f}; Pinnacle's fair price is {1 / prob:.2f} ({prob * 100:.0f}% chance), "
+            f"a {edge * 100:+.1f}% edge. Stake sized to the edge ({RULES['kelly_pct']:.0f}% Kelly)."))
+    return True, f"Added: {pick} at {price:.2f} ({name}), ${stake:.2f} paper stake, {game}."
+
+
+def cmd_take(a):
+    body = os.environ.get("ISSUE_BODY", "")
+    line = next((x for x in body.splitlines() if x.strip().startswith("take:")), "")
+    try:
+        d = json.loads(line.split(":", 1)[1])
+    except Exception:
+        print("Couldn't read the bet from the request.")
+        return
+    p = load()
+    ok, msg = take_bet(p, d)
+    if ok:
+        save(p)
+    print(msg)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("init"); i.add_argument("--cash", type=float, default=500); i.add_argument("--force", action="store_true")
-    sub.add_parser("daily"); sub.add_parser("status")
+    sub.add_parser("daily"); sub.add_parser("status"); sub.add_parser("take")
     st = sub.add_parser("settle"); st.add_argument("--scan", action="store_true", help="also look for new value bets")
     st.add_argument("--all", action="store_true", help="look at every league with games in the next 36 hours now")
     a = ap.parse_args()
@@ -894,6 +950,8 @@ def main():
         cmd_daily(a)
     elif a.cmd == "settle":
         cmd_settle(a)
+    elif a.cmd == "take":
+        cmd_take(a)
     else:
         print(fmt(load()))
 

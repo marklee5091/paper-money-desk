@@ -378,6 +378,22 @@ body {
 .pm-foot { padding-bottom: 8px; }
 .pm-find { gap: 8px; }
 .pm-find .pm-btn { min-height: 52px; font-size: 17px; gap: 8px; width: 100%; }
+.pm-findout { display: grid; gap: 10px; }
+.pm-finds { display: grid; gap: 10px; }
+.pm-fbet { border: 1px solid var(--color-border-line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.pm-fbet.is-no { opacity: .6; padding: 6px 12px; }
+.pm-fbet-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--color-fg-muted); }
+.pm-fbet-pick { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; font-weight: 700; }
+.pm-fbet-pick b { font-variant-numeric: tabular-nums; }
+.pm-fbet-sub { margin: 0; font-size: 13px; color: var(--color-fg-muted); }
+.pm-fbet-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-fbet-why { margin: 0; font-size: 14px; }
+.pm-fbet-no { margin: 0; font-size: 13px; color: var(--color-bad); }
+.pm-fbet-ok { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-ok); grid-column: 1 / -1; }
+.pm-fbet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pm-fbet-btns .pm-btn { width: 100%; min-height: 46px; font-size: 16px; }
+.pm-fbet-btns .pm-fbet-no { grid-column: 1 / -1; }
+.pm-fbet .pm-btn.is-quiet { width: auto; min-height: 36px; font-size: 14px; }
 .pm-find .pm-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .pm-more summary { cursor: pointer; font-weight: 700; color: var(--brand); padding: 12px 0 4px; min-height: 32px; }
 .pm-fresh { margin: 6px 2px 0; font-size: 13px; color: var(--color-fg-muted); text-align: center; }
@@ -650,7 +666,7 @@ body {
 
     <div class="pm-card pm-find" id="find-bets">
       <button type="button" class="pm-btn is-main" id="find-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Find bets now</button>
-      <p class="pm-help" data-draw="p-find" data-source="sports_summary"></p>
+      <div class="pm-findout" data-draw="p-find" data-source="find_cfg sports_summary money"></div>
     </div>
 
     <div class="pm-card" id="skill-check">
@@ -796,6 +812,7 @@ dash.loader('stocks_research', { description: 'Takes the stock strategy walk-for
 dash.loader('money', { description: 'Takes the money mode (paper or real) and the real-money bankroll from desk.json.', fn: ({ answer }) => answer.money || [] });
 dash.loader('real_bets', { description: 'Takes the real-money bets Mark placed himself from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'odds', 'stake', 'placed', 'status', 'result', 'pnl', 'pick', 'game', 'book', 'kickoff', 'sport'], rows: answer.real_bets || [] }) });
 dash.loader('chart_from', { description: 'Takes the chart fresh-start times from desk.json.', fn: ({ answer }) => answer.chart_from || [] });
+dash.loader('find_cfg', { description: 'Takes the in-app bet search settings (leagues, sportsbooks, risk rules, bankroll) from desk.json.', fn: ({ answer }) => answer.find_cfg || [] });
 dash.loader('books', { description: 'Takes the Ontario sportsbook apps and which ones Mark has an account with from desk.json.', fn: ({ answer }) => ({ columns: ['id', 'name', 'feed', 'on'], rows: answer.books || [] }) });
 dash.loader('risk_levels', { description: 'Takes what each risk level does from desk.json.', fn: ({ answer }) => answer.risk_levels || [] });
 dash.loader('recap', { description: 'Takes the last-24-hours recap row from desk.json.', fn: ({ answer }) => answer.recap || [] });
@@ -1109,18 +1126,237 @@ dash.calc('totals', {
     t += ` Needs ${need} edge to bet` + (s.edge_bump ? ` (raised ${s.edge_bump} points by the self-check).` : '.');
     el.textContent = t;
   });
+  // ---------------- Find bets now: searches right here on the phone (Mark's odds key, saved on this phone only),
+  // rates every bet it finds, and Yes adds it to the paper desk (GitHub token saved on this phone, or a GitHub page).
+  const LS = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* no storage */ } },
+  };
+  const FIND = { busy: false, results: null, at: null, looked: 0, credits: null, msg: '', state: {} };
+  try {
+    const s = JSON.parse(LS.get('find-results') || 'null');
+    if (s && Date.now() - s.at < 6 * 3600e3) Object.assign(FIND, { results: s.list, at: s.at, looked: s.looked || 0, state: s.state || {} });
+  } catch (e) { /* ignore */ }
+  const keepFind = () => LS.set('find-results', JSON.stringify({ at: FIND.at, list: FIND.results, looked: FIND.looked, state: FIND.state }));
+  const ghRepo = () => {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+    return m ? m[1] + '/' + (location.pathname.split('/').filter(Boolean)[0] || '') : 'marklee5091/paper-money-desk';
+  };
+  // Pinnacle's price with its margin removed the way pros do it (power method), same as the desk
+  const powerFair = (prices) => {
+    const inv = Object.entries(prices).filter(([, v]) => v > 1).map(([k, v]) => [k, 1 / v]);
+    const tot = inv.reduce((a, [, x]) => a + x, 0);
+    if (tot <= 1) return Object.fromEntries(inv.map(([k, x]) => [k, x / tot]));
+    let lo = 1, hi = 3;
+    for (let i = 0; i < 60; i++) { const k = (lo + hi) / 2; if (inv.reduce((a, [, x]) => a + x ** k, 0) > 1) lo = k; else hi = k; }
+    const k = (lo + hi) / 2, raw = inv.map(([n, x]) => [n, x ** k]), t = raw.reduce((a, [, x]) => a + x, 0);
+    return Object.fromEntries(raw.map(([n, x]) => [n, x / t]));
+  };
+  const oddsApi = async (path, params) => {
+    const q = new URLSearchParams(Object.assign({ apiKey: LS.get('odds-key') || '' }, params));
+    const r = await fetch(`https://api.the-odds-api.com/v4/${path}?${q}`);
+    const left = r.headers.get('x-requests-remaining');
+    if (left != null && left !== '') FIND.credits = Math.floor(+left);
+    if (r.status === 401) throw new Error('key');
+    if (r.status === 429) throw new Error('busy');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  };
+  const pctTxt = (x, d = 1) => (x * 100).toFixed(d) + '%';
+  function rateGame(ev, sport, label, cfg, books, have) {
+    const ko = Date.parse(ev.commence_time), hrs = (ko - Date.now()) / 3600e3;
+    if (!(hrs > 0 && hrs <= 36) || have.has(ev.id)) return null;
+    const prices = {}; let pinUpd = null;
+    (ev.bookmakers || []).forEach((bk) => {
+      const m = (bk.markets || []).find((x) => x.key === 'h2h');
+      if (!m) return;
+      prices[bk.key] = Object.fromEntries(m.outcomes.map((o) => [o.name, o.price]));
+      if (bk.key === 'pinnacle') pinUpd = Date.parse(bk.last_update || m.last_update || '');
+    });
+    const pin = prices.pinnacle;
+    if (!pin || Object.keys(pin).length < 2) return null;
+    const names = Object.keys(pin).sort().join('|');
+    const margin = Object.values(pin).reduce((a, v) => a + 1 / v, 0) - 1;
+    const fair = powerFair(pin);
+    let best = null;
+    Object.keys(books).forEach((bk) => {
+      const p = prices[bk];
+      if (!p || Object.keys(p).sort().join('|') !== names) return;  // same bet as Pinnacle's (no 3-way vs 2-way mix-ups)
+      const ov = Object.values(p).reduce((a, v) => a + 1 / v, 0);
+      if (ov < 1 || ov > 1.15) return;
+      Object.entries(p).forEach(([o, price]) => { const e = price * fair[o] - 1; if (!best || e > best.edge) best = { pick: o, price, book: bk, edge: e }; });
+    });
+    if (!best || best.edge < 0.01) return null;
+    const prob = fair[best.pick], need = cfg.edge;
+    const ageMin = pinUpd ? (Date.now() - pinUpd) / 60000 : 0;
+    const no = [];
+    if (best.edge > cfg.max_edge) no.push(`A ${pctTxt(best.edge, 0)} edge is too good to be true: usually a stale or wrong price.`);
+    else if (best.edge < need) no.push(`The edge (${pctTxt(best.edge)}) is under the ${pctTxt(need)} your risk level needs.`);
+    if (best.price > cfg.max_odds) no.push(`Odds over ${cfg.max_odds}: long shots like this lost money in testing.`);
+    if (margin > cfg.max_margin) no.push(`Thin market: Pinnacle's own margin is ${pctTxt(margin)}, so its price is less reliable.`);
+    if (ageMin > cfg.fresh_min) no.push(`Pinnacle's price is ${Math.round(ageMin)} minutes old, so the fair price may have moved.`);
+    // how much I like it: edge vs what's needed, then knocks for anything that makes the number less trustworthy
+    let score = best.edge > cfg.max_edge ? 5 : Math.min(100, 50 * best.edge / need);
+    if (margin > 0.04) score -= 10;
+    if (hrs > 24) score -= 5;
+    if (best.price > 4) score -= 5;
+    score -= 25 * no.filter((t) => !t.startsWith('The edge')).length;
+    score = Math.max(0, Math.round(score));
+    const bank = cfg.bankroll || 0, room = bank * cfg.max_daily_risk_pct / 100 - (cfg.open_stake || 0);
+    let stake = Math.min(bank * cfg.kelly_pct / 100 * Math.max(0, best.edge) / (best.price - 1), bank * cfg.max_bet_pct / 100, room);
+    stake = stake >= 1 ? Math.round(stake * 100) / 100 : (room >= 1 ? 1 : 0);
+    const [home, away] = [ev.home_team, ev.away_team];
+    return { id: ev.id + '|' + best.pick, event: ev.id, sport, label, home, away, kickoff: ev.commence_time, pick: best.pick,
+      opp: best.pick === home ? away : best.pick === away ? home : `${away} @ ${home}`, odds: best.price, book: best.book,
+      fair: Math.round(prob * 10000) / 10000, edge: best.edge, margin, score, would: no.length === 0, no, stake,
+      min_odds: Math.ceil((1 + need) / prob * 100) / 100 };
+  }
+  async function findBets() {
+    const cfg = first('find_cfg');
+    if (!cfg || FIND.busy) return;
+    if (!LS.get('odds-key')) { FIND.msg = 'nokey'; dash.draw('p-find'); return; }
+    FIND.busy = true; FIND.msg = 'Seeing which leagues have games in the next 36 hours…'; dash.draw('p-find');
+    try {
+      const active = new Set((await oddsApi('sports', {})).filter((x) => x.active).map((x) => x.key));
+      const have = new Set(cfg.have || []), now = Date.now();
+      const leagues = cfg.leagues.filter(([k]) => active.has(k)), soon = [];
+      for (let i = 0; i < leagues.length; i += 6) {  // listing games is free
+        await Promise.all(leagues.slice(i, i + 6).map(async ([k, label]) => {
+          try {
+            const evs = await oddsApi(`sports/${k}/events`, {});
+            const t = evs.filter((e) => !have.has(e.id)).map((e) => Date.parse(e.commence_time)).filter((x) => x > now && x - now <= 36 * 3600e3);
+            if (t.length) soon.push([Math.min(...t), k, label]);
+          } catch (e) { if (e.message === 'key') throw e; }
+        }));
+      }
+      soon.sort((a, b) => a[0] - b[0]);
+      const per = Math.ceil((cfg.books.length + 1) / 10);
+      const spare = FIND.credits == null ? soon.length * per : Math.max(0, FIND.credits - cfg.min_credits);
+      const todo = soon.slice(0, Math.floor(spare / per));
+      const books = Object.fromEntries(cfg.books.map((b) => [b[0], b]));
+      const found = [];
+      for (let i = 0; i < todo.length; i++) {
+        const [, k, label] = todo[i];
+        FIND.msg = `Checking ${label} (${i + 1} of ${todo.length})…`; dash.draw('p-find');
+        let evs;
+        try { evs = await oddsApi(`sports/${k}/odds`, { markets: 'h2h', oddsFormat: 'decimal', bookmakers: ['pinnacle'].concat(Object.keys(books)).join(',') }); }
+        catch (e) { if (e.message === 'key') throw e; continue; }
+        evs.forEach((ev) => { const c = rateGame(ev, k, label, cfg, books, have); if (c) found.push(c); });
+      }
+      found.sort((a, b) => (b.would - a.would) || (b.score - a.score) || (b.edge - a.edge));
+      Object.assign(FIND, { results: found.slice(0, 15), at: Date.now(), looked: todo.length, skipped: soon.length - todo.length, msg: '', state: {} });
+      keepFind();
+    } catch (e) {
+      FIND.msg = e.message === 'key' ? 'badkey' : `The odds service didn't answer (${e.message}). Try again in a minute.`;
+    }
+    FIND.busy = false; dash.draw('p-find');
+  }
+  async function sayYes(c) {
+    const body = 'take: ' + JSON.stringify({ event: c.event, sport: c.sport, home: c.home, away: c.away, kickoff: c.kickoff, pick: c.pick,
+      odds: c.odds, book: c.book, fair: c.fair }) + String.fromCharCode(10, 10) + 'Sent from the Sharpline app.';
+    const title = `Take bet: ${c.pick} ${c.odds.toFixed(2)}`;
+    const tok = LS.get('gh-token');
+    if (!tok) { openIssue(title, body); FIND.state[c.id] = 'sent-gh'; keepFind(); dash.draw('p-find'); return; }
+    FIND.state[c.id] = 'sending'; dash.draw('p-find');
+    try {
+      const r = await fetch(`https://api.github.com/repos/${ghRepo()}/issues`, { method: 'POST',
+        headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ title, body }) });
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 || r.status === 404 ? 'token' : 'HTTP ' + r.status);
+      FIND.state[c.id] = 'sent';
+      setTimeout(() => dash.reload && dash.reload(), 120000);
+    } catch (e) {
+      FIND.state[c.id] = e.message === 'token' ? 'err-token' : 'err';
+    }
+    keepFind(); dash.draw('p-find');
+  }
+  const RISKS = [[0.6, 'Low', 'is-ok'], [0.4, 'Medium', 'is-warn'], [0.25, 'High', 'is-bad'], [0, 'Very high', 'is-bad']];
+  const LIKES = ['Pass', 'Not really', "It's okay", 'Like it', 'Like it a lot', 'Love it'];
+  function findCard(c, cfg) {
+    const st = FIND.state[c.id] || '';
+    const card = mk('article', 'pm-fbet' + (st === 'no' ? ' is-no' : ''));
+    const bookName = (cfg.books.find((b) => b[0] === c.book) || [c.book, c.book])[1];
+    const top = mk('div', 'pm-fbet-top');
+    top.append(mk('span', null, c.label), mk('span', null, d3.timeFormat('%a %-I:%M %p')(new Date(c.kickoff))));
+    const pick = mk('div', 'pm-fbet-pick');
+    pick.append(mk('span', null, c.pick + (c.pick === 'Draw' ? '' : ' to win')), mk('b', null, c.odds.toFixed(2)));
+    const sub = mk('p', 'pm-fbet-sub', `${c.pick === 'Draw' ? c.away + ' @ ' + c.home : 'vs ' + c.opp} · at ${bookName}`);
+    if (st === 'no') {
+      const undo = mk('button', 'pm-btn is-quiet', 'Undo'); undo.type = 'button';
+      undo.addEventListener('click', () => { delete FIND.state[c.id]; keepFind(); dash.draw('p-find'); });
+      const row = mk('div', 'pm-fbet-top'); row.append(mk('span', null, `Skipped: ${c.pick} ${c.odds.toFixed(2)}`), undo);
+      card.append(row); return card;
+    }
+    const [, rl, rc] = RISKS.find(([p]) => c.fair >= p);
+    const stars = Math.round(c.score / 20);
+    const chips = mk('div', 'pm-fbet-chips');
+    chips.append(mk('span', 'pm-chip ' + rc, `Risk: ${rl} · wins ~${Math.round(c.fair * 10)} in 10`),
+      mk('span', 'pm-chip ' + (stars >= 3 ? 'is-ok' : stars >= 2 ? 'is-warn' : 'is-mute'), '★'.repeat(stars) + '☆'.repeat(5 - stars) + ' ' + LIKES[stars]),
+      mk('span', 'pm-chip ' + (c.would ? 'is-ok' : 'is-bad'), c.would ? 'I would bet it' : "I wouldn't"));
+    const why = mk('p', 'pm-fbet-why', `${bookName} pays ${c.odds.toFixed(2)}. Pinnacle's fair price is ${(1 / c.fair).toFixed(2)} `
+      + `(${pctTxt(c.fair, 0)} chance), so the edge is ${c.edge >= 0 ? '+' : ''}${pctTxt(c.edge)}. `
+      + (c.stake ? `Paper stake if yes: $${c.stake.toFixed(2)}.` : 'No room for more bets right now (risk limit).'));
+    card.append(top, pick, sub, chips, why);
+    c.no.forEach((t) => card.appendChild(mk('p', 'pm-fbet-no', t)));
+    if (realMode() && c.stake) {
+      const m = money(), real = m && cfg.bankroll ? Math.round(c.stake / cfg.bankroll * m.real_bankroll * 100) / 100 : null;
+      const link = (cfg.books.find((b) => b[0] === c.book) || [])[2];
+      const rp = mk('p', 'pm-fbet-why');
+      rp.append(`Real money: $${real != null ? real.toFixed(2) : '—'} at ${bookName}, take ${c.min_odds.toFixed(2)} or better. `);
+      if (link) { const a = mk('a', null, 'Open ' + bookName); a.href = link; a.target = '_blank'; a.rel = 'noopener'; rp.appendChild(a); }
+      card.appendChild(rp);
+    }
+    const btns = mk('div', 'pm-fbet-btns');
+    if (st === 'sent' || st === 'sent-gh') {
+      btns.appendChild(mk('p', 'pm-fbet-ok', st === 'sent' ? 'Yes: sent to the desk. It shows in Open bets in about 2 minutes.'
+        : 'Yes: tap Submit new issue on the GitHub page that opened. It shows in Open bets about 2 minutes later.'));
+    } else {
+      const yes = mk('button', 'pm-btn is-main', st === 'sending' ? 'Sending…' : 'Yes, bet it'); yes.type = 'button';
+      const nob = mk('button', 'pm-btn is-ghost', 'No'); nob.type = 'button';
+      yes.disabled = st === 'sending' || !c.stake || new Date(c.kickoff) <= new Date();
+      yes.addEventListener('click', () => sayYes(c));
+      nob.addEventListener('click', () => { FIND.state[c.id] = 'no'; keepFind(); dash.draw('p-find'); });
+      btns.append(yes, nob);
+      if (st === 'err-token') btns.appendChild(mk('p', 'pm-fbet-no', 'GitHub refused the token. Check it in Settings → Connect this phone.'));
+      if (st === 'err') btns.appendChild(mk('p', 'pm-fbet-no', "Couldn't reach GitHub. Try again."));
+    }
+    card.appendChild(btns);
+    return card;
+  }
   dash.draw('p-find', (el) => {
-    const s = first('sports_summary');
-    const left = s && /^\d+$/.test(String(s.odds_credits_left)) ? +s.odds_credits_left : null;
-    el.textContent = 'Checks every league with games in the next 36 hours right now and places any bet worth taking. Uses about 1 odds credit per league'
-      + (left != null ? ` (${left} left this month).` : '.') + ' Opens GitHub: tap Submit new issue. New bets show here in about 2 minutes.';
+    el.replaceChildren();
+    const cfg = first('find_cfg');
     const btn = document.getElementById('find-btn');
-    if (btn) btn.disabled = left != null && left < 50;
-    if (left != null && left < 50) el.textContent = `Only ${left} odds credits left this month, kept for the automatic checks. The button comes back when credits reset.`;
+    if (btn) { btn.disabled = FIND.busy || !cfg; btn.lastChild.textContent = FIND.busy ? 'Searching…' : 'Find bets now'; btn.setAttribute('aria-busy', String(FIND.busy)); }
+    if (!cfg) { el.appendChild(mk('p', 'pm-help', 'Loading…')); return; }
+    const left = FIND.credits != null ? FIND.credits : (/^\d+$/.test(String(cfg.credits_left)) ? +cfg.credits_left : null);
+    const note = mk('p', 'pm-help');
+    if (FIND.msg === 'nokey' || FIND.msg === 'badkey') {
+      note.textContent = FIND.msg === 'nokey' ? 'To search from the app, add your odds key once in Settings → Connect this phone.'
+        : "The odds service didn't accept the key. Check it in Settings → Connect this phone.";
+      const go = mk('button', 'pm-btn is-ghost', 'Open Settings'); go.type = 'button';
+      go.addEventListener('click', () => { const t = document.getElementById('tab-risk'); if (t) t.click(); setTimeout(() => { const c = document.getElementById('connect-card'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 300); });
+      el.append(note, go); return;
+    }
+    if (FIND.busy) { note.textContent = FIND.msg; el.appendChild(note); return; }
+    if (FIND.msg) { note.textContent = FIND.msg; el.appendChild(note); return; }
+    if (!FIND.results) {
+      note.textContent = 'Checks every league with games in the next 36 hours, right here in the app, and rates each bet it finds: '
+        + 'risk, how much I like it, and whether I would bet it. You pick Yes or No. About 1 odds credit per league'
+        + (left != null ? ` (${left} left this month).` : '.');
+      el.appendChild(note); return;
+    }
+    const takes = FIND.results.filter((c) => c.would).length;
+    note.textContent = `Checked ${FIND.looked} league${FIND.looked === 1 ? '' : 's'} at ${d3.timeFormat('%-I:%M %p')(new Date(FIND.at))}. `
+      + (FIND.results.length ? `${FIND.results.length} bet${FIND.results.length === 1 ? '' : 's'} worth a look, ${takes} I would take.` : "No price beat Pinnacle's fair price. Prices move all day: try again later.")
+      + (left != null ? ` ${left} odds credits left.` : '');
+    el.appendChild(note);
+    const list = mk('div', 'pm-finds');
+    FIND.results.forEach((c) => list.appendChild(findCard(c, cfg)));
+    el.appendChild(list);
   });
   (() => {
     const btn = document.getElementById('find-btn');
-    if (btn) btn.addEventListener('click', () => openIssue('Find bets now', 'Check every league now and place any value bets.' + String.fromCharCode(10, 10) + 'Sent from the Sharpline app.'));
+    if (btn) btn.addEventListener('click', () => findBets());
   })();
   dash.draw('p-real', (el) => {
     el.replaceChildren();
@@ -1779,6 +2015,37 @@ dash.calc('totals', {
       };
       [['paper', 'Paper only'], ['real', 'Real money']].forEach(([k, t]) => { const b = mk('button', null, t); b.type = 'button'; b.dataset.m = k; b.addEventListener('click', () => { dm.mode = k; paint(); }); seg.appendChild(b); });
       card.append(seg, body); wrap.appendChild(card); paint();
+    }
+    // ---- connect this phone: keys for the in-app bet search (saved on this phone only, never sent to the desk)
+    {
+      const card = mk('div', 'pm-card'); card.id = 'connect-card';
+      card.append(mk('h2', 'pm-h', 'Connect this phone'),
+        mk('p', 'pm-sub', 'Lets Find bets now search from the app and lets Yes add a bet without leaving it. Both keys stay on this phone only. They are never put in the desk, the website or GitHub files. Anyone using this phone\'s browser could use them, so remove them if you lend it out.'));
+      const field = (key, label, help, place) => {
+        const lab = mk('label', 'pm-moneyin'); const inp = mk('input'); inp.type = 'password'; inp.autocomplete = 'off'; inp.spellcheck = false;
+        inp.placeholder = LS.get(key) ? 'Saved ✓ (paste to replace)' : place;
+        const row = mk('div', 'pm-btns'); row.style.display = 'flex'; row.style.gap = '8px'; row.style.flexWrap = 'wrap';
+        const save = mk('button', 'pm-btn is-ghost', 'Save on this phone'); save.type = 'button';
+        const del = mk('button', 'pm-btn is-quiet', 'Remove'); del.type = 'button';
+        const st = mk('small', null, LS.get(key) ? 'Saved on this phone.' : 'Not set.');
+        save.addEventListener('click', () => { const v = inp.value.trim(); if (!v) return; LS.set(key, v); inp.value = ''; inp.placeholder = 'Saved ✓ (paste to replace)'; st.textContent = 'Saved on this phone.'; if (key === 'odds-key' && FIND.msg) { FIND.msg = ''; dash.draw('p-find'); } });
+        del.addEventListener('click', () => { LS.set(key, null); inp.placeholder = place; st.textContent = 'Removed.'; });
+        row.append(save, del);
+        lab.append(label, inp);
+        const box = mk('div'); box.style.display = 'grid'; box.style.gap = '8px';
+        box.append(lab, help, row, st);
+        return box;
+      };
+      const h1 = mk('p', 'pm-help');
+      h1.append('Your The Odds API key (the same one the desk uses). Find it on ');
+      const a1 = mk('a', null, 'the-odds-api.com'); a1.href = 'https://the-odds-api.com/account/'; a1.target = '_blank'; a1.rel = 'noopener';
+      h1.append(a1, ' after logging in, or in the email they sent. Searches use the same 500 credits a month as the desk.');
+      const h2 = mk('p', 'pm-help');
+      h2.append('Optional. Without it, Yes opens a GitHub page and you tap Submit. To make one: ');
+      const a2 = mk('a', null, 'GitHub → new fine-grained token'); a2.href = 'https://github.com/settings/personal-access-tokens/new'; a2.target = '_blank'; a2.rel = 'noopener';
+      h2.append(a2, '. Repository access: Only select repositories → paper-money-desk. Permissions: Issues → Read and write. Nothing else. Pick an expiry (e.g. 1 year).');
+      card.append(field('odds-key', 'Odds key', h1, 'Paste your odds key'), field('gh-token', 'GitHub token (for Yes)', h2, 'Paste a GitHub token'));
+      wrap.appendChild(card);
     }
     // ---- charts: fresh start
     {
