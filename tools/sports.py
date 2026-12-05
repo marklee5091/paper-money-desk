@@ -885,6 +885,7 @@ def cmd_settle(a):
         except Exception as ex:
             log.append(f"{fn.__name__} failed: {ex}")
     global FORCE_ALL
+    run_start = now()
     FORCE_ALL = bool(getattr(a, "all", False))
     audit(p, log)
     try:
@@ -918,8 +919,9 @@ def cmd_settle(a):
     print("\n".join(log) or "No games finished since the last check.")
     if FORCE_ALL:
         placed = [x for x in log if x.startswith(("PAPER BET", "PAPER PARLAY"))]
-        looked = len([t for t in p.get("scanned", {}).values() if now() - dt.datetime.fromisoformat(t) < dt.timedelta(minutes=15)])
-        lines = [f"Checked {looked} leagues with games in the next 36 hours."]
+        looked = len([t for t in p.get("scanned", {}).values() if dt.datetime.fromisoformat(t) >= run_start])
+        lines = [f"Checked {looked} leagues with games in the next 36 hours." if looked else
+                 "Every league was checked in the last few minutes, so nothing new to look at yet. Try again in 5 minutes."]
         lines += [f"{len(placed)} new bet{'s' * (len(placed) != 1)}:"] + ["- " + x.split(": ", 1)[1] for x in placed] if placed else \
                  ["No new bets: no price beat Pinnacle's fair price by enough."]
         lines.append(f"Odds credits left this month: {p.get('odds_credits_left')}.")
