@@ -613,14 +613,21 @@
       "stake": 2.75,
       "placed": "2026-12-05T18:18:18.026698+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -2.75,
       "fair_prob": 0.3103,
       "close_fair": 0.3103,
       "why": "BetMGM pays 3.30; Pinnacle's fair price is 3.22 (31% chance, margin removed the way pros do it), a 2.4% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.52,
-      "min_odds": 3.29
+      "min_odds": 3.29,
+      "final": {
+        "home": 3.0,
+        "away": 1.0
+      },
+      "settled": "2026-12-06T16:59:41.202073+00:00",
+      "result_note": "Kalamata FC 3-1 Levadiakos",
+      "clv": 0.024
     },
     {
       "id": "val-6009000d8a609dee89abded3dc97944d-Draw",
@@ -701,14 +708,17 @@
       "stake": 3.96,
       "placed": "2026-12-05T18:18:18.369860+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -3.96,
       "fair_prob": 0.1001,
       "close_fair": 0.1001,
       "why": "2 value legs at BetMGM, each paying more than Pinnacle's fair price: Draw (AE Kifisia FC @ Asteras Tripolis) 3.20; Draw (Levadiakos @ Kalamata FC) 3.30. Combined edge 5.7%. Wins only if every leg wins.",
       "stake_pct": 0.749,
-      "min_odds": 10.19
+      "min_odds": 10.19,
+      "settled": "2026-12-06T16:59:41.202356+00:00",
+      "result_note": "A leg lost",
+      "clv": 0.0361
     },
     {
       "id": "nfl-401873107-under",
