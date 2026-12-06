@@ -578,14 +578,21 @@
       "stake": 8.5,
       "placed": "2026-12-05T18:18:17.742091+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -8.5,
       "fair_prob": 0.5336,
       "close_fair": 0.5843,
       "why": "BetRivers pays 1.93; Pinnacle's fair price is 1.87 (53% chance, margin removed the way pros do it), a 3.0% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 1.608,
-      "min_odds": 1.92
+      "min_odds": 1.92,
+      "final": {
+        "home": 1.0,
+        "away": 1.0
+      },
+      "settled": "2026-12-06T13:43:37.558038+00:00",
+      "result_note": "FC Machida Zelvia 1-1 Fagiano Okayama",
+      "clv": 0.1277
     },
     {
       "id": "val-f2dd7693c18a19082161e17075dd3004-Draw",
@@ -638,10 +645,11 @@
       "result": "",
       "pnl": 0.0,
       "fair_prob": 0.3225,
-      "close_fair": 0.3225,
+      "close_fair": 0.3162,
       "why": "BetMGM pays 3.20; Pinnacle's fair price is 3.10 (32% chance, margin removed the way pros do it), a 3.2% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.726,
-      "min_odds": 3.17
+      "min_odds": 3.17,
+      "close_at": "2026-12-06T13:43:37+00:00"
     },
     {
       "id": "par-2026-12-05-BetRivers-2-0816061f",
@@ -828,7 +836,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-05T21:54:41.322632+00:00",
-  "odds_credits_left": "315",
+  "odds_credits_left": "314",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
