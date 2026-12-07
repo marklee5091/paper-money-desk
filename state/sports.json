@@ -748,12 +748,18 @@
       "stake": 16.03,
       "placed": "2026-12-05T21:54:40.420516+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 14.57,
       "why": "Forecast wind 17 mph (gusts 47) at open-air Acrisure Stadium. Strong wind cuts passing and kicking; unders in 15+ mph wind won 55.9% from 2016-25 (+8% ROI).",
       "stake_pct": 3.001,
-      "min_odds": 1.85
+      "min_odds": 1.85,
+      "final": {
+        "home": 13.0,
+        "away": 10.0
+      },
+      "settled": "2026-12-07T07:52:00.300601+00:00",
+      "result_note": "Final total 23"
     }
   ],
   "watch": {
