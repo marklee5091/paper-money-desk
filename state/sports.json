@@ -794,7 +794,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-06T21:47:20.919681+00:00",
-  "odds_credits_left": "304",
+  "odds_credits_left": "298",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -982,15 +982,15 @@
   "paused": {},
   "restarted": {},
   "credits_day": {
-    "date": "2026-12-07",
-    "start": 314,
-    "budget": 10
+    "date": "2026-12-08",
+    "start": 304,
+    "budget": 11
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-06T04:05:34.239973+00:00",
-    "basketball_nba": "2026-12-05T18:18:17.550375+00:00",
+    "basketball_ncaab": "2026-12-08T03:15:58.793149+00:00",
+    "basketball_nba": "2026-12-08T03:15:59.003745+00:00",
     "soccer_epl": "2026-12-05T18:18:17.021867+00:00",
-    "icehockey_nhl": "2026-12-07T02:54:58.895267+00:00",
+    "icehockey_nhl": "2026-12-08T03:15:58.914280+00:00",
     "americanfootball_nfl": "2026-12-05T18:18:18.303056+00:00",
     "soccer_netherlands_eredivisie": "2026-12-06T04:05:34.856937+00:00",
     "soccer_germany_bundesliga": "2026-12-05T18:18:18.223767+00:00",
@@ -1008,9 +1008,9 @@
     "soccer_austria_bundesliga": "2026-12-05T18:18:16.161117+00:00",
     "soccer_france_ligue_two": "2026-12-07T02:54:59.111137+00:00",
     "soccer_fa_cup": "2026-12-07T02:54:59.003390+00:00",
-    "soccer_italy_serie_b": "2026-12-05T18:18:16.229557+00:00",
+    "soccer_italy_serie_b": "2026-12-08T03:15:58.406918+00:00",
     "soccer_italy_serie_a": "2026-12-07T02:54:58.682266+00:00",
-    "soccer_efl_champ": "2026-12-06T04:05:35.120362+00:00",
+    "soccer_efl_champ": "2026-12-08T03:15:58.667073+00:00",
     "soccer_spain_la_liga": "2026-12-07T02:54:59.294814+00:00",
     "soccer_portugal_primeira_liga": "2026-12-05T18:18:17.324350+00:00",
     "americanfootball_ncaaf": "2026-12-05T18:18:17.408854+00:00",
@@ -1020,7 +1020,8 @@
     "soccer_usa_mls": "2026-12-05T18:18:17.480455+00:00",
     "soccer_denmark_superliga": "2026-12-07T02:54:58.781931+00:00",
     "soccer_greece_super_league": "2026-12-07T02:54:58.423186+00:00",
-    "soccer_argentina_primera_division": "2026-12-05T18:18:18.369418+00:00"
+    "soccer_argentina_primera_division": "2026-12-05T18:18:18.369418+00:00",
+    "soccer_uefa_champs_league": "2026-12-08T03:15:58.529760+00:00"
   },
   "audit": {
     "n": 0,
