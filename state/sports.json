@@ -878,10 +878,38 @@
       "result": "",
       "pnl": 0.0,
       "fair_prob": 0.2502,
-      "close_fair": 0.2502,
+      "close_fair": 0.258,
       "why": "BetMGM pays 4.10; Pinnacle's fair price is 4.00 (25% chance, margin removed the way pros do it), a 2.6% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.417,
       "min_odds": 4.08
+    },
+    {
+      "id": "val-770647aaf5cd5efcb743fd41ac85c6e6-Michigan Wolverines",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "770647aaf5cd5efcb743fd41ac85c6e6",
+      "sport_key": "basketball_ncaab",
+      "home": "Rutgers Scarlet Knights",
+      "away": "Michigan Wolverines",
+      "game": "Michigan Wolverines @ Rutgers Scarlet Knights",
+      "kickoff": "2026-12-09T23:30:00Z",
+      "pick": "Michigan Wolverines",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 1.47,
+      "book": "FanDuel",
+      "stake": 13.87,
+      "placed": "2026-12-09T12:57:33.840069+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.6977,
+      "close_fair": 0.6977,
+      "why": "FanDuel pays 1.47; Pinnacle's fair price is 1.43 (70% chance, margin removed the way pros do it), a 2.6% edge. Stake sized to the edge (50% Kelly).",
+      "stake_pct": 2.73,
+      "min_odds": 1.47
     }
   ],
   "watch": {},
@@ -895,7 +923,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-09T00:41:36.514758+00:00",
-  "odds_credits_left": "284",
+  "odds_credits_left": "282",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1088,7 +1116,7 @@
     "budget": 11
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-09T00:41:35.947029+00:00",
+    "basketball_ncaab": "2026-12-09T12:57:33.839055+00:00",
     "basketball_nba": "2026-12-09T00:41:36.184097+00:00",
     "soccer_epl": "2026-12-05T18:18:17.021867+00:00",
     "icehockey_nhl": "2026-12-09T00:41:36.112771+00:00",
@@ -1122,7 +1150,7 @@
     "soccer_denmark_superliga": "2026-12-07T02:54:58.781931+00:00",
     "soccer_greece_super_league": "2026-12-07T02:54:58.423186+00:00",
     "soccer_argentina_primera_division": "2026-12-05T18:18:18.369418+00:00",
-    "soccer_uefa_champs_league": "2026-12-09T00:41:36.245802+00:00"
+    "soccer_uefa_champs_league": "2026-12-09T12:57:33.955568+00:00"
   },
   "audit": {
     "n": 0,
