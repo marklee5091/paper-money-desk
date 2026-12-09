@@ -780,14 +780,21 @@
       "stake": 11.29,
       "placed": "2026-12-08T14:41:09.560647+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -11.29,
       "fair_prob": 0.6161,
       "close_fair": 0.6161,
       "why": "FanDuel pays 1.67; Pinnacle's fair price is 1.62 (62% chance, margin removed the way pros do it), a 2.9% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 2.157,
-      "min_odds": 1.66
+      "min_odds": 1.66,
+      "final": {
+        "home": 67.0,
+        "away": 76.0
+      },
+      "settled": "2026-12-09T05:35:53.864482+00:00",
+      "result_note": "Ball State Cardinals 67-76 Evansville Purple Aces",
+      "clv": 0.0289
     },
     {
       "id": "val-07dfec4fcb7b16b2c98c0095a6bca22e-San Jos\u00e9 St Spartans",
@@ -836,14 +843,17 @@
       "stake": 3.92,
       "placed": "2026-12-08T14:41:09.672149+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -3.92,
       "fair_prob": 0.5011,
       "close_fair": 0.5011,
       "why": "2 value legs at FanDuel, each paying more than Pinnacle's fair price: San Jos\u00e9 St Spartans (Long Beach St 49ers @ San Jos\u00e9 St Spartans) 1.26; Ball State Cardinals (Evansville Purple Aces @ Ball State Cardinals) 1.67. Combined edge 5.4%. Wins only if every leg wins.",
       "stake_pct": 0.749,
-      "min_odds": 2.04
+      "min_odds": 2.04,
+      "settled": "2026-12-09T05:35:53.952827+00:00",
+      "result_note": "A leg lost",
+      "clv": 0.0193
     },
     {
       "id": "val-035ff956c73ea2a9700fef5aaa880268-Draw",
