@@ -965,14 +965,21 @@
       "stake": 1.22,
       "placed": "2026-12-10T19:55:30.037468+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -1.22,
       "fair_prob": 0.1892,
       "close_fair": 0.1892,
       "why": "FanDuel pays 5.40; Pinnacle's fair price is 5.28 (19% chance, margin removed the way pros do it), a 2.2% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.247,
-      "min_odds": 5.4
+      "min_odds": 5.4,
+      "final": {
+        "home": 3.0,
+        "away": 3.0
+      },
+      "settled": "2026-12-11T03:19:16.243260+00:00",
+      "result_note": "PFC Levski Sofia 3-3 Lillestrom",
+      "clv": 0.0217
     }
   ],
   "watch": {},
