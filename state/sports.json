@@ -1000,14 +1000,21 @@
       "stake": 24.65,
       "placed": "2026-12-13T08:00:23.360728+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 4.44,
       "fair_prob": 0.8656,
       "close_fair": 0.8656,
       "why": "BetMGM pays 1.18; Pinnacle's fair price is 1.16 (87% chance, margin removed the way pros do it), a 2.1% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 5.0,
-      "min_odds": 1.18
+      "min_odds": 1.18,
+      "final": {
+        "home": 4.0,
+        "away": 1.0
+      },
+      "settled": "2026-12-13T17:27:03.416563+00:00",
+      "result_note": "PSV Eindhoven 4-1 SC Telstar",
+      "clv": 0.0214
     }
   ],
   "watch": {},
