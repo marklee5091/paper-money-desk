@@ -1035,28 +1035,24 @@
       "stake": 11.83,
       "placed": "2026-12-14T04:59:45.825068+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 5.92,
       "fair_prob": 0.6825,
       "close_fair": 0.6825,
       "why": "888sport pays 1.50; Pinnacle's fair price is 1.47 (68% chance, margin removed the way pros do it), a 2.4% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 2.378,
-      "min_odds": 1.5
+      "min_odds": 1.5,
+      "final": {
+        "home": 5.0,
+        "away": 2.0
+      },
+      "settled": "2026-12-15T11:21:00.301365+00:00",
+      "result_note": "San Jose Sharks 5-2 Vancouver Canucks",
+      "clv": 0.0237
     }
   ],
-  "watch": {
-    "nfl-401873123-under": {
-      "game": "PIT @ JAX",
-      "kickoff": "2026-12-15T01:15Z",
-      "venue": "EverBank Stadium",
-      "total": 37.5,
-      "wind": 5.9,
-      "gust": 11.4,
-      "hours_to_kickoff": 20.3,
-      "checked": "2026-12-14T04:59:37.860906+00:00"
-    }
-  },
+  "watch": {},
   "rules": {
     "wind_mph": 15.0,
     "wind_stake_pct": 2.0,
@@ -1066,8 +1062,8 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-14T04:59:47.105603+00:00",
-  "odds_credits_left": "227",
+  "last_run": "2026-12-15T11:21:04.549934+00:00",
+  "odds_credits_left": "216",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1255,26 +1251,26 @@
   "paused": {},
   "restarted": {},
   "credits_day": {
-    "date": "2026-12-14",
-    "start": 238,
+    "date": "2026-12-15",
+    "start": 227,
     "budget": 11
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-14T04:59:45.125539+00:00",
-    "basketball_nba": "2026-12-14T04:59:47.105056+00:00",
+    "basketball_ncaab": "2026-12-15T11:21:04.152966+00:00",
+    "basketball_nba": "2026-12-15T11:21:04.481809+00:00",
     "soccer_epl": "2026-12-14T04:59:46.360020+00:00",
-    "icehockey_nhl": "2026-12-14T04:59:45.824332+00:00",
+    "icehockey_nhl": "2026-12-15T11:21:04.403537+00:00",
     "americanfootball_nfl": "2026-12-10T04:19:42.076703+00:00",
     "soccer_netherlands_eredivisie": "2026-12-13T08:00:23.360476+00:00",
     "soccer_germany_bundesliga": "2026-12-11T10:25:52.883706+00:00",
     "soccer_france_ligue_one": "2026-12-13T08:00:23.949199+00:00",
     "basketball_wncaab": "2026-12-09T00:41:36.056299+00:00",
-    "soccer_saudi_arabia_pro_league": "2026-12-12T03:48:20.137670+00:00",
-    "soccer_spain_copa_del_rey": "2026-12-03T14:50:00.499047+00:00",
+    "soccer_saudi_arabia_pro_league": "2026-12-15T11:21:03.489203+00:00",
+    "soccer_spain_copa_del_rey": "2026-12-15T11:21:03.569465+00:00",
     "soccer_sweden_allsvenskan": "2026-12-05T18:18:18.089630+00:00",
-    "soccer_italy_coppa_italia": "2026-12-03T14:50:00.724473+00:00",
+    "soccer_italy_coppa_italia": "2026-12-15T11:21:03.974583+00:00",
     "soccer_mexico_ligamx": "2026-12-10T04:19:42.134355+00:00",
-    "soccer_japan_j_league": "2026-12-12T03:48:19.288390+00:00",
+    "soccer_japan_j_league": "2026-12-15T11:21:04.548994+00:00",
     "soccer_turkey_super_league": "2026-12-14T04:59:45.524166+00:00",
     "soccer_germany_bundesliga2": "2026-12-13T08:00:23.649945+00:00",
     "soccer_norway_eliteserien": "2026-12-05T18:18:18.154408+00:00",
@@ -1286,7 +1282,7 @@
     "soccer_efl_champ": "2026-12-13T08:00:23.844906+00:00",
     "soccer_spain_la_liga": "2026-12-14T04:59:46.627237+00:00",
     "soccer_portugal_primeira_liga": "2026-12-14T04:59:46.883176+00:00",
-    "americanfootball_ncaaf": "2026-12-05T18:18:17.408854+00:00",
+    "americanfootball_ncaaf": "2026-12-15T11:21:04.284740+00:00",
     "soccer_australia_aleague": "2026-12-12T03:48:19.156012+00:00",
     "soccer_switzerland_superleague": "2026-12-13T08:00:23.747825+00:00",
     "soccer_spain_segunda_division": "2026-12-14T04:59:46.020241+00:00",
@@ -1296,9 +1292,10 @@
     "soccer_argentina_primera_division": "2026-12-05T18:18:18.369418+00:00",
     "soccer_uefa_champs_league": "2026-12-09T12:57:33.955568+00:00",
     "soccer_uefa_europa_league": "2026-12-10T19:55:30.036537+00:00",
-    "soccer_england_league1": "2026-12-12T03:48:19.887887+00:00",
+    "soccer_england_league1": "2026-12-15T11:21:03.701759+00:00",
     "soccer_belgium_first_div": "2026-12-13T08:00:23.602947+00:00",
-    "soccer_england_league2": "2026-12-12T03:48:20.011172+00:00"
+    "soccer_england_league2": "2026-12-15T11:21:03.825468+00:00",
+    "soccer_england_efl_cup": "2026-12-15T11:21:03.891505+00:00"
   },
   "audit": {
     "n": 0,
