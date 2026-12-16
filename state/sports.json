@@ -1052,7 +1052,108 @@
       "clv": 0.0237
     }
   ],
-  "watch": {},
+  "watch": {
+    "nfl-401873125-under": {
+      "game": "SEA @ PHI",
+      "kickoff": "2026-12-19T22:00Z",
+      "venue": "Lincoln Financial Field",
+      "total": 39.5,
+      "wind": 3.7,
+      "gust": 7.4,
+      "hours_to_kickoff": 87.0,
+      "checked": "2026-12-16T07:00:37.772721+00:00"
+    },
+    "nfl-401873126-under": {
+      "game": "CHI @ BUF",
+      "kickoff": "2026-12-20T01:20Z",
+      "venue": "Highmark Stadium",
+      "total": 56.5,
+      "wind": 9.8,
+      "gust": 23.9,
+      "hours_to_kickoff": 90.3,
+      "checked": "2026-12-16T07:00:38.224470+00:00"
+    },
+    "nfl-401873133-under": {
+      "game": "MIA @ GB",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "Lambeau Field",
+      "total": 42.5,
+      "wind": 18.0,
+      "gust": 19.0,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:38.681186+00:00"
+    },
+    "nfl-401873131-under": {
+      "game": "IND @ TEN",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "Nissan Stadium",
+      "total": 47.5,
+      "wind": 7.5,
+      "gust": 15.0,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:39.151454+00:00"
+    },
+    "nfl-401873130-under": {
+      "game": "CLE @ NYG",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "MetLife Stadium",
+      "total": 41.5,
+      "wind": 7.0,
+      "gust": 13.6,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:39.610815+00:00"
+    },
+    "nfl-401873128-under": {
+      "game": "BAL @ PIT",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "Acrisure Stadium",
+      "total": 38.5,
+      "wind": 10.3,
+      "gust": 30.9,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:40.085647+00:00"
+    },
+    "nfl-401873134-under": {
+      "game": "NO @ TB",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "Raymond James Stadium",
+      "total": 42.5,
+      "wind": 7.4,
+      "gust": 8.1,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:40.567184+00:00"
+    },
+    "nfl-401873127-under": {
+      "game": "ATL @ WSH",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "Northwest Stadium",
+      "total": 41.5,
+      "wind": 4.8,
+      "gust": 11.2,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:41.037619+00:00"
+    },
+    "nfl-401873129-under": {
+      "game": "CIN @ CAR",
+      "kickoff": "2026-12-20T18:00Z",
+      "venue": "Bank of America Stadium",
+      "total": 55.5,
+      "wind": 3.4,
+      "gust": 7.4,
+      "hours_to_kickoff": 107.0,
+      "checked": "2026-12-16T07:00:41.544347+00:00"
+    },
+    "nfl-401873139-under": {
+      "game": "NE @ KC",
+      "kickoff": "2026-12-22T01:15Z",
+      "venue": "Arrowhead Stadium",
+      "total": 38.5,
+      "wind": 19.5,
+      "gust": 47.2,
+      "hours_to_kickoff": 138.2,
+      "checked": "2026-12-16T07:00:42.001556+00:00"
+    }
+  },
   "rules": {
     "wind_mph": 15.0,
     "wind_stake_pct": 2.0,
@@ -1062,8 +1163,8 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-15T11:21:04.549934+00:00",
-  "odds_credits_left": "210",
+  "last_run": "2026-12-16T07:00:43.948408+00:00",
+  "odds_credits_left": "207",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1264,13 +1365,13 @@
     "soccer_netherlands_eredivisie": "2026-12-13T08:00:23.360476+00:00",
     "soccer_germany_bundesliga": "2026-12-11T10:25:52.883706+00:00",
     "soccer_france_ligue_one": "2026-12-13T08:00:23.949199+00:00",
-    "basketball_wncaab": "2026-12-09T00:41:36.056299+00:00",
+    "basketball_wncaab": "2026-12-16T07:00:43.890867+00:00",
     "soccer_saudi_arabia_pro_league": "2026-12-16T05:16:19.216162+00:00",
     "soccer_spain_copa_del_rey": "2026-12-15T11:21:03.569465+00:00",
     "soccer_sweden_allsvenskan": "2026-12-05T18:18:18.089630+00:00",
     "soccer_italy_coppa_italia": "2026-12-15T11:21:03.974583+00:00",
     "soccer_mexico_ligamx": "2026-12-10T04:19:42.134355+00:00",
-    "soccer_japan_j_league": "2026-12-15T11:21:04.548994+00:00",
+    "soccer_japan_j_league": "2026-12-16T07:00:43.816188+00:00",
     "soccer_turkey_super_league": "2026-12-14T04:59:45.524166+00:00",
     "soccer_germany_bundesliga2": "2026-12-13T08:00:23.649945+00:00",
     "soccer_norway_eliteserien": "2026-12-05T18:18:18.154408+00:00",
@@ -1282,7 +1383,7 @@
     "soccer_efl_champ": "2026-12-13T08:00:23.844906+00:00",
     "soccer_spain_la_liga": "2026-12-14T04:59:46.627237+00:00",
     "soccer_portugal_primeira_liga": "2026-12-14T04:59:46.883176+00:00",
-    "americanfootball_ncaaf": "2026-12-15T11:21:04.284740+00:00",
+    "americanfootball_ncaaf": "2026-12-16T07:00:43.946365+00:00",
     "soccer_australia_aleague": "2026-12-12T03:48:19.156012+00:00",
     "soccer_switzerland_superleague": "2026-12-13T08:00:23.747825+00:00",
     "soccer_spain_segunda_division": "2026-12-14T04:59:46.020241+00:00",
