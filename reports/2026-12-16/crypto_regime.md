@@ -1,6 +1,6 @@
 # Crypto Regime Report
 
-**As of:** 2026-12-16T07:00:32.523354+00:00  
+**As of:** 2026-12-16T22:07:08.810484+00:00  
 **Universe:** top 20 by market cap (stables and wrapped assets excluded)
 
 ## Composite

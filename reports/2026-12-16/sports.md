@@ -1,20 +1,21 @@
-# Sports paper desk 2026-12-16 07:00 UTC
+# Sports paper desk 2026-12-16 22:07 UTC
 Risk level 7: value bets at 50% Kelly (max 5% per bet), 3.5%+ edge, odds up to 6.0; wind bets 3.0% at 14.5+ mph; max 40% riding.
 
-Player props are off: they need a paid odds plan (207 credits left; props switch on above 2000).
+Odds budget for today is used (11 credits/day keeps the free plan going all month). More bets tomorrow.
+Player props are off: they need a paid odds plan (205 credits left; props switch on above 2000).
 No new paper bets: no game met a strategy's rules today.
 
 ## NFL wind check (open-air stadiums)
-- NE @ KC at Arrowhead Stadium: total 38.5, wind 19.5 mph, gusts 47.2 mph, kickoff in 138h
-- MIA @ GB at Lambeau Field: total 42.5, wind 18.0 mph, gusts 19.0 mph, kickoff in 107h
-- BAL @ PIT at Acrisure Stadium: total 38.5, wind 10.3 mph, gusts 30.9 mph, kickoff in 107h
-- CHI @ BUF at Highmark Stadium: total 56.5, wind 9.8 mph, gusts 23.9 mph, kickoff in 90h
-- IND @ TEN at Nissan Stadium: total 47.5, wind 7.5 mph, gusts 15.0 mph, kickoff in 107h
-- NO @ TB at Raymond James Stadium: total 42.5, wind 7.4 mph, gusts 8.1 mph, kickoff in 107h
-- CLE @ NYG at MetLife Stadium: total 41.5, wind 7.0 mph, gusts 13.6 mph, kickoff in 107h
-- ATL @ WSH at Northwest Stadium: total 41.5, wind 4.8 mph, gusts 11.2 mph, kickoff in 107h
-- SEA @ PHI at Lincoln Financial Field: total 39.5, wind 3.7 mph, gusts 7.4 mph, kickoff in 87h
-- CIN @ CAR at Bank of America Stadium: total 55.5, wind 3.4 mph, gusts 7.4 mph, kickoff in 107h
+- NE @ KC at Arrowhead Stadium: total 37.5, wind 20.5 mph, gusts 42.3 mph, kickoff in 123h
+- CLE @ NYG at MetLife Stadium: total 41.5, wind 11.6 mph, gusts 19.0 mph, kickoff in 92h
+- CHI @ BUF at Highmark Stadium: total 56.5, wind 11.0 mph, gusts 24.6 mph, kickoff in 75h
+- BAL @ PIT at Acrisure Stadium: total 39.5, wind 10.5 mph, gusts 26.4 mph, kickoff in 92h
+- ATL @ WSH at Northwest Stadium: total 41.5, wind 8.5 mph, gusts 23.5 mph, kickoff in 92h
+- MIA @ GB at Lambeau Field: total 42.5, wind 7.2 mph, gusts 12.3 mph, kickoff in 92h
+- IND @ TEN at Nissan Stadium: total 48.5, wind 6.7 mph, gusts 11.4 mph, kickoff in 92h
+- NO @ TB at Raymond James Stadium: total 42.5, wind 6.1 mph, gusts 7.4 mph, kickoff in 92h
+- CIN @ CAR at Bank of America Stadium: total 55.5, wind 5.5 mph, gusts 8.7 mph, kickoff in 92h
+- SEA @ PHI at Lincoln Financial Field: total 39.5, wind 3.9 mph, gusts 7.6 mph, kickoff in 72h
 
 ## Bankroll
 Paper bankroll $503.38 (started $500) | P&L +3.38 | ROI +1.5% | win rate 29%
