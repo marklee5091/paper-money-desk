@@ -35,7 +35,7 @@ RULES = {
     "props_max_events": 8,        # games per run; each costs ~4 credits (one per prop market)            # stop calling the odds service when this few monthly credits remain
     "value_max_edge": 0.10,
     "value_max_margin": 0.05,
-    "daily_target": 10,           # Mark wants about 10 bets a day: below this, edges down to edge_floor are taken
+    "daily_target": 15,           # Mark wants about 15 bets a day: below this, edges down to edge_floor are taken
     "edge_floor": 0.02,     # skip games where Pinnacle's own margin is over 5% (thin market, less trustworthy price)
     "pin_fresh_min": 30,          # Pinnacle's price must have updated in the last 30 minutes
     "close_window_min": 75,       # re-read Pinnacle's price this close to kickoff to measure closing line value       # bigger "edges" are almost always stale or mismatched prices
