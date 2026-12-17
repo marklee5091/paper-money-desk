@@ -1164,7 +1164,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-16T22:07:19.994817+00:00",
-  "odds_credits_left": "205",
+  "odds_credits_left": "195",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1352,22 +1352,22 @@
   "paused": {},
   "restarted": {},
   "credits_day": {
-    "date": "2026-12-16",
-    "start": 216,
+    "date": "2026-12-17",
+    "start": 205,
     "budget": 11
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-16T05:16:19.425982+00:00",
-    "basketball_nba": "2026-12-16T05:16:19.489859+00:00",
+    "basketball_ncaab": "2026-12-17T03:20:50.380072+00:00",
+    "basketball_nba": "2026-12-17T03:20:51.397831+00:00",
     "soccer_epl": "2026-12-14T04:59:46.360020+00:00",
-    "icehockey_nhl": "2026-12-16T05:16:19.577248+00:00",
-    "americanfootball_nfl": "2026-12-10T04:19:42.076703+00:00",
+    "icehockey_nhl": "2026-12-17T03:20:51.246333+00:00",
+    "americanfootball_nfl": "2026-12-17T03:20:51.582938+00:00",
     "soccer_netherlands_eredivisie": "2026-12-13T08:00:23.360476+00:00",
     "soccer_germany_bundesliga": "2026-12-11T10:25:52.883706+00:00",
     "soccer_france_ligue_one": "2026-12-13T08:00:23.949199+00:00",
     "basketball_wncaab": "2026-12-16T16:08:22.000965+00:00",
-    "soccer_saudi_arabia_pro_league": "2026-12-16T05:16:19.216162+00:00",
-    "soccer_spain_copa_del_rey": "2026-12-15T11:21:03.569465+00:00",
+    "soccer_saudi_arabia_pro_league": "2026-12-17T03:20:50.538718+00:00",
+    "soccer_spain_copa_del_rey": "2026-12-17T03:20:50.648068+00:00",
     "soccer_sweden_allsvenskan": "2026-12-05T18:18:18.089630+00:00",
     "soccer_italy_coppa_italia": "2026-12-15T11:21:03.974583+00:00",
     "soccer_mexico_ligamx": "2026-12-10T04:19:42.134355+00:00",
@@ -1384,7 +1384,7 @@
     "soccer_spain_la_liga": "2026-12-14T04:59:46.627237+00:00",
     "soccer_portugal_primeira_liga": "2026-12-14T04:59:46.883176+00:00",
     "americanfootball_ncaaf": "2026-12-16T07:00:43.946365+00:00",
-    "soccer_australia_aleague": "2026-12-12T03:48:19.156012+00:00",
+    "soccer_australia_aleague": "2026-12-17T03:20:51.688470+00:00",
     "soccer_switzerland_superleague": "2026-12-13T08:00:23.747825+00:00",
     "soccer_spain_segunda_division": "2026-12-14T04:59:46.020241+00:00",
     "soccer_usa_mls": "2026-12-05T18:18:17.480455+00:00",
@@ -1395,8 +1395,9 @@
     "soccer_uefa_europa_league": "2026-12-10T19:55:30.036537+00:00",
     "soccer_england_league1": "2026-12-15T11:21:03.701759+00:00",
     "soccer_belgium_first_div": "2026-12-13T08:00:23.602947+00:00",
-    "soccer_england_league2": "2026-12-15T11:21:03.825468+00:00",
-    "soccer_england_efl_cup": "2026-12-16T05:16:19.320321+00:00"
+    "soccer_england_league2": "2026-12-17T03:20:50.936401+00:00",
+    "soccer_england_efl_cup": "2026-12-17T03:20:50.764905+00:00",
+    "soccer_uefa_europa_conference_league": "2026-12-17T03:20:51.072744+00:00"
   },
   "audit": {
     "n": 0,
