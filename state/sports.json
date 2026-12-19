@@ -1070,14 +1070,21 @@
       "stake": 8.03,
       "placed": "2026-12-18T05:39:00.193638+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 5.38,
       "fair_prob": 0.6116,
       "close_fair": 0.6116,
       "why": "FanDuel pays 1.67; Pinnacle's fair price is 1.64 (61% chance, margin removed the way pros do it), a 2.1% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 1.595,
-      "min_odds": 1.67
+      "min_odds": 1.67,
+      "final": {
+        "home": 62.0,
+        "away": 69.0
+      },
+      "settled": "2026-12-19T04:57:14.841075+00:00",
+      "result_note": "Eastern Kentucky Colonels 62-69 South Dakota St Jackrabbits",
+      "clv": 0.0214
     },
     {
       "id": "val-48d2b1af534ebfc20c250fda88abd2dd-Tokyo Verdy",
