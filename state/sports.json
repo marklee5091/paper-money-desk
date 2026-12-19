@@ -1105,15 +1105,22 @@
       "stake": 1.68,
       "placed": "2026-12-19T00:42:40.720403+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -1.68,
       "fair_prob": 0.1873,
       "close_fair": 0.168,
       "why": "BetRivers pays 5.50; Pinnacle's fair price is 5.34 (19% chance, margin removed the way pros do it), a 3.0% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.334,
       "min_odds": 5.45,
-      "close_at": "2026-12-19T05:47:35+00:00"
+      "close_at": "2026-12-19T05:47:35+00:00",
+      "final": {
+        "home": 2.0,
+        "away": 1.0
+      },
+      "settled": "2026-12-19T10:39:32.428919+00:00",
+      "result_note": "Kashima Antlers 2-1 Tokyo Verdy",
+      "clv": -0.076
     },
     {
       "id": "val-355d1ad6db6267612a0c0d5e4c55351d-Yokohama F Marinos",
@@ -1134,15 +1141,22 @@
       "stake": 2.77,
       "placed": "2026-12-19T00:42:40.720559+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -2.77,
       "fair_prob": 0.2936,
       "close_fair": 0.3003,
       "why": "BetRivers pays 3.50; Pinnacle's fair price is 3.41 (29% chance, margin removed the way pros do it), a 2.8% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.55,
       "min_odds": 3.48,
-      "close_at": "2026-12-19T05:47:35+00:00"
+      "close_at": "2026-12-19T05:47:35+00:00",
+      "final": {
+        "home": 2.0,
+        "away": 1.0
+      },
+      "settled": "2026-12-19T10:39:32.429151+00:00",
+      "result_note": "Vissel Kobe 2-1 Yokohama F Marinos",
+      "clv": 0.0511
     }
   ],
   "watch": {
@@ -1494,9 +1508,9 @@
     "soccer_france_coupe_de_france": "2026-12-19T00:42:41.011187+00:00"
   },
   "audit": {
-    "n": 0,
-    "avg_clv": null,
-    "beat": null,
+    "n": 2,
+    "avg_clv": -1.24,
+    "beat": 50.0,
     "bump": 0
   },
   "rules_edge": 0.02
