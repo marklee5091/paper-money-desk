@@ -1177,14 +1177,21 @@
       "stake": 2.71,
       "placed": "2026-12-20T02:00:11.226203+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 6.23,
       "fair_prob": 0.3105,
       "close_fair": 0.3105,
       "why": "888sport pays 3.30; Pinnacle's fair price is 3.22 (31% chance, margin removed the way pros do it), a 2.5% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.537,
-      "min_odds": 3.29
+      "min_odds": 3.29,
+      "final": {
+        "home": 106.0,
+        "away": 114.0
+      },
+      "settled": "2026-12-20T07:56:10.155885+00:00",
+      "result_note": "Denver Nuggets 106-114 Los Angeles Lakers",
+      "clv": 0.0246
     }
   ],
   "watch": {
