@@ -335,16 +335,21 @@
       "time": "2026-12-20T23:23:43.441830+00:00",
       "value": 500.0,
       "btc_price": 46304.1
+    },
+    {
+      "time": "2026-12-21T05:19:56.383494+00:00",
+      "value": 500.0,
+      "btc_price": 45528.1
     }
   ],
   "rule": "BTC above 50-day average",
   "last": {
-    "time": "2026-12-20T23:23:43.441817+00:00",
-    "price": 46304.1,
-    "last_close": 47040.6,
-    "avg": 60220.78599999999,
+    "time": "2026-12-21T05:19:56.383483+00:00",
+    "price": 45528.1,
+    "last_close": 46404.9,
+    "avg": 59600.144,
     "above": false,
-    "close_day": "2026-12-19",
-    "note": "BTC close 47,041 vs 50-day average 60,221 (below). Staying in cash."
+    "close_day": "2026-12-20",
+    "note": "BTC close 46,405 vs 50-day average 59,600 (below). Staying in cash."
   }
 }
