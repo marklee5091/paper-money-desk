@@ -1272,7 +1272,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-21T22:05:25.645019+00:00",
-  "odds_credits_left": "144",
+  "odds_credits_left": "139",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1465,10 +1465,10 @@
     "budget": 11
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-22T01:38:57.826498+00:00",
+    "basketball_ncaab": "2026-12-22T08:03:32.532064+00:00",
     "basketball_nba": "2026-12-22T01:38:58.038902+00:00",
     "soccer_epl": "2026-12-14T04:59:46.360020+00:00",
-    "icehockey_nhl": "2026-12-22T01:38:57.928095+00:00",
+    "icehockey_nhl": "2026-12-22T08:03:33.285447+00:00",
     "americanfootball_nfl": "2026-12-17T03:20:51.582938+00:00",
     "soccer_netherlands_eredivisie": "2026-12-20T02:00:11.697449+00:00",
     "soccer_germany_bundesliga": "2026-12-18T05:39:00.919254+00:00",
@@ -1490,8 +1490,8 @@
     "soccer_italy_serie_a": "2026-12-20T02:00:11.770874+00:00",
     "soccer_efl_champ": "2026-12-13T08:00:23.844906+00:00",
     "soccer_spain_la_liga": "2026-12-14T04:59:46.627237+00:00",
-    "soccer_portugal_primeira_liga": "2026-12-22T01:38:58.400025+00:00",
-    "americanfootball_ncaaf": "2026-12-22T01:38:58.213088+00:00",
+    "soccer_portugal_primeira_liga": "2026-12-22T08:03:33.026865+00:00",
+    "americanfootball_ncaaf": "2026-12-22T08:03:32.776450+00:00",
     "soccer_australia_aleague": "2026-12-21T02:21:46.304300+00:00",
     "soccer_switzerland_superleague": "2026-12-13T08:00:23.747825+00:00",
     "soccer_spain_segunda_division": "2026-12-21T02:21:47.029047+00:00",
@@ -1501,7 +1501,7 @@
     "soccer_argentina_primera_division": "2026-12-05T18:18:18.369418+00:00",
     "soccer_uefa_champs_league": "2026-12-09T12:57:33.955568+00:00",
     "soccer_uefa_europa_league": "2026-12-10T19:55:30.036537+00:00",
-    "soccer_england_league1": "2026-12-22T01:38:58.508838+00:00",
+    "soccer_england_league1": "2026-12-22T08:03:33.161878+00:00",
     "soccer_belgium_first_div": "2026-12-20T02:00:11.917006+00:00",
     "soccer_england_league2": "2026-12-17T03:20:50.936401+00:00",
     "soccer_england_efl_cup": "2026-12-17T03:20:50.764905+00:00",
