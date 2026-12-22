@@ -1250,18 +1250,7 @@
       "min_odds": 4.98
     }
   ],
-  "watch": {
-    "nfl-401873139-under": {
-      "game": "NE @ KC",
-      "kickoff": "2026-12-22T01:15Z",
-      "venue": "Arrowhead Stadium",
-      "total": 36.5,
-      "wind": 10.6,
-      "gust": 32.0,
-      "hours_to_kickoff": 3.2,
-      "checked": "2026-12-21T22:05:25.506947+00:00"
-    }
-  },
+  "watch": {},
   "rules": {
     "wind_mph": 15.0,
     "wind_stake_pct": 2.0,
@@ -1271,7 +1260,7 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-21T22:05:25.645019+00:00",
+  "last_run": "2026-12-22T20:23:26.558941+00:00",
   "odds_credits_left": "139",
   "voided": [
     {
