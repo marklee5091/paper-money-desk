@@ -1420,90 +1420,90 @@
       "kickoff": "2026-12-25T01:15Z",
       "venue": "Lincoln Financial Field",
       "total": 35.5,
-      "wind": 12.8,
-      "gust": 23.9,
-      "hours_to_kickoff": 29.3,
-      "checked": "2026-12-23T19:57:10.261771+00:00"
+      "wind": 10.2,
+      "gust": 23.3,
+      "hours_to_kickoff": 5.3,
+      "checked": "2026-12-24T19:57:32.043451+00:00"
     },
     "nfl-401873141-under": {
       "game": "GB @ CHI",
       "kickoff": "2026-12-25T18:00Z",
       "venue": "Soldier Field",
       "total": 48.5,
-      "wind": 13.6,
-      "gust": 29.5,
-      "hours_to_kickoff": 46.0,
-      "checked": "2026-12-23T19:57:10.983582+00:00"
+      "wind": 13.9,
+      "gust": 29.8,
+      "hours_to_kickoff": 22.0,
+      "checked": "2026-12-24T19:57:32.498830+00:00"
     },
     "nfl-401873142-under": {
       "game": "BUF @ DEN",
       "kickoff": "2026-12-25T21:30Z",
       "venue": "Empower Field at Mile High",
       "total": 52.5,
-      "wind": 2.2,
-      "gust": 3.4,
-      "hours_to_kickoff": 49.5,
-      "checked": "2026-12-23T19:57:11.687448+00:00"
+      "wind": 8.5,
+      "gust": 19.5,
+      "hours_to_kickoff": 25.5,
+      "checked": "2026-12-24T19:57:32.948865+00:00"
     },
     "nfl-401873143-under": {
       "game": "LAR @ SEA",
       "kickoff": "2026-12-26T01:15Z",
       "venue": "Lumen Field",
-      "total": 40.5,
-      "wind": 8.6,
-      "gust": 22.6,
-      "hours_to_kickoff": 53.3,
-      "checked": "2026-12-23T19:57:12.363223+00:00"
+      "total": 38.5,
+      "wind": 4.7,
+      "gust": 16.1,
+      "hours_to_kickoff": 29.3,
+      "checked": "2026-12-24T19:57:33.409983+00:00"
     },
     "nfl-401873150-under": {
       "game": "LAC @ MIA",
       "kickoff": "2026-12-27T18:00Z",
       "venue": "Hard Rock Stadium",
-      "total": 41.5,
-      "wind": 6.6,
-      "gust": 7.8,
-      "hours_to_kickoff": 94.0,
-      "checked": "2026-12-23T19:57:13.011154+00:00"
+      "total": 42.5,
+      "wind": 7.6,
+      "gust": 8.1,
+      "hours_to_kickoff": 70.0,
+      "checked": "2026-12-24T19:57:33.876881+00:00"
     },
     "nfl-401873151-under": {
       "game": "NE @ NYJ",
       "kickoff": "2026-12-27T18:00Z",
       "venue": "MetLife Stadium",
-      "total": 40.5,
-      "wind": 4.9,
-      "gust": 11.0,
-      "hours_to_kickoff": 94.0,
-      "checked": "2026-12-23T19:57:13.685098+00:00"
+      "total": 41.5,
+      "wind": 5.1,
+      "gust": 18.3,
+      "hours_to_kickoff": 70.0,
+      "checked": "2026-12-24T19:57:34.380432+00:00"
     },
     "nfl-401873144-under": {
       "game": "CAR @ PIT",
       "kickoff": "2026-12-27T18:00Z",
       "venue": "Acrisure Stadium",
       "total": 42.5,
-      "wind": 8.6,
-      "gust": 17.0,
-      "hours_to_kickoff": 94.0,
-      "checked": "2026-12-23T19:57:14.331819+00:00"
+      "wind": 3.8,
+      "gust": 11.9,
+      "hours_to_kickoff": 70.0,
+      "checked": "2026-12-24T19:57:34.846628+00:00"
     },
     "nfl-401873149-under": {
       "game": "CLE @ BAL",
       "kickoff": "2026-12-27T18:00Z",
       "venue": "M&T Bank Stadium",
-      "total": 40.5,
-      "wind": 6.8,
-      "gust": 19.9,
-      "hours_to_kickoff": 94.0,
-      "checked": "2026-12-23T19:57:15.024433+00:00"
+      "total": 41.5,
+      "wind": 7.0,
+      "gust": 23.3,
+      "hours_to_kickoff": 70.0,
+      "checked": "2026-12-24T19:57:35.309459+00:00"
     },
     "nfl-401873153-under": {
       "game": "SF @ KC",
       "kickoff": "2026-12-27T21:25Z",
       "venue": "Arrowhead Stadium",
-      "total": 46.5,
-      "wind": 8.2,
-      "gust": 19.5,
-      "hours_to_kickoff": 97.5,
-      "checked": "2026-12-23T19:57:15.743264+00:00"
+      "total": 47.5,
+      "wind": 7.7,
+      "gust": 18.6,
+      "hours_to_kickoff": 73.5,
+      "checked": "2026-12-24T19:57:35.765754+00:00"
     }
   },
   "rules": {
@@ -1515,8 +1515,8 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-23T19:57:15.892122+00:00",
-  "odds_credits_left": "119",
+  "last_run": "2026-12-24T19:57:37.994823+00:00",
+  "odds_credits_left": "117",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1713,7 +1713,7 @@
     "basketball_nba": "2026-12-24T15:46:28.454046+00:00",
     "soccer_epl": "2026-12-14T04:59:46.360020+00:00",
     "icehockey_nhl": "2026-12-23T01:49:15.623412+00:00",
-    "americanfootball_nfl": "2026-12-24T15:46:28.383249+00:00",
+    "americanfootball_nfl": "2026-12-24T19:57:37.993568+00:00",
     "soccer_netherlands_eredivisie": "2026-12-20T02:00:11.697449+00:00",
     "soccer_germany_bundesliga": "2026-12-18T05:39:00.919254+00:00",
     "soccer_france_ligue_one": "2026-12-13T08:00:23.949199+00:00",
@@ -1735,7 +1735,7 @@
     "soccer_efl_champ": "2026-12-13T08:00:23.844906+00:00",
     "soccer_spain_la_liga": "2026-12-14T04:59:46.627237+00:00",
     "soccer_portugal_primeira_liga": "2026-12-22T08:03:33.026865+00:00",
-    "americanfootball_ncaaf": "2026-12-24T15:46:28.323759+00:00",
+    "americanfootball_ncaaf": "2026-12-24T19:57:37.921903+00:00",
     "soccer_australia_aleague": "2026-12-21T02:21:46.304300+00:00",
     "soccer_switzerland_superleague": "2026-12-13T08:00:23.747825+00:00",
     "soccer_spain_segunda_division": "2026-12-21T02:21:47.029047+00:00",
