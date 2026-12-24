@@ -1300,7 +1300,7 @@
       "result": "",
       "pnl": 0.0,
       "fair_prob": 0.6395,
-      "close_fair": 0.6395,
+      "close_fair": 0.5941,
       "why": "FanDuel pays 1.60; Pinnacle's fair price is 1.56 (64% chance, margin removed the way pros do it), a 2.3% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 1.939,
       "min_odds": 1.6
@@ -1464,7 +1464,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-23T19:57:15.892122+00:00",
-  "odds_credits_left": "128",
+  "odds_credits_left": "125",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1652,16 +1652,16 @@
   "paused": {},
   "restarted": {},
   "credits_day": {
-    "date": "2026-12-23",
-    "start": 139,
+    "date": "2026-12-24",
+    "start": 128,
     "budget": 11
   },
   "scanned": {
     "basketball_ncaab": "2026-12-23T15:52:35.633012+00:00",
-    "basketball_nba": "2026-12-23T07:56:54.927696+00:00",
+    "basketball_nba": "2026-12-24T01:35:18.582048+00:00",
     "soccer_epl": "2026-12-14T04:59:46.360020+00:00",
     "icehockey_nhl": "2026-12-23T01:49:15.623412+00:00",
-    "americanfootball_nfl": "2026-12-17T03:20:51.582938+00:00",
+    "americanfootball_nfl": "2026-12-24T01:35:18.697475+00:00",
     "soccer_netherlands_eredivisie": "2026-12-20T02:00:11.697449+00:00",
     "soccer_germany_bundesliga": "2026-12-18T05:39:00.919254+00:00",
     "soccer_france_ligue_one": "2026-12-13T08:00:23.949199+00:00",
@@ -1683,7 +1683,7 @@
     "soccer_efl_champ": "2026-12-13T08:00:23.844906+00:00",
     "soccer_spain_la_liga": "2026-12-14T04:59:46.627237+00:00",
     "soccer_portugal_primeira_liga": "2026-12-22T08:03:33.026865+00:00",
-    "americanfootball_ncaaf": "2026-12-23T07:56:54.786492+00:00",
+    "americanfootball_ncaaf": "2026-12-24T01:35:18.464723+00:00",
     "soccer_australia_aleague": "2026-12-21T02:21:46.304300+00:00",
     "soccer_switzerland_superleague": "2026-12-13T08:00:23.747825+00:00",
     "soccer_spain_segunda_division": "2026-12-21T02:21:47.029047+00:00",
