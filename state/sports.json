@@ -1404,14 +1404,21 @@
       "stake": 11.4,
       "placed": "2026-12-24T15:46:28.454894+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Won",
+      "pnl": 8.32,
       "fair_prob": 0.5961,
       "close_fair": 0.6482,
       "why": "DraftKings pays 1.73; Pinnacle's fair price is 1.68 (60% chance, margin removed the way pros do it), a 3.1% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 2.144,
-      "min_odds": 1.72
+      "min_odds": 1.72,
+      "final": {
+        "home": 108.0,
+        "away": 116.0
+      },
+      "settled": "2026-12-26T07:51:37.684210+00:00",
+      "result_note": "Golden State Warriors 108-116 Denver Nuggets",
+      "clv": 0.1214
     },
     {
       "id": "val-dfd908bad3a3bfcae9e08bf128273b18-Los Angeles Lakers",
