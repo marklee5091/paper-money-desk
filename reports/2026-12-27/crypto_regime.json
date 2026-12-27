@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "as_of": "2026-12-27T18:54:24.284207+00:00",
+    "universe_size": 20
+  },
+  "components": {
+    "btc_trend": {
+      "score": 5,
+      "signal": "BEAR STACK (price < 50DMA < 200DMA); 200DMA falling",
+      "data_available": true,
+      "price": 50134.13,
+      "ma50": 55579.9,
+      "ma200": 68335.75,
+      "ma200_rising": false,
+      "ma200_direction": "falling"
+    },
+    "alt_breadth": {
+      "score": 15,
+      "signal": "0% of 19 tracked alts above 200DMA (21% above 50DMA); short-term thrust (50DMA breadth leading)",
+      "data_available": true,
+      "pct_above_200dma": 0.0,
+      "pct_above_50dma": 21.1,
+      "universe_size": 19,
+      "skipped": []
+    },
+    "dominance": {
+      "score": 50,
+      "signal": "NO DATA: Need >= 31 daily dominance points",
+      "data_available": false
+    },
+    "funding": {
+      "score": 50,
+      "signal": "NO DATA: Need funding for >= 2 symbols",
+      "data_available": false
+    },
+    "drawdown_vol": {
+      "score": 25,
+      "signal": "Drawdown 48.3% from 1y high; volatility elevated (top third of 1y range)",
+      "data_available": true,
+      "drawdown_pct": 48.26,
+      "realized_vol_30d": 0.9249,
+      "vol_percentile_1y": 1.0
+    },
+    "momentum_thrust": {
+      "score": 20,
+      "signal": "BROADLY NEGATIVE: 15% of 20 coins positive over 30d",
+      "data_available": true,
+      "pct_positive_30d": 15.0,
+      "universe_size": 20
+    }
+  },
+  "composite": {
+    "score": 14.3,
+    "zone": "RISK_OFF",
+    "guidance": "Defensive market conditions observed; review existing risk controls",
+    "effective_weights": {
+      "btc_trend": 0.3571,
+      "alt_breadth": 0.2857,
+      "drawdown_vol": 0.2143,
+      "momentum_thrust": 0.1429
+    },
+    "components_available": 4,
+    "components_total": 6,
+    "available_weight": 0.7
+  }
+}

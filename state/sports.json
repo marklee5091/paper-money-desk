@@ -1542,55 +1542,15 @@
     }
   ],
   "watch": {
-    "nfl-401873150-under": {
-      "game": "LAC @ MIA",
-      "kickoff": "2026-12-27T18:00Z",
-      "venue": "Hard Rock Stadium",
-      "total": 42.5,
-      "wind": 6.1,
-      "gust": 10.7,
-      "hours_to_kickoff": 23.2,
-      "checked": "2026-12-26T18:48:19.872639+00:00"
-    },
-    "nfl-401873151-under": {
-      "game": "NE @ NYJ",
-      "kickoff": "2026-12-27T18:00Z",
-      "venue": "MetLife Stadium",
-      "total": 40.5,
-      "wind": 2.8,
-      "gust": 10.1,
-      "hours_to_kickoff": 23.2,
-      "checked": "2026-12-26T18:48:20.582471+00:00"
-    },
-    "nfl-401873144-under": {
-      "game": "CAR @ PIT",
-      "kickoff": "2026-12-27T18:00Z",
-      "venue": "Acrisure Stadium",
-      "total": 42.5,
-      "wind": 4.8,
-      "gust": 15.9,
-      "hours_to_kickoff": 23.2,
-      "checked": "2026-12-26T18:48:21.262361+00:00"
-    },
-    "nfl-401873149-under": {
-      "game": "CLE @ BAL",
-      "kickoff": "2026-12-27T18:00Z",
-      "venue": "M&T Bank Stadium",
-      "total": 41.5,
-      "wind": 4.0,
-      "gust": 8.3,
-      "hours_to_kickoff": 23.2,
-      "checked": "2026-12-26T18:48:21.956573+00:00"
-    },
     "nfl-401873153-under": {
       "game": "SF @ KC",
       "kickoff": "2026-12-27T21:25Z",
       "venue": "Arrowhead Stadium",
-      "total": 46.5,
-      "wind": 1.5,
-      "gust": 3.8,
-      "hours_to_kickoff": 26.6,
-      "checked": "2026-12-26T18:48:22.627283+00:00"
+      "total": 47.5,
+      "wind": 1.8,
+      "gust": 5.8,
+      "hours_to_kickoff": 2.5,
+      "checked": "2026-12-27T18:54:33.385287+00:00"
     }
   },
   "rules": {
@@ -1602,7 +1562,7 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-26T18:48:22.771894+00:00",
+  "last_run": "2026-12-27T18:54:33.516760+00:00",
   "odds_credits_left": "84",
   "voided": [
     {
