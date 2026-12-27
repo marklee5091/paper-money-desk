@@ -1603,7 +1603,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-26T18:48:22.771894+00:00",
-  "odds_credits_left": "85",
+  "odds_credits_left": "84",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1798,7 +1798,7 @@
   "scanned": {
     "basketball_ncaab": "2026-12-23T15:52:35.633012+00:00",
     "basketball_nba": "2026-12-27T02:08:31.722108+00:00",
-    "soccer_epl": "2026-12-27T02:08:32.422668+00:00",
+    "soccer_epl": "2026-12-27T16:23:09.978805+00:00",
     "icehockey_nhl": "2026-12-27T02:08:31.586674+00:00",
     "americanfootball_nfl": "2026-12-27T02:08:32.656974+00:00",
     "soccer_netherlands_eredivisie": "2026-12-20T02:00:11.697449+00:00",
