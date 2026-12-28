@@ -1555,18 +1555,7 @@
       "clv": 0.024
     }
   ],
-  "watch": {
-    "nfl-401873153-under": {
-      "game": "SF @ KC",
-      "kickoff": "2026-12-27T21:25Z",
-      "venue": "Arrowhead Stadium",
-      "total": 47.5,
-      "wind": 1.8,
-      "gust": 5.8,
-      "hours_to_kickoff": 2.5,
-      "checked": "2026-12-27T18:54:33.385287+00:00"
-    }
-  },
+  "watch": {},
   "rules": {
     "wind_mph": 15.0,
     "wind_stake_pct": 2.0,
@@ -1576,7 +1565,7 @@
     "max_daily_risk_pct": 10.0,
     "default_american": -110
   },
-  "last_run": "2026-12-27T18:54:33.516760+00:00",
+  "last_run": "2026-12-28T23:47:47.177022+00:00",
   "odds_credits_left": "73",
   "voided": [
     {
