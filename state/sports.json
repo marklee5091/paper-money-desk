@@ -1475,14 +1475,21 @@
       "stake": 1.41,
       "placed": "2026-12-27T02:08:31.722744+00:00",
       "risk_level": 7,
-      "status": "open",
-      "result": "",
-      "pnl": 0.0,
+      "status": "settled",
+      "result": "Lost",
+      "pnl": -1.41,
       "fair_prob": 0.193,
       "close_fair": 0.193,
       "why": "FanDuel pays 5.30; Pinnacle's fair price is 5.18 (19% chance, margin removed the way pros do it), a 2.3% edge. Stake sized to the edge (50% Kelly).",
       "stake_pct": 0.264,
-      "min_odds": 5.29
+      "min_odds": 5.29,
+      "final": {
+        "home": 115.0,
+        "away": 106.0
+      },
+      "settled": "2026-12-28T06:02:23.705699+00:00",
+      "result_note": "New York Knicks 115-106 Brooklyn Nets",
+      "clv": 0.0229
     },
     {
       "id": "val-ed51126bb981ccdc5f5eb1ce0a811f95-Draw",
