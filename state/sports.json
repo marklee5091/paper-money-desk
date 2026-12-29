@@ -1553,6 +1553,34 @@
       "settled": "2026-12-27T20:51:09.821834+00:00",
       "result_note": "Sampdoria 2-3 Hellas Verona",
       "clv": 0.024
+    },
+    {
+      "id": "val-598782d0301371e066f4f56997a48730-Evansville Purple Aces",
+      "sport": "College basketball",
+      "strategy": "Value vs Pinnacle",
+      "odds_event": "598782d0301371e066f4f56997a48730",
+      "sport_key": "basketball_ncaab",
+      "home": "Evansville Purple Aces",
+      "away": "Illinois St Redbirds",
+      "game": "Illinois St Redbirds @ Evansville Purple Aces",
+      "kickoff": "2026-12-30T01:00:00Z",
+      "pick": "Evansville Purple Aces",
+      "line": null,
+      "closing_line": null,
+      "odds_american": null,
+      "odds_decimal": 3.8,
+      "book": "BetRivers",
+      "stake": 2.21,
+      "placed": "2026-12-29T09:45:30.112915+00:00",
+      "risk_level": 7,
+      "status": "open",
+      "result": "",
+      "pnl": 0.0,
+      "fair_prob": 0.2693,
+      "close_fair": 0.2693,
+      "why": "BetRivers pays 3.80; Pinnacle's fair price is 3.71 (27% chance, margin removed the way pros do it), a 2.3% edge. Stake sized to the edge (50% Kelly).",
+      "stake_pct": 0.418,
+      "min_odds": 3.79
     }
   ],
   "watch": {},
@@ -1566,7 +1594,7 @@
     "default_american": -110
   },
   "last_run": "2026-12-28T23:47:47.177022+00:00",
-  "odds_credits_left": "63",
+  "odds_credits_left": "62",
   "voided": [
     {
       "id": "val-81a0c36038e6d89ebe4df0fcce190466-Montr\u00e9al Canadiens",
@@ -1759,7 +1787,7 @@
     "budget": 11
   },
   "scanned": {
-    "basketball_ncaab": "2026-12-29T02:00:20.495873+00:00",
+    "basketball_ncaab": "2026-12-29T09:45:30.110992+00:00",
     "basketball_nba": "2026-12-29T02:00:20.608940+00:00",
     "soccer_epl": "2026-12-29T02:00:21.190354+00:00",
     "icehockey_nhl": "2026-12-29T02:00:20.687578+00:00",
