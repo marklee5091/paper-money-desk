@@ -896,6 +896,14 @@
     {
       "time": "2026-12-29T23:27:14.166781+00:00",
       "equity": 500.0
+    },
+    {
+      "time": "2026-12-30T06:00:31.476431+00:00",
+      "equity": 500.0
+    },
+    {
+      "time": "2026-12-30T06:00:32.813612+00:00",
+      "equity": 500.0
     }
   ],
   "log": [
@@ -1342,6 +1350,10 @@
     {
       "time": "2026-12-29T23:27:14.266526+00:00",
       "summary": "Paper equity: $500.00  (+0.00% since 2026-12-02)\nBTC buy-and-hold over same period: -19.52%\nCash $500.00 | open 0 | closed 0 | max drawdown 0.00%"
+    },
+    {
+      "time": "2026-12-30T06:00:32.943196+00:00",
+      "summary": "Paper equity: $500.00  (+0.00% since 2026-12-02)\nBTC buy-and-hold over same period: -18.54%\nCash $500.00 | open 0 | closed 0 | max drawdown 0.00%"
     }
   ],
   "rules": {
