@@ -1,4 +1,4 @@
-# Daily run 2026-12-31 01:39 UTC
+# Daily run 2026-12-31 09:17 UTC
 Risk level 5: 1.0% per trade, 6% max open risk, 25% max per coin.
 
 ## Open trade updates
@@ -11,22 +11,22 @@ Circuit breaker: ok
 ## Scan
 | Coin | Price | Setup | Score | RSI | Notes |
 |---|---|---|---|---|---|
-| BTC | 5.096e+04 | - | 0 | 50 | not in an uptrend (price/50d/200d) |
-| ETH | 1635 | - | 0 | 54 | not in an uptrend (price/50d/200d) |
-| SOL | 61.18 | - | 0 | 47 | not in an uptrend (price/50d/200d) |
-| XRP | 0.7695 | - | 0 | 40 | not in an uptrend (price/50d/200d) |
-| ADA | 0.1299 | - | 0 | 45 | not in an uptrend (price/50d/200d) |
-| AVAX | 5.791 | - | 0 | 41 | not in an uptrend (price/50d/200d) |
-| LINK | 7.83 | - | 0 | 45 | not in an uptrend (price/50d/200d) |
-| DOT | 0.5483 | - | 0 | 41 | not in an uptrend (price/50d/200d) |
-| LTC | 41.18 | - | 0 | 46 | not in an uptrend (price/50d/200d) |
-| DOGE | 0.04777 | - | 0 | 42 | not in an uptrend (price/50d/200d) |
-| NEAR | 2.619 | - | 0 | 53 | not in an uptrend (price/50d/200d) |
-| SUI | 0.5691 | - | 0 | 41 | not in an uptrend (price/50d/200d) |
+| BTC | 5.099e+04 | - | 0 | 50 | not in an uptrend (price/50d/200d) |
+| ETH | 1637 | - | 0 | 54 | not in an uptrend (price/50d/200d) |
+| SOL | 60.7 | - | 0 | 47 | not in an uptrend (price/50d/200d) |
+| XRP | 0.7618 | - | 0 | 40 | not in an uptrend (price/50d/200d) |
+| ADA | 0.1296 | - | 0 | 45 | not in an uptrend (price/50d/200d) |
+| AVAX | 5.706 | - | 0 | 41 | not in an uptrend (price/50d/200d) |
+| LINK | 7.72 | - | 0 | 45 | not in an uptrend (price/50d/200d) |
+| DOT | 0.5499 | - | 0 | 41 | not in an uptrend (price/50d/200d) |
+| LTC | 41.56 | - | 0 | 46 | not in an uptrend (price/50d/200d) |
+| DOGE | 0.04811 | - | 0 | 42 | not in an uptrend (price/50d/200d) |
+| NEAR | 2.627 | - | 0 | 53 | not in an uptrend (price/50d/200d) |
+| SUI | 0.5663 | - | 0 | 41 | not in an uptrend (price/50d/200d) |
 
 No new trades: market regime is RISK_OFF.
 
 ## Portfolio
 Paper equity: $500.00  (+0.00% since 2026-12-02)
-BTC buy-and-hold over same period: -14.69%
+BTC buy-and-hold over same period: -14.62%
 Cash $500.00 | open 0 | closed 0 | max drawdown 0.00%
